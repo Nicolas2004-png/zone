@@ -8,8 +8,8 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | Fase | Descripción | Estado |
 |---|---|---|
 | 1 | Planificación y arquitectura | ✅ |
-| 2 | Configuración del entorno | 🟡 En prueba |
-| 3 | Estructura del proyecto | ⏳ |
+| 2 | Configuración del entorno | ✅ |
+| 3 | Estructura del proyecto | 🟡 En prueba |
 | 4 | Diseño de pantallas | ⏳ |
 | 5 | Registro e inicio de sesión | ⏳ |
 | 6 | Base de datos y backend | ⏳ |

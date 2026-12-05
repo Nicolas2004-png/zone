@@ -1,0 +1,41 @@
+// Barra inferior: Inicio · Explorar · Crear · Mensajes · Perfil (como en los diseños).
+import { ColorValue } from 'react-native';
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, fonts } from '@/theme';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const tabIcon =
+  (active: IconName, inactive: IconName) =>
+  ({ focused, color }: { focused: boolean; color: ColorValue }) => (
+    <Ionicons name={focused ? active : inactive} size={24} color={color as string} />
+  );
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.text,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.divider,
+          borderTopWidth: 1,
+        },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
+        sceneStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Tabs.Screen name="home" options={{ title: 'Inicio', tabBarIcon: tabIcon('home', 'home-outline') }} />
+      <Tabs.Screen name="explore" options={{ title: 'Explorar', tabBarIcon: tabIcon('compass', 'compass-outline') }} />
+      <Tabs.Screen name="create" options={{ title: 'Crear', tabBarIcon: tabIcon('add-circle', 'add-circle-outline') }} />
+      <Tabs.Screen
+        name="messages"
+        options={{ title: 'Mensajes', tabBarIcon: tabIcon('chatbubble-ellipses', 'chatbubble-ellipses-outline') }}
+      />
+      <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }} />
+    </Tabs>
+  );
+}

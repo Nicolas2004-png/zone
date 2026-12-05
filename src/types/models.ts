@@ -1,0 +1,95 @@
+// Modelos de datos de ZONE (coinciden con docs/MODELO_DE_DATOS.md).
+// Las columnas de la base de datos usan snake_case, igual que en Supabase.
+
+export type UUID = string;
+export type ISODate = string;
+
+export interface Profile {
+  id: UUID;
+  username: string;
+  display_name: string;
+  photo_url: string | null;
+  biography: string;
+  is_verified: boolean;
+  is_private: boolean;
+  is_online: boolean;
+  last_seen: ISODate | null;
+  followers_count: number;
+  following_count: number;
+  posts_count: number;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export type MediaType = 'text' | 'image' | 'video';
+export type PostVisibility = 'public' | 'followers';
+
+export interface Post {
+  id: UUID;
+  user_id: UUID;
+  description: string;
+  media_type: MediaType;
+  media_url: string | null;
+  thumbnail_url: string | null;
+  visibility: PostVisibility;
+  likes_count: number;
+  comments_count: number;
+  created_at: ISODate;
+  updated_at: ISODate;
+  author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'>;
+}
+
+export interface Comment {
+  id: UUID;
+  post_id: UUID;
+  user_id: UUID;
+  content: string;
+  likes_count: number;
+  created_at: ISODate;
+}
+
+export type FollowRequestStatus = 'pending' | 'accepted' | 'rejected';
+
+export type ConversationType = 'direct' | 'group';
+export type MessageType = 'text' | 'image' | 'video' | 'audio' | 'post' | 'file';
+
+export interface Conversation {
+  id: UUID;
+  type: ConversationType;
+  name: string | null;
+  photo_url: string | null;
+  created_by: UUID;
+  last_message: string | null;
+  last_message_at: ISODate | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface Message {
+  id: UUID;
+  conversation_id: UUID;
+  sender_id: UUID;
+  content: string | null;
+  message_type: MessageType;
+  media_url: string | null;
+  shared_post_id: UUID | null;
+  reply_to_id: UUID | null;
+  created_at: ISODate;
+  delivered_at: ISODate | null;
+  deleted_at: ISODate | null;
+}
+
+export type NotificationType = 'follow' | 'follow_request' | 'like' | 'comment' | 'message' | 'mention';
+
+export interface AppNotification {
+  id: UUID;
+  recipient_id: UUID;
+  sender_id: UUID;
+  type: NotificationType;
+  reference_id: UUID | null;
+  is_read: boolean;
+  created_at: ISODate;
+}
+
+export type ReportTarget = 'user' | 'post' | 'comment' | 'message' | 'conversation';
+export type ReportStatus = 'pending' | 'reviewed' | 'actioned';
