@@ -13,13 +13,15 @@ import {
   Header,
   MessageBubble,
   PostCard,
+  PostGrid,
+  ProfileHeader,
   Screen,
   SegmentedTabs,
   TypingIndicator,
   UserRow,
   ZText,
 } from '@/components';
-import type { ConversationPreview, Message, Post } from '@/types';
+import type { ConversationPreview, Message, Post, Profile } from '@/types';
 import { spacing } from '@/theme';
 
 const sampleImage = Asset.fromModule(require('../../assets/logo.png')).uri;
@@ -92,10 +94,27 @@ const msg = (id: string, content: string | null, minutesAgo: number, extra: Part
   ...extra,
 });
 
-type Tab = 'posts' | 'chat';
+const profile: Profile = {
+  id: 'pr',
+  username: 'usuario_ejemplo',
+  display_name: 'Usuario Ejemplo',
+  photo_url: null,
+  biography: 'Biografía de ejemplo. ✨',
+  is_verified: true,
+  is_private: false,
+  is_online: true,
+  last_seen: null,
+  followers_count: 12500,
+  following_count: 456,
+  posts_count: 128,
+  created_at: iso(0),
+  updated_at: iso(0),
+};
+
+type Tab = 'posts' | 'chat' | 'profile';
 
 export default function DesignGallery() {
-  const [tab, setTab] = useState<Tab>('chat');
+  const [tab, setTab] = useState<Tab>('profile');
 
   return (
     <Screen padded={false}>
@@ -106,6 +125,7 @@ export default function DesignGallery() {
         tabs={[
           { key: 'posts', label: 'Publicaciones' },
           { key: 'chat', label: 'Mensajes' },
+          { key: 'profile', label: 'Perfil' },
         ]}
         active={tab}
         onChange={setTab}
@@ -141,6 +161,14 @@ export default function DesignGallery() {
             <Section title="Usuarios (nuevo mensaje / seguidores)" />
             <UserRow user={{ id: 'u1', username: 'ejemplo_uno', display_name: 'Ejemplo Uno', photo_url: null, is_verified: false, is_online: true }} actionLabel="Enviar" />
             <UserRow user={{ id: 'u2', username: 'zone', display_name: 'ZONE Oficial', photo_url: sampleImage, is_verified: true }} actionLabel="Seguir" actionVariant="primary" />
+          </>
+        )}
+        {tab === 'profile' && (
+          <>
+            <ProfileHeader profile={profile} isMe />
+            <PostGrid posts={[...posts, ...posts, ...posts].map((p, i) => ({ ...p, id: `${p.id}-${i}` }))} />
+            <Section title="Perfil de otra persona" />
+            <ProfileHeader profile={{ ...profile, is_private: true, is_verified: false }} isMe={false} followState="requested" />
           </>
         )}
         <View style={styles.bottom} />

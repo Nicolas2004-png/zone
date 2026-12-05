@@ -110,3 +110,34 @@ export interface ConversationPreview {
   last_message_at: ISODate | null;
   unread_count: number;
 }
+
+export type Audience = 'everyone' | 'followers' | 'none';
+export type AutoplayMode = 'always' | 'wifi' | 'never';
+export type AppLanguage = 'es' | 'en' | 'pt';
+export type TextSize = 'small' | 'normal' | 'large';
+
+/** Preferencias del usuario (tabla user_settings). */
+export interface UserSettings {
+  // Privacidad
+  is_private: boolean;
+  show_online_status: boolean;
+  read_receipts: boolean;
+  allow_messages_from: Audience;
+  allow_mentions_from: Audience;
+  // Notificaciones
+  notify_paused: boolean;
+  notify_likes: boolean;
+  notify_comments: boolean;
+  notify_follows: boolean;
+  notify_follow_requests: boolean;
+  notify_messages: boolean;
+  notify_mentions: boolean;
+  // Contenido
+  sensitive_content_filter: boolean;
+  autoplay_videos: AutoplayMode;
+  interests: string[];
+  // Idioma y apariencia
+  language: AppLanguage;
+  text_size: TextSize;
+  reduce_motion: boolean;
+}

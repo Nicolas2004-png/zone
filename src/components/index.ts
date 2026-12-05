@@ -20,4 +20,7 @@ export * from './ChatInput';
 export * from './UserRow';
 export * from './DateSeparator';
 export * from './TypingIndicator';
+export * from './SettingsRows';
+export * from './ProfileHeader';
+export * from './PostGrid';
 export * from './PhasePlaceholder';

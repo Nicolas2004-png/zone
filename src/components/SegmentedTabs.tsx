@@ -24,6 +24,7 @@ export function SegmentedTabs<T extends string>({ tabs, active, onChange }: Prop
           >
             <ZText
               variant="body"
+              numberOfLines={1}
               color={selected ? 'text' : 'textSecondary'}
               style={selected && { fontFamily: fonts.semibold }}
             >
@@ -39,7 +40,7 @@ export function SegmentedTabs<T extends string>({ tabs, active, onChange }: Prop
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
-  tab: { flex: 1, alignItems: 'center', paddingTop: spacing.md },
-  indicator: { height: 2, width: '70%', marginTop: spacing.md, borderRadius: 1, backgroundColor: 'transparent' },
+  tab: { flexGrow: 1, flexBasis: 'auto', alignItems: 'center', paddingTop: spacing.md, paddingHorizontal: spacing.sm },
+  indicator: { height: 2, width: '80%', marginTop: spacing.md, borderRadius: 1, backgroundColor: 'transparent' },
   indicatorActive: { backgroundColor: colors.text },
 });

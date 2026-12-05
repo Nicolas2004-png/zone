@@ -1,0 +1,83 @@
+// Reportar un problema de la app. FASE 11: se guarda en la tabla reports para revisión.
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Chip, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
+import { colors, fonts, radius, spacing } from '@/theme';
+
+const CATEGORIES = ['Error de la app', 'Cuenta', 'Mensajes', 'Publicaciones', 'Seguridad', 'Otro'];
+const MAX = 1000;
+
+export default function ReportProblemScreen() {
+  const [category, setCategory] = useState<string>();
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+
+  const send = () => {
+    if (!category) return setError('Elige una categoría');
+    if (text.trim().length < 10) return setError('Describe el problema (mínimo 10 caracteres)');
+    setError(undefined);
+    setNotice('El envío de reportes se activa en la Fase 11.');
+  };
+
+  return (
+    <Screen scroll keyboard>
+      <Header title="Reportar problema" />
+      <ZText color="textSecondary" style={styles.intro}>
+        Cuéntanos qué pasó. Revisaremos tu reporte lo antes posible.
+      </ZText>
+
+      <ZText variant="caption" color="textSecondary" style={styles.label}>
+        CATEGORÍA
+      </ZText>
+      <View style={styles.chips}>
+        {CATEGORIES.map((c) => (
+          <View key={c} style={styles.chip}>
+            <Chip label={c} selected={category === c} onPress={() => setCategory(c)} />
+          </View>
+        ))}
+      </View>
+
+      <ZText variant="caption" color="textSecondary" style={styles.label}>
+        DESCRIPCIÓN
+      </ZText>
+      <TextInput
+        style={styles.input}
+        placeholder="¿Qué estabas haciendo cuando ocurrió?"
+        placeholderTextColor={colors.textSecondary}
+        selectionColor={colors.text}
+        multiline
+        maxLength={MAX}
+        value={text}
+        onChangeText={setText}
+        textAlignVertical="top"
+      />
+      <ZText variant="small" color="textMuted" style={styles.counter}>
+        {text.length}/{MAX}
+      </ZText>
+
+      {!!error && <FormNotice tone="error" message={error} />}
+      {!!notice && <FormNotice message={notice} />}
+      <ZButton title="Enviar reporte" onPress={send} style={styles.button} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: { marginVertical: spacing.lg },
+  label: { letterSpacing: 1, marginBottom: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.lg },
+  chip: { marginBottom: spacing.sm },
+  input: {
+    minHeight: 140,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    color: colors.text,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+  },
+  counter: { alignSelf: 'flex-end', marginTop: spacing.xs },
+  button: { marginTop: spacing.md, marginBottom: spacing.xxl },
+});
