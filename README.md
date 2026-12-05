@@ -7,8 +7,8 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 
 | Fase | Descripción | Estado |
 |---|---|---|
-| 1 | Planificación y arquitectura | 🟡 En revisión |
-| 2 | Configuración del entorno | ⏳ |
+| 1 | Planificación y arquitectura | ✅ |
+| 2 | Configuración del entorno | 🟡 En prueba |
 | 3 | Estructura del proyecto | ⏳ |
 | 4 | Diseño de pantallas | ⏳ |
 | 5 | Registro e inicio de sesión | ⏳ |
@@ -25,3 +25,17 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 
 - [Arquitectura (Fase 1)](docs/ARQUITECTURA.md)
 - [Modelo de datos](docs/MODELO_DE_DATOS.md)
+
+## Cómo ejecutar ZONE en tu celular
+
+1. Instala **Expo Go** desde Play Store.
+2. En tu PC (terminal / símbolo del sistema):
+   ```bash
+   git clone https://github.com/Nicolas2004-png/zone.git
+   cd zone
+   npm install
+   npx expo start
+   ```
+3. Escanea el código QR con Expo Go (PC y celular en la misma red Wi-Fi).
+
+Para traer los cambios nuevos más adelante: `git pull` y luego `npm install`.
