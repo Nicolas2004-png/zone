@@ -24,6 +24,11 @@ export default function WelcomeScreen() {
             Ver estructura de la app (temporal)
           </ZText>
         </Link>
+        <Link href="/verify-email" style={styles.devLinkSmall}>
+          <ZText variant="caption" color="textMuted">
+            Ver pantalla de verificación (temporal)
+          </ZText>
+        </Link>
       </View>
     </Screen>
   );
@@ -35,4 +40,5 @@ const styles = StyleSheet.create({
   actions: { paddingBottom: spacing.xl },
   gap: { marginTop: spacing.md },
   devLink: { alignSelf: 'center', marginTop: spacing.xl },
+  devLinkSmall: { alignSelf: 'center', marginTop: spacing.sm },
 });

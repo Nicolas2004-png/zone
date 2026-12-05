@@ -1,9 +1,160 @@
-import { Screen, PhasePlaceholder } from '@/components';
+// Registro de usuarios con correo y contraseña.
+// FASE 4: diseño + validación. FASE 5: creación real de la cuenta en Supabase Auth.
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Checkbox, FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { fonts, spacing } from '@/theme';
+import {
+  normalizeUsername,
+  validateDisplayName,
+  validateEmail,
+  validatePassword,
+  validatePasswordMatch,
+  validateUsername,
+} from '@/utils/validation';
+
+type Field = 'displayName' | 'username' | 'email' | 'password' | 'confirm' | 'terms';
+type Errors = Partial<Record<Field, string>>;
 
 export default function RegisterScreen() {
+  const [displayName, setDisplayName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [accepted, setAccepted] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [notice, setNotice] = useState<string>();
+
+  const clear = (field: Field) => errors[field] && setErrors((e) => ({ ...e, [field]: undefined }));
+
+  const onSubmit = () => {
+    const next: Errors = {
+      displayName: validateDisplayName(displayName),
+      username: validateUsername(username),
+      email: validateEmail(email),
+      password: validatePassword(password),
+      confirm: validatePasswordMatch(password, confirm),
+      terms: accepted ? undefined : 'Debes aceptar para continuar',
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) return;
+    // FASE 5: authService.signUp(...) y luego ir a /verify-email.
+    setNotice('Formulario válido. La creación de cuentas se activa en la Fase 5.');
+  };
+
   return (
-    <Screen>
-      <PhasePlaceholder title="Crear cuenta" icon="person-add-outline" phase={5} />
+    <Screen scroll keyboard edges={['top', 'bottom']}>
+      <Header />
+      <ZText variant="display" style={styles.title}>
+        Crear cuenta
+      </ZText>
+      <ZText color="textSecondary" style={styles.subtitle}>
+        Únete a ZONE en menos de un minuto
+      </ZText>
+
+      <ZInput
+        icon="person-outline"
+        placeholder="Nombre completo"
+        autoComplete="name"
+        textContentType="name"
+        autoCapitalize="words"
+        value={displayName}
+        onChangeText={(t) => {
+          setDisplayName(t);
+          clear('displayName');
+        }}
+        error={errors.displayName}
+      />
+      <ZInput
+        icon="at-outline"
+        placeholder="Nombre de usuario"
+        autoCapitalize="none"
+        autoComplete="username-new"
+        textContentType="username"
+        maxLength={30}
+        value={username}
+        onChangeText={(t) => {
+          setUsername(normalizeUsername(t));
+          clear('username');
+        }}
+        error={errors.username}
+      />
+      <ZInput
+        icon="mail-outline"
+        placeholder="Correo electrónico"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+        value={email}
+        onChangeText={(t) => {
+          setEmail(t);
+          clear('email');
+        }}
+        error={errors.email}
+      />
+      <ZInput
+        icon="lock-closed-outline"
+        placeholder="Contraseña (mín. 8 caracteres)"
+        password
+        autoComplete="new-password"
+        textContentType="newPassword"
+        value={password}
+        onChangeText={(t) => {
+          setPassword(t);
+          clear('password');
+        }}
+        error={errors.password}
+      />
+      <ZInput
+        icon="lock-closed-outline"
+        placeholder="Repite la contraseña"
+        password
+        autoComplete="new-password"
+        textContentType="newPassword"
+        value={confirm}
+        onChangeText={(t) => {
+          setConfirm(t);
+          clear('confirm');
+        }}
+        error={errors.confirm}
+      />
+
+      <Checkbox
+        checked={accepted}
+        onChange={(v) => {
+          setAccepted(v);
+          clear('terms');
+        }}
+        error={!!errors.terms}
+      >
+        Tengo 13 años o más y acepto las Condiciones de uso y la Política de privacidad de ZONE.
+      </Checkbox>
+
+      {!!notice && <FormNotice message={notice} />}
+
+      <ZButton title="Crear cuenta" onPress={onSubmit} style={styles.button} />
+
+      <View style={styles.footer}>
+        <ZText variant="caption" color="textSecondary">
+          ¿Ya tienes una cuenta?{' '}
+        </ZText>
+        <Pressable onPress={() => router.replace('/login')} hitSlop={8}>
+          <ZText variant="caption" style={styles.link}>
+            Inicia sesión
+          </ZText>
+        </Pressable>
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  title: { marginTop: spacing.lg },
+  subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
+  button: { marginTop: spacing.md },
+  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl, marginBottom: spacing.xl },
+  link: { fontFamily: fonts.semibold },
+});

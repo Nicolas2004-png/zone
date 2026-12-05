@@ -4,4 +4,7 @@ export * from './Screen';
 export * from './ZButton';
 export * from './ZInput';
 export * from './Divider';
+export * from './Header';
+export * from './Checkbox';
+export * from './FormNotice';
 export * from './PhasePlaceholder';

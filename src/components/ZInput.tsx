@@ -12,7 +12,7 @@ type Props = TextInputProps & {
 };
 
 /** Campo de texto con borde fino, icono a la izquierda y mensaje de error opcional. */
-export function ZInput({ icon, password, error, style, ...rest }: Props) {
+export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest }: Props) {
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
 
@@ -29,18 +29,19 @@ export function ZInput({ icon, password, error, style, ...rest }: Props) {
         <TextInput
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.text}
+          {...rest}
           secureTextEntry={password && hidden}
           autoCapitalize={password ? 'none' : rest.autoCapitalize}
+          autoCorrect={password ? false : rest.autoCorrect}
           onFocus={(e) => {
             setFocused(true);
-            rest.onFocus?.(e);
+            onFocus?.(e);
           }}
           onBlur={(e) => {
             setFocused(false);
-            rest.onBlur?.(e);
+            onBlur?.(e);
           }}
           style={[styles.input, style]}
-          {...rest}
         />
         {password && (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel="Mostrar contraseña">
