@@ -29,6 +29,13 @@ export default function WelcomeScreen() {
             Ver pantalla de verificación (temporal)
           </ZText>
         </Link>
+        {__DEV__ && (
+          <Link href="/dev/design" style={styles.devLinkSmall}>
+            <ZText variant="caption" color="textMuted">
+              Galería de diseño (temporal)
+            </ZText>
+          </Link>
+        )}
       </View>
     </Screen>
   );
