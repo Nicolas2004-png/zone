@@ -1,7 +1,7 @@
 # ZONE
 
 Red social móvil, elegante y minimalista (negro y blanco).
-Construida con **React Native + Expo + TypeScript** y **Firebase**.
+Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuito).
 
 ## Estado
 

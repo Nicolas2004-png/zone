@@ -1,29 +1,50 @@
 # FASE 1 — Arquitectura de ZONE
 
+## 0. Decisión: backend 100 % gratuito con Supabase
+
+Firebase obliga a pasar al plan de pago (Blaze, con tarjeta) para usar
+**Storage** (fotos/videos) y **Cloud Functions**. Como ZONE debe costar $0,
+usamos **Supabase (plan Free)**, que incluye todo sin tarjeta:
+
+| Necesidad de ZONE | Supabase Free |
+|---|---|
+| Autenticación (correo, verificación, recuperar contraseña) | Supabase Auth — 50.000 usuarios activos/mes |
+| Base de datos | PostgreSQL — 500 MB |
+| Fotos, videos, audios | Supabase Storage — 1 GB, máx. 50 MB por archivo |
+| Chat en tiempo real, "en línea", "escribiendo..." | Realtime — 200 conexiones simultáneas, 2 M mensajes/mes |
+| Lógica segura del servidor (contadores, notificaciones) | Triggers de PostgreSQL + Edge Functions (500.000/mes) |
+| Seguridad | Row Level Security (RLS) en cada tabla |
+
+**Limitaciones a tener en cuenta (gratis):**
+- El proyecto se **pausa tras 7 días sin uso**; se reactiva con un clic en el panel.
+- Videos de máximo **50 MB** (≈ 1 min en buena calidad). Comprimimos en el celular antes de subir.
+- 1 GB de archivos y 5 GB de descarga al mes: suficiente para desarrollo y primeros usuarios.
+
+Si ZONE crece, se puede pasar a un plan de pago sin cambiar el código.
+
 ## 1. Visión general
 
 ```
 ┌──────────────────────────── APP MÓVIL (Expo) ────────────────────────────┐
-│                                                                          │
-│  Pantallas (app/)  ──►  Hooks / Estado  ──►  Servicios (src/services)    │
-│   expo-router            React Context         auth, users, posts,       │
-│                          + caché local         follows, chat, notif.     │
-│                                                                          │
+│  Pantallas (app/)  ──►  Hooks / Contexto  ──►  Servicios (src/services)  │
+│   expo-router            estado + caché          auth, users, posts,     │
+│                                                  follows, chat, notif.   │
 └──────────────────────────────────┬───────────────────────────────────────┘
-                                   │  Firebase JS SDK (HTTPS + tiempo real)
+                                   │  supabase-js (HTTPS + WebSocket tiempo real)
 ┌──────────────────────────────────▼───────────────────────────────────────┐
-│                              FIREBASE                                     │
-│  Authentication ── correo + contraseña, verificación, recuperación        │
-│  Cloud Firestore ── usuarios, posts, comentarios, seguidores, chats...    │
-│  Storage ── fotos de perfil, fotos/videos de posts, archivos de chat      │
-│  Cloud Functions ── contadores, notificaciones, borrado de cuenta         │
-│  Cloud Messaging (FCM) + Expo Push ── notificaciones push                 │
-│  Security Rules ── quién puede leer/escribir cada cosa                    │
+│                         SUPABASE (plan Free)                              │
+│  Auth ── correo + contraseña, verificación, recuperación                  │
+│  PostgreSQL ── usuarios, posts, comentarios, seguidores, chats...         │
+│    ├─ Row Level Security: quién puede leer/escribir cada fila             │
+│    └─ Triggers: contadores y notificaciones automáticas (sin trampas)     │
+│  Storage ── avatars, posts, chats (buckets con políticas por usuario)     │
+│  Realtime ── mensajes, presencia "en línea", "escribiendo..."             │
+│  Edge Functions ── eliminar cuenta, enviar push (Expo Push, gratis)       │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Regla de oro:** las pantallas nunca hablan directo con Firebase. Siempre pasan
-por un *servicio*. Así, si algo cambia en el backend, solo tocamos un archivo.
+**Regla de oro:** las pantallas nunca hablan directo con Supabase. Siempre pasan
+por un *servicio*. Si algo cambia en el backend, solo tocamos un archivo.
 
 ## 2. Tecnologías y peso aproximado
 
@@ -31,21 +52,19 @@ por un *servicio*. Así, si algo cambia en el backend, solo tocamos un archivo.
 |---|---|---|
 | **Node.js LTS** (en tu PC) | Ejecuta las herramientas de Expo | ~100 MB |
 | **Git** (en tu PC, opcional) | Descargar el proyecto de GitHub | ~300 MB |
-| **Expo Go** (en tu celular) | Probar la app escaneando un QR, sin Android Studio | ~100 MB |
-| **Expo SDK + React Native** | Framework de la app (Android + iOS con un solo código) | ~250–400 MB en `node_modules` |
+| **Expo Go** (en tu celular) | Probar la app escaneando un QR | ~100 MB |
+| **Expo SDK + React Native** | Un solo código para Android e iOS | ~250–400 MB en `node_modules` |
 | **TypeScript** | Lenguaje principal, detecta errores antes de ejecutar | incluido |
-| **expo-router** | Navegación por archivos (pestañas, pilas, modales) | ligero |
-| **Firebase JS SDK** | Conectar con Auth, Firestore y Storage | ~5 MB |
-| **expo-image-picker / expo-av / expo-image** | Elegir fotos/videos, reproducir video, caché de imágenes | ligeros |
-| **Firebase CLI** (Fase 6) | Publicar reglas de seguridad y Cloud Functions | ~150 MB |
+| **expo-router** | Navegación (pestañas, pilas, modales) | ligero |
+| **@supabase/supabase-js** | Conectar con Auth, base de datos, Storage y Realtime | ~1 MB |
+| **expo-image-picker / expo-video / expo-image** | Elegir fotos/videos, reproducir, caché de imágenes | ligeros |
+| **Supabase en la web** | Panel para crear tablas y ver datos | nada que instalar |
 
-❌ **No usaremos:** Android Studio (~10 GB), Kotlin, Redux, librerías UI pesadas.
-Para compilar el APK final (Fase 13) usaremos **EAS Build**, que compila en la
-nube de Expo: no necesitas instalar nada pesado.
+❌ **No usaremos:** Android Studio (~10 GB), Kotlin, Docker, Redux, librerías UI pesadas.
+El APK final se compila gratis en la nube con **EAS Build** (plan gratuito de Expo).
 
-> **Sin editor de código:** yo escribo el código y lo subo a GitHub. Tú solo
-> descargas el proyecto, ejecutas 2 comandos y pruebas en tu celular.
-> Si algún día quieres editar, puedes usar el editor web de GitHub (tecla `.`).
+> **Sin editor de código:** yo escribo el código y lo subo a GitHub. El SQL
+> de la base de datos lo pegas en el editor SQL del panel web de Supabase.
 
 ## 3. Estructura inicial del proyecto
 
@@ -66,15 +85,14 @@ zone/
 │   ├── services/             # auth, users, posts, follows, chat, notifications, storage
 │   ├── hooks/                # useAuth, useFeed, useConversation...
 │   ├── context/              # AuthContext, SettingsContext
-│   ├── types/                # Modelos TypeScript (User, Post, Message...)
-│   ├── config/firebase.ts    # Inicialización de Firebase
+│   ├── types/                # Modelos TypeScript (Profile, Post, Message...)
+│   ├── lib/supabase.ts       # Cliente de Supabase
 │   └── utils/                # Fechas, validaciones, formato de números (12.5K)
 ├── assets/                   # Logo, iconos, fuentes
-├── firebase/
-│   ├── firestore.rules       # Reglas de seguridad de la base de datos
-│   ├── storage.rules         # Reglas de seguridad de archivos
-│   ├── firestore.indexes.json
-│   └── functions/            # Cloud Functions (TypeScript)
+├── supabase/
+│   ├── migrations/           # SQL: tablas, índices, triggers, RLS (por etapas)
+│   ├── storage.sql           # Buckets y políticas de archivos
+│   └── functions/            # Edge Functions (TypeScript)
 └── docs/                     # Esta documentación
 ```
 
@@ -87,24 +105,25 @@ zone/
 | Texto principal | `#FFFFFF` |
 | Texto secundario | `#8E8E93` |
 | Bordes finos | `rgba(255,255,255,0.25)`, 1 px |
-| Títulos | Serif (Playfair Display / Cormorant) |
+| Títulos | Serif (Playfair Display) |
 | Texto | Sans moderna (Inter) |
-| Estado en línea | verde discreto (único color permitido además de B/N) |
+| Estado en línea | verde discreto (único color además de B/N) |
 
 Logotipo: **Z** serif grande + **Z O N E** espaciado debajo. Solo blanco y negro.
-Navegación inferior: Inicio · Explorar · Crear · Mensajes · Perfil (según tus diseños).
 
 ## 5. Seguridad (resumen)
 
-- Firebase Auth con verificación de correo obligatoria para publicar.
-- Datos privados (correo, fecha de nacimiento) separados en `users/{uid}/private/`.
-- Contadores (seguidores, likes...) solo los modifica Cloud Functions.
-- Chats: solo los participantes pueden leer/escribir.
+- Supabase Auth con verificación de correo obligatoria.
+- **RLS activado en todas las tablas**: nadie lee ni modifica lo que no le corresponde.
+- Datos privados (correo, fecha de nacimiento) en tabla aparte solo visible para el dueño.
+- Contadores (seguidores, likes, comentarios) los actualizan **triggers** en el servidor; la app no puede tocarlos.
+- Chats: solo los participantes leen/escriben; bloqueados no pueden enviar mensajes.
 - Storage organizado por `uid`, con validación de tipo y tamaño.
 - Cuentas privadas: posts visibles solo para seguidores aceptados.
+- La clave `anon` va en la app (es pública por diseño); la clave `service_role` **nunca** sale del servidor.
 
-## 6. Costos de Firebase
+## 6. Copias de seguridad (gratis)
 
-Empezamos con el **plan Spark (gratis)**. Cloud Functions y Storage nuevo
-requieren el **plan Blaze** (pago por uso, con cuota gratuita amplia; para
-pruebas normalmente cuesta $0). Se activa en la Fase 6, con alerta de presupuesto.
+El plan Free no incluye backups automáticos descargables, así que:
+- Todo el esquema vive en `supabase/migrations/` (en GitHub): la estructura se puede recrear siempre.
+- Exportación manual de datos desde el panel (CSV) o con un script `pg_dump` que prepararemos en la Fase 12.
