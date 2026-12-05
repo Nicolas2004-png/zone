@@ -20,3 +20,40 @@ export function timeAgo(date: Date | string, now: Date = new Date()): string {
   if (s < 604800) return `Hace ${Math.floor(s / 86400)} d`;
   return d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
 }
+
+/** Hora para mensajes: "9:32 PM" (hoy), "Ayer", "lun", o "12 nov". */
+export function formatMessageTime(date: Date | string, now: Date = new Date()): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const diffDays = Math.floor((startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+  if (diffDays <= 0) return formatClock(d);
+  if (diffDays === 1) return 'Ayer';
+  if (diffDays < 7) return d.toLocaleDateString('es', { weekday: 'short' });
+  return d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+}
+
+/** "9:32 PM" */
+export function formatClock(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  let h = d.getHours();
+  const m = d.getMinutes().toString().padStart(2, '0');
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${suffix}`;
+}
+
+/** Separador de fecha en el chat: "Hoy", "Ayer" o "12 de noviembre". */
+export function formatDayLabel(date: Date | string, now: Date = new Date()): string {
+  const label = formatMessageTime(date, now);
+  if (label.includes(':')) return 'Hoy';
+  if (label === 'Ayer') return label;
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleDateString('es', { day: 'numeric', month: 'long' });
+}
+
+/** Estado de conexión: "En línea" o "Activo hace 5 min". */
+export function formatPresence(isOnline: boolean, lastSeen: string | null): string {
+  if (isOnline) return 'En línea';
+  if (!lastSeen) return '';
+  return `Activo ${timeAgo(lastSeen).toLowerCase()}`;
+}

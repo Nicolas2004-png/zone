@@ -93,3 +93,20 @@ export interface AppNotification {
 
 export type ReportTarget = 'user' | 'post' | 'comment' | 'message' | 'conversation';
 export type ReportStatus = 'pending' | 'reviewed' | 'actioned';
+
+/** Estado de entrega de un mensaje propio. */
+export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
+
+/** Fila de la bandeja de entrada (datos combinados de conversación + otro participante). */
+export interface ConversationPreview {
+  id: UUID;
+  type: ConversationType;
+  title: string; // nombre de la persona o del grupo
+  username: string | null; // null en grupos
+  photo_url: string | null;
+  is_verified: boolean;
+  is_online: boolean;
+  last_message: string | null;
+  last_message_at: ISODate | null;
+  unread_count: number;
+}
