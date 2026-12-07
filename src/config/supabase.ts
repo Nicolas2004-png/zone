@@ -8,8 +8,9 @@
 //
 // También puedes definirlas en un archivo .env (que no se sube a GitHub):
 //   EXPO_PUBLIC_SUPABASE_URL=...
-//   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+//   EXPO_PUBLIC_SUPABASE_KEY=...   (también vale EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
 
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
 
-export const SUPABASE_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
+export const SUPABASE_PUBLISHABLE_KEY =
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_KEY || '';
