@@ -14,6 +14,7 @@ import {
   validateUsername,
 } from '@/utils/validation';
 import { authService } from '@/services/authService';
+import { profileService } from '@/services/profileService';
 
 type Field = 'displayName' | 'username' | 'email' | 'password' | 'confirm' | 'terms';
 type Errors = Partial<Record<Field, string>>;
@@ -45,6 +46,11 @@ export default function RegisterScreen() {
     if (Object.values(next).some(Boolean) || loading) return;
 
     setLoading(true);
+    if ((await profileService.isUsernameAvailable(username)) === false) {
+      setLoading(false);
+      setErrors((e) => ({ ...e, username: 'Ese nombre de usuario ya está en uso' }));
+      return;
+    }
     const res = await authService.signUp({ email, password, username, displayName });
     setLoading(false);
     if (!res.ok) {

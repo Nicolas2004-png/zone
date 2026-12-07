@@ -1,23 +1,27 @@
 // Sesión del usuario disponible en toda la app.
 // Escucha a Supabase: cuando alguien inicia o cierra sesión, todas las pantallas se actualizan.
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+// El perfil se lee de la tabla "profiles"; mientras llega (o si falla) se usan los datos del registro.
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { profileService } from '@/services/profileService';
 import type { Profile } from '@/types';
 
 type AuthCtx = {
   session: Session | null;
   user: User | null;
-  /** Perfil básico del usuario. En la Fase 6 vendrá de la tabla "profiles". */
   profile: Profile | null;
   /** true mientras se recupera la sesión guardada al abrir la app. */
   initializing: boolean;
+  /** Vuelve a leer el perfil de la base de datos (después de editarlo). */
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [dbProfile, setDbProfile] = useState<Profile | null>(null);
   const [initializing, setInitializing] = useState(isSupabaseConfigured);
 
   useEffect(() => {
@@ -32,10 +36,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  const userId = session?.user.id;
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return setDbProfile(null);
+    setDbProfile(await profileService.getById(userId));
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!userId) {
+      setDbProfile(null);
+      return;
+    }
+    profileService.getById(userId).then((p) => {
+      if (!cancelled) setDbProfile(p);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
   const value = useMemo<AuthCtx>(() => {
     const user = session?.user ?? null;
-    return { session, user, profile: user ? profileFromUser(user) : null, initializing };
-  }, [session, initializing]);
+    return {
+      session,
+      user,
+      profile: dbProfile ?? (user ? profileFromUser(user) : null),
+      initializing,
+      refreshProfile,
+    };
+  }, [session, dbProfile, initializing, refreshProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -46,7 +77,7 @@ export function useAuth(): AuthCtx {
   return ctx;
 }
 
-/** Datos reales guardados al registrarse (temporal hasta la tabla profiles de la Fase 6). */
+/** Respaldo con los datos del registro, mientras se carga el perfil real. */
 function profileFromUser(user: User): Profile {
   const meta = user.user_metadata ?? {};
   return {
