@@ -12,7 +12,7 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | 3 | Estructura del proyecto | ✅ |
 | 4 | Diseño de pantallas | ✅ |
 | 5 | Registro e inicio de sesión | ✅ |
-| 6 | Base de datos y backend | 🟡 6.1 usuarios en prueba |
+| 6 | Base de datos y backend | 🟡 6.2 seguidores y bloqueos en prueba |
 | 7 | Publicaciones y feed | ⏳ |
 | 8 | Perfiles y seguidores | ⏳ |
 | 9 | Mensajería | ⏳ |
