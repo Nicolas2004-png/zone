@@ -1,5 +1,5 @@
 // Registro de usuarios con correo y contraseña.
-// FASE 4: diseño + validación. FASE 5: creación real de la cuenta en Supabase Auth.
+// Crea la cuenta en Supabase Auth y envía un código de verificación al correo.
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,6 +13,7 @@ import {
   validatePasswordMatch,
   validateUsername,
 } from '@/utils/validation';
+import { authService } from '@/services/authService';
 
 type Field = 'displayName' | 'username' | 'email' | 'password' | 'confirm' | 'terms';
 type Errors = Partial<Record<Field, string>>;
@@ -25,11 +26,12 @@ export default function RegisterScreen() {
   const [confirm, setConfirm] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<string>();
+  const [serverError, setServerError] = useState<string>();
+  const [loading, setLoading] = useState(false);
 
   const clear = (field: Field) => errors[field] && setErrors((e) => ({ ...e, [field]: undefined }));
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     const next: Errors = {
       displayName: validateDisplayName(displayName),
       username: validateUsername(username),
@@ -39,9 +41,21 @@ export default function RegisterScreen() {
       terms: accepted ? undefined : 'Debes aceptar para continuar',
     };
     setErrors(next);
-    if (Object.values(next).some(Boolean)) return;
-    // FASE 5: authService.signUp(...) y luego ir a /verify-email.
-    setNotice('Formulario válido. La creación de cuentas se activa en la Fase 5.');
+    setServerError(undefined);
+    if (Object.values(next).some(Boolean) || loading) return;
+
+    setLoading(true);
+    const res = await authService.signUp({ email, password, username, displayName });
+    setLoading(false);
+    if (!res.ok) {
+      if (res.code === 'user_already_exists' || res.code === 'email_exists') {
+        setErrors((e) => ({ ...e, email: res.error }));
+      } else {
+        setServerError(res.error);
+      }
+      return;
+    }
+    router.replace({ pathname: '/verify-email', params: { email: email.trim().toLowerCase() } });
   };
 
   return (
@@ -133,9 +147,9 @@ export default function RegisterScreen() {
         Tengo 13 años o más y acepto las Condiciones de uso y la Política de privacidad de ZONE.
       </Checkbox>
 
-      {!!notice && <FormNotice message={notice} />}
+      {!!serverError && <FormNotice tone="error" message={serverError} />}
 
-      <ZButton title="Crear cuenta" onPress={onSubmit} style={styles.button} />
+      <ZButton title="Crear cuenta" onPress={onSubmit} loading={loading} style={styles.button} />
 
       <View style={styles.footer}>
         <ZText variant="caption" color="textSecondary">

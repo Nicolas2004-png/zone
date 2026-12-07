@@ -1,11 +1,12 @@
 // Inicio de sesión (diseño: login_principal.png).
-// FASE 4: diseño + validación en el celular. FASE 5: conexión real con Supabase Auth.
+// Conectado a Supabase Auth. Al iniciar sesión, el layout raíz abre la app automáticamente.
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { FormNotice, Header, Screen, ZButton, ZInput, ZoneLogo, ZText } from '@/components';
 import { fonts, spacing } from '@/theme';
 import { validateEmail, validateLoginPassword } from '@/utils/validation';
+import { authService } from '@/services/authService';
 
 type Errors = { email?: string; password?: string };
 
@@ -13,14 +14,26 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<string>();
+  const [serverError, setServerError] = useState<string>();
+  const [loading, setLoading] = useState(false);
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     const next: Errors = { email: validateEmail(email), password: validateLoginPassword(password) };
     setErrors(next);
-    if (next.email || next.password) return;
-    // FASE 5: aquí se llamará a authService.signIn(email, password).
-    setNotice('Formulario válido. La conexión con el servidor se activa en la Fase 5.');
+    setServerError(undefined);
+    if (next.email || next.password || loading) return;
+
+    setLoading(true);
+    const res = await authService.signIn(email, password);
+    setLoading(false);
+    if (res.ok) return; // la sesión cambia y ZONE abre el Inicio sola
+
+    if (res.code === 'email_not_confirmed') {
+      await authService.resendSignupCode(email);
+      router.push({ pathname: '/verify-email', params: { email: email.trim().toLowerCase() } });
+      return;
+    }
+    setServerError(res.error);
   };
 
   return (
@@ -72,9 +85,9 @@ export default function LoginScreen() {
         </ZText>
       </Pressable>
 
-      {!!notice && <FormNotice message={notice} />}
+      {!!serverError && <FormNotice tone="error" message={serverError} />}
 
-      <ZButton title="Iniciar sesión" onPress={onSubmit} style={styles.button} />
+      <ZButton title="Iniciar sesión" onPress={onSubmit} loading={loading} style={styles.button} />
 
       <View style={styles.footer}>
         <ZText variant="caption" color="textSecondary">

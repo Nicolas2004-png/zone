@@ -10,8 +10,8 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | 1 | Planificación y arquitectura | ✅ |
 | 2 | Configuración del entorno | ✅ |
 | 3 | Estructura del proyecto | ✅ |
-| 4 | Diseño de pantallas | 🟡 4.4 perfil y configuración en prueba |
-| 5 | Registro e inicio de sesión | ⏳ |
+| 4 | Diseño de pantallas | ✅ |
+| 5 | Registro e inicio de sesión | 🟡 Esperando conexión con Supabase |
 | 6 | Base de datos y backend | ⏳ |
 | 7 | Publicaciones y feed | ⏳ |
 | 8 | Perfiles y seguidores | ⏳ |
@@ -25,6 +25,7 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 
 - [Arquitectura (Fase 1)](docs/ARQUITECTURA.md)
 - [Modelo de datos](docs/MODELO_DE_DATOS.md)
+- [Configuración de Supabase](docs/SUPABASE_CONFIGURACION.md)
 
 ## Cómo ejecutar ZONE en tu celular
 

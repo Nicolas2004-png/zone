@@ -1,12 +1,14 @@
 // Pantalla inicial: logotipo ZONE con animación suave.
-// En la Fase 5 decidirá si ir al inicio de sesión o al feed según la sesión del usuario.
+// Después decide: con sesión → Inicio; sin sesión → Bienvenida.
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ZoneLogo } from '@/components';
+import { useAuth } from '@/context/AuthContext';
 import { colors } from '@/theme';
 
 export default function SplashRoute() {
+  const { session } = useAuth();
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.94)).current;
 
@@ -16,9 +18,9 @@ export default function SplashRoute() {
       Animated.timing(scale, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
 
-    const timer = setTimeout(() => router.replace('/welcome'), 1600);
+    const timer = setTimeout(() => router.replace(session ? '/home' : '/welcome'), 1400);
     return () => clearTimeout(timer);
-  }, [opacity, scale]);
+  }, [opacity, scale, session]);
 
   return (
     <View style={styles.container}>

@@ -5,6 +5,8 @@ import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, FormNotice, Header, Screen, SettingsRow, SettingsSection, ZButton, ZText } from '@/components';
 import { colors, spacing } from '@/theme';
+import { useAuth } from '@/context/AuthContext';
+import { authService } from '@/services/authService';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href };
 
@@ -26,10 +28,18 @@ const SUPPORT: Item[] = [
 ];
 
 export default function SettingsScreen() {
+  const { profile } = useAuth();
   const [notice, setNotice] = useState<string>();
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const confirmLogout = () => {
-    const doLogout = () => setNotice('El cierre de sesión real se activa en la Fase 5.');
+    const doLogout = async () => {
+      setLoggingOut(true);
+      const res = await authService.signOut();
+      setLoggingOut(false);
+      if (!res.ok) setNotice(res.error);
+      // Al cerrar sesión, ZONE vuelve sola a la pantalla de bienvenida.
+    };
     if (Platform.OS === 'web') return doLogout();
     Alert.alert('Cerrar sesión', '¿Seguro que quieres cerrar sesión?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -41,13 +51,14 @@ export default function SettingsScreen() {
     <Screen scroll>
       <Header title="Configuración" />
 
-      {/* FASE 5: foto, nombre y usuario reales de la sesión */}
       <Pressable style={styles.me} onPress={() => router.push('/settings/edit-profile')} accessibilityRole="button">
-        <Avatar size={72} bordered />
+        <Avatar uri={profile?.photo_url} size={72} bordered />
         <View style={styles.meText}>
-          <ZText variant="heading">Tu perfil</ZText>
-          <ZText variant="caption" color="textSecondary">
-            Inicia sesión para ver tus datos
+          <ZText variant="heading" numberOfLines={1}>
+            {profile?.display_name || 'Tu perfil'}
+          </ZText>
+          <ZText variant="caption" color="textSecondary" numberOfLines={1}>
+            @{profile?.username}
           </ZText>
         </View>
         <Ionicons name="chevron-forward" size={22} color={colors.textSecondary} />
@@ -65,9 +76,9 @@ export default function SettingsScreen() {
         ))}
       </SettingsSection>
 
-      {!!notice && <FormNotice message={notice} />}
+      {!!notice && <FormNotice tone="error" message={notice} />}
 
-      <ZButton title="Cerrar sesión" variant="outline" onPress={confirmLogout} style={styles.logout} />
+      <ZButton title="Cerrar sesión" variant="outline" onPress={confirmLogout} loading={loggingOut} style={styles.logout} />
       <Pressable onPress={() => router.push('/settings/delete-account')} style={styles.delete} hitSlop={8}>
         <ZText variant="caption" color="danger">
           Eliminar cuenta

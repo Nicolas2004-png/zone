@@ -1,7 +1,8 @@
-// Pantalla de bienvenida.
+// Pantalla de bienvenida (solo se ve sin sesión iniciada).
 import { StyleSheet, View } from 'react-native';
 import { Link, router } from 'expo-router';
-import { Screen, ZButton, ZoneLogo, ZText } from '@/components';
+import { FormNotice, Screen, ZButton, ZoneLogo, ZText } from '@/components';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
 export default function WelcomeScreen() {
@@ -15,24 +16,16 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.actions}>
+        {!isSupabaseConfigured && (
+          <FormNotice tone="error" message="Falta conectar ZONE con Supabase (URL y clave del proyecto)." />
+        )}
         <ZButton title="Iniciar sesión" onPress={() => router.push('/login')} />
         <ZButton title="Crear cuenta" variant="outline" onPress={() => router.push('/register')} style={styles.gap} />
 
-        {/* TEMPORAL (Fase 3): acceso directo para revisar la navegación. Se elimina en la Fase 5. */}
-        <Link href="/home" replace style={styles.devLink}>
-          <ZText variant="caption" color="textMuted">
-            Ver estructura de la app (temporal)
-          </ZText>
-        </Link>
-        <Link href="/verify-email" style={styles.devLinkSmall}>
-          <ZText variant="caption" color="textMuted">
-            Ver pantalla de verificación (temporal)
-          </ZText>
-        </Link>
         {__DEV__ && (
-          <Link href="/dev/design" style={styles.devLinkSmall}>
+          <Link href="/dev/design" style={styles.devLink}>
             <ZText variant="caption" color="textMuted">
-              Galería de diseño (temporal)
+              Galería de diseño (solo desarrollo)
             </ZText>
           </Link>
         )}
@@ -47,5 +40,4 @@ const styles = StyleSheet.create({
   actions: { paddingBottom: spacing.xl },
   gap: { marginTop: spacing.md },
   devLink: { alignSelf: 'center', marginTop: spacing.xl },
-  devLinkSmall: { alignSelf: 'center', marginTop: spacing.sm },
 });

@@ -1,5 +1,5 @@
 // Mi perfil (diseño: perfil.png, pantalla izquierda).
-// FASE 4: diseño. FASE 5: datos de la sesión. FASE 8: publicaciones, guardados y contadores reales.
+// Datos del usuario con sesión iniciada. FASE 8: publicaciones, guardados y contadores reales.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,8 +13,9 @@ import {
   SegmentedTabs,
   ZoneLogo,
 } from '@/components';
-import type { Post, Profile } from '@/types';
+import type { Post } from '@/types';
 import { spacing } from '@/theme';
+import { useAuth } from '@/context/AuthContext';
 
 type ProfileTab = 'posts' | 'photos' | 'videos' | 'saved';
 
@@ -34,8 +35,8 @@ const EMPTY: Record<ProfileTab, { icon: 'grid-outline' | 'image-outline' | 'vide
 
 export default function MyProfileScreen() {
   const [tab, setTab] = useState<ProfileTab>('posts');
-  // FASE 5: const { profile } = useAuth();   FASE 8: const { posts } = useProfilePosts(profile.id, tab);
-  const profile: Profile | null = null;
+  const { profile } = useAuth();
+  // FASE 8: const { posts } = useProfilePosts(profile.id, tab);
   const posts: Post[] = [];
 
   return (
@@ -53,7 +54,7 @@ export default function MyProfileScreen() {
           <ProfileHeader profile={profile} isMe onEdit={() => router.push('/settings/edit-profile')} />
         ) : (
           <View style={styles.notice}>
-            <FormNotice message="Tu perfil aparecerá aquí cuando inicies sesión (Fase 5)." />
+            <FormNotice tone="error" message="No se pudo cargar tu perfil." />
           </View>
         )}
 

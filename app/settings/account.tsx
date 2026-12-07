@@ -1,21 +1,25 @@
 // Configuración de cuenta: correo y cambio de contraseña.
-// FASE 5: datos reales de la sesión y cambio de contraseña con Supabase Auth.
+// Datos reales de la sesión y cambio de contraseña con Supabase Auth.
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { FormNotice, Header, Screen, SettingsRow, SettingsSection, ZButton, ZInput, ZText } from '@/components';
 import { spacing } from '@/theme';
 import { validateLoginPassword, validatePassword, validatePasswordMatch } from '@/utils/validation';
+import { useAuth } from '@/context/AuthContext';
+import { authService } from '@/services/authService';
 
 type Errors = { current?: string; next?: string; confirm?: string };
 
 export default function AccountScreen() {
+  const { user } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<string>();
+  const [result, setResult] = useState<{ ok: boolean; message: string }>();
+  const [loading, setLoading] = useState(false);
 
-  const changePassword = () => {
+  const changePassword = async () => {
     const e: Errors = {
       current: validateLoginPassword(current),
       next: validatePassword(next),
@@ -23,8 +27,16 @@ export default function AccountScreen() {
     };
     if (!e.next && current && current === next) e.next = 'La nueva contraseña debe ser diferente';
     setErrors(e);
-    if (Object.values(e).some(Boolean)) return;
-    setNotice('El cambio de contraseña se activa en la Fase 5.');
+    setResult(undefined);
+    if (Object.values(e).some(Boolean) || !user?.email) return;
+    setLoading(true);
+    const res = await authService.changePassword(user.email, current, next);
+    setLoading(false);
+    if (!res.ok) return setResult({ ok: false, message: res.error });
+    setCurrent('');
+    setNext('');
+    setConfirm('');
+    setResult({ ok: true, message: 'Contraseña actualizada correctamente.' });
   };
 
   return (
@@ -32,8 +44,13 @@ export default function AccountScreen() {
       <Header title="Cuenta" />
 
       <SettingsSection title="Datos de la cuenta">
-        <SettingsRow icon="mail-outline" label="Correo electrónico" value="Inicia sesión" chevron={false} />
-        <SettingsRow icon="calendar-outline" label="Miembro desde" value="—" chevron={false} />
+        <SettingsRow icon="mail-outline" label="Correo" value={user?.email ?? ''} chevron={false} />
+        <SettingsRow
+          icon="calendar-outline"
+          label="Miembro desde"
+          value={user ? new Date(user.created_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}
+          chevron={false}
+        />
       </SettingsSection>
 
       <SettingsSection title="Cambiar contraseña">
@@ -64,8 +81,8 @@ export default function AccountScreen() {
           onChangeText={setConfirm}
           error={errors.confirm}
         />
-        {!!notice && <FormNotice message={notice} />}
-        <ZButton title="Actualizar contraseña" onPress={changePassword} style={styles.button} />
+        {!!result && <FormNotice tone={result.ok ? 'success' : 'error'} message={result.message} />}
+        <ZButton title="Actualizar contraseña" onPress={changePassword} loading={loading} style={styles.button} />
       </SettingsSection>
     </Screen>
   );
