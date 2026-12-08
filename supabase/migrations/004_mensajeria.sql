@@ -46,7 +46,7 @@ create table if not exists public.messages (
   media_path      text,
   shared_post_id  uuid references public.posts (id) on delete set null,
   reply_to_id     uuid references public.messages (id) on delete set null,
-  created_at      timestamptz not null default now(),
+  created_at      timestamptz not null default clock_timestamp(),
   deleted_at      timestamptz,
   constraint msg_text_has_content check (
     deleted_at is not null
@@ -55,6 +55,8 @@ create table if not exists public.messages (
     or (message_type = 'post' and shared_post_id is not null)
   )
 );
+-- (por si la tabla ya existía) la hora del mensaje es la hora real, no la del inicio de la transacción
+alter table public.messages alter column created_at set default clock_timestamp();
 create index if not exists messages_conv_idx on public.messages (conversation_id, created_at desc);
 
 -- ---------- Ayudantes ----------
@@ -262,7 +264,7 @@ end $$;
 
 create or replace function public.mark_conversation_read(p_conv uuid)
 returns void language sql security definer set search_path = '' as $$
-  update public.conversation_participants set last_read_at = now()
+  update public.conversation_participants set last_read_at = clock_timestamp()
    where conversation_id = p_conv and user_id = auth.uid();
 $$;
 
