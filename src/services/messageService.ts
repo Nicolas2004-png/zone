@@ -1,0 +1,143 @@
+// Servicio de mensajería (chats directos y grupos).
+// La app LEE las tablas; escribir pasa siempre por funciones del servidor (migración 004).
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import type { ConversationPreview, Message, MessageType } from '@/types';
+
+export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+
+const ERRORS: Record<string, string> = {
+  zone_not_authenticated: 'Inicia sesión para continuar.',
+  zone_invalid_target: 'No puedes iniciar un chat contigo mismo.',
+  zone_user_not_found: 'Este usuario ya no está disponible.',
+  zone_blocked: 'No puedes enviar mensajes a esta persona.',
+  zone_messages_disabled: 'Esta persona no recibe mensajes.',
+  zone_messages_followers_only: 'Esta persona solo recibe mensajes de quienes la siguen.',
+  zone_invalid_name: 'El nombre del grupo debe tener entre 1 y 50 caracteres.',
+  zone_group_too_large: 'Un grupo admite como máximo 50 personas.',
+  zone_forbidden: 'No tienes permiso para hacer esto.',
+  zone_invalid_media: 'El archivo no es válido.',
+  zone_invalid_post: 'No puedes compartir esa publicación.',
+  zone_invalid_reply: 'El mensaje al que respondes ya no existe.',
+};
+
+function message(error: { message?: string } | null): string {
+  const raw = error?.message ?? '';
+  if (ERRORS[raw]) return ERRORS[raw];
+  if (/fetch|network/i.test(raw)) return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+  return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
+}
+
+const NOT_CONFIGURED = { ok: false, error: 'ZONE no está conectada a Supabase.' } as const;
+const MESSAGE_FIELDS = 'id, conversation_id, sender_id, content, message_type, media_path, shared_post_id, reply_to_id, created_at, deleted_at';
+const PAGE_SIZE = 40;
+
+type InboxRow = {
+  id: string; type: 'direct' | 'group'; name: string | null; photo_path: string | null;
+  last_message: string | null; last_message_at: string | null; unread_count: number | string; muted: boolean;
+  other_id: string | null; other_username: string | null; other_display_name: string | null;
+  other_photo_url: string | null; other_is_verified: boolean | null; other_is_online: boolean | null;
+};
+
+function toPreview(r: InboxRow): ConversationPreview {
+  const isGroup = r.type === 'group';
+  return {
+    id: r.id,
+    type: r.type,
+    title: isGroup ? r.name ?? 'Grupo' : r.other_display_name || r.other_username || 'Usuario',
+    username: isGroup ? null : r.other_username,
+    photo_url: isGroup ? null : r.other_photo_url,
+    is_verified: !isGroup && !!r.other_is_verified,
+    is_online: !isGroup && !!r.other_is_online,
+    last_message: r.last_message,
+    last_message_at: r.last_message_at,
+    unread_count: Number(r.unread_count),
+  };
+}
+
+function toMessage(m: Omit<Message, 'media_url' | 'delivered_at'> & { media_path: string | null }): Message {
+  const { media_path, ...rest } = m;
+  return { ...rest, media_url: media_path, delivered_at: null };
+}
+
+export const messageService = {
+  async listConversations(): Promise<Result<ConversationPreview[]>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { data, error } = await supabase.rpc('my_conversations');
+    if (error) return { ok: false, error: message(error) };
+    return { ok: true, data: ((data ?? []) as InboxRow[]).map(toPreview) };
+  },
+
+  async startDirect(otherId: string): Promise<Result<string>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { data, error } = await supabase.rpc('start_direct_conversation', { p_other: otherId });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: data as string };
+  },
+
+  async createGroup(name: string, memberIds: string[]): Promise<Result<string>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { data, error } = await supabase.rpc('create_group', { p_name: name, p_members: memberIds });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: data as string };
+  },
+
+  /** Mensajes más recientes primero; pasa `before` (created_at del más antiguo cargado) para paginar. */
+  async getMessages(conversationId: string, before?: string): Promise<Result<Message[]>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    let q = supabase.from('messages').select(MESSAGE_FIELDS).eq('conversation_id', conversationId)
+      .order('created_at', { ascending: false }).limit(PAGE_SIZE);
+    if (before) q = q.lt('created_at', before);
+    const { data, error } = await q;
+    if (error) return { ok: false, error: message(error) };
+    return { ok: true, data: (data ?? []).map((m) => toMessage(m as never)) };
+  },
+
+  async send(
+    conversationId: string,
+    input: { content?: string; type?: MessageType; mediaPath?: string; sharedPostId?: string; replyTo?: string },
+  ): Promise<Result<Message>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { data, error } = await supabase.rpc('send_message', {
+      p_conv: conversationId,
+      p_content: input.content ?? null,
+      p_type: input.type ?? 'text',
+      p_media_path: input.mediaPath ?? null,
+      p_shared_post_id: input.sharedPostId ?? null,
+      p_reply_to: input.replyTo ?? null,
+    });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: toMessage(data as never) };
+  },
+
+  async markRead(conversationId: string): Promise<void> {
+    if (isSupabaseConfigured) await supabase.rpc('mark_conversation_read', { p_conv: conversationId });
+  },
+
+  async deleteMessage(messageId: string): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('delete_message', { p_msg: messageId });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  async leave(conversationId: string): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('leave_conversation', { p_conv: conversationId });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  /** Enlace temporal (1 h) para ver un archivo del chat, que vive en un bucket privado. */
+  async getMediaUrl(path: string): Promise<string | null> {
+    if (!isSupabaseConfigured) return null;
+    const { data } = await supabase.storage.from('chat').createSignedUrl(path, 3600);
+    return data?.signedUrl ?? null;
+  },
+
+  /** Mensajes nuevos en tiempo real. Devuelve la función para cancelar la suscripción. */
+  subscribe(conversationId: string, onInsert: (m: Message) => void): () => void {
+    if (!isSupabaseConfigured) return () => {};
+    const channel = supabase
+      .channel(`chat:${conversationId}`)
+      .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+        (payload) => onInsert(toMessage(payload.new as never)))
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  },
+};
