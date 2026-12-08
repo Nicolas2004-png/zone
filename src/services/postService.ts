@@ -1,0 +1,191 @@
+// Servicio de publicaciones: feed, likes, guardados y comentarios.
+// La subida de fotos y videos se añade en la Fase 7.
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import type { Comment, Post } from '@/types';
+
+export type FeedTab = 'for_you' | 'following' | 'trending';
+export type ActionResult = { ok: true } | { ok: false; error: string };
+
+const PAGE_SIZE = 15;
+const AUTHOR_FIELDS = 'id, username, display_name, photo_url, is_verified';
+
+type PostRow = Omit<Post, 'media_url' | 'thumbnail_url' | 'author'> & {
+  media_path: string | null;
+  thumbnail_path: string | null;
+};
+type Author = NonNullable<Post['author']>;
+
+function publicUrl(path: string | null): string | null {
+  return path ? supabase.storage.from('posts').getPublicUrl(path).data.publicUrl : null;
+}
+
+/** Une cada publicación con su autor y convierte las rutas de archivo en direcciones. */
+async function hydrate(rows: PostRow[]): Promise<Post[]> {
+  if (rows.length === 0) return [];
+  const ids = [...new Set(rows.map((r) => r.user_id))];
+  const { data } = await supabase.from('profiles').select(AUTHOR_FIELDS).in('id', ids);
+  const authors = new Map((data as Author[] | null)?.map((a) => [a.id, a]));
+  return rows.map(({ media_path, thumbnail_path, ...rest }) => ({
+    ...rest,
+    media_url: publicUrl(media_path),
+    thumbnail_url: publicUrl(thumbnail_path),
+    author: authors.get(rest.user_id),
+  }));
+}
+
+function fail(error: { message?: string } | null): ActionResult {
+  const raw = error?.message ?? '';
+  if (/fetch|network/i.test(raw)) return { ok: false, error: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.' };
+  if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: 'No tienes permiso para hacer esto.' };
+  return { ok: false, error: 'Ocurrió un error inesperado. Inténtalo de nuevo.' };
+}
+
+export const postService = {
+  /**
+   * Feed paginado. Para "for_you" y "following" pasa `cursor` = created_at del último post;
+   * para "trending" pasa `offset` = cuántos ya cargaste.
+   */
+  async getFeed(tab: FeedTab, opts: { cursor?: string; offset?: number } = {}): Promise<Post[]> {
+    if (!isSupabaseConfigured) return [];
+    let res;
+    if (tab === 'trending') {
+      res = await supabase.rpc('feed_trending', { p_offset: opts.offset ?? 0, p_limit: PAGE_SIZE });
+    } else if (tab === 'following') {
+      res = await supabase.rpc('feed_following', { p_before: opts.cursor ?? null, p_limit: PAGE_SIZE });
+    } else {
+      let q = supabase.from('posts').select('*').order('created_at', { ascending: false }).limit(PAGE_SIZE);
+      if (opts.cursor) q = q.lt('created_at', opts.cursor);
+      res = await q;
+    }
+    if (res.error || !res.data) return [];
+    return hydrate(res.data as PostRow[]);
+  },
+
+  /** Publicaciones de un usuario (perfil). `type` filtra la pestaña Fotos / Videos. */
+  async getByUser(userId: string, opts: { type?: 'image' | 'video'; cursor?: string } = {}): Promise<Post[]> {
+    let q = supabase
+      .from('posts')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE * 2);
+    if (opts.type) q = q.eq('media_type', opts.type);
+    if (opts.cursor) q = q.lt('created_at', opts.cursor);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return hydrate(data as PostRow[]);
+  },
+
+  async getById(id: string): Promise<Post | null> {
+    const { data, error } = await supabase.from('posts').select('*').eq('id', id).maybeSingle();
+    if (error || !data) return null;
+    return (await hydrate([data as PostRow]))[0] ?? null;
+  },
+
+  /** Publicación de solo texto. (Fotos y videos: Fase 7.) */
+  async createText(userId: string, description: string, visibility: 'public' | 'followers'): Promise<ActionResult> {
+    const { error } = await supabase
+      .from('posts')
+      .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility });
+    return error ? fail(error) : { ok: true };
+  },
+
+  async updatePost(id: string, patch: { description?: string; visibility?: 'public' | 'followers' }): Promise<ActionResult> {
+    const { error } = await supabase.from('posts').update(patch).eq('id', id);
+    return error ? fail(error) : { ok: true };
+  },
+
+  async deletePost(id: string): Promise<ActionResult> {
+    const { error } = await supabase.from('posts').delete().eq('id', id);
+    return error ? fail(error) : { ok: true };
+  },
+
+  // ----- Likes -----
+  async like(postId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('post_likes').insert({ post_id: postId, user_id: userId });
+    // 23505 = ya tenía el like: no es un error para el usuario.
+    return error && error.code !== '23505' ? fail(error) : { ok: true };
+  },
+
+  async unlike(postId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', userId);
+    return error ? fail(error) : { ok: true };
+  },
+
+  /** De estas publicaciones, ¿a cuáles les di like? */
+  async getLikedIds(postIds: string[], userId: string): Promise<Set<string>> {
+    if (postIds.length === 0) return new Set();
+    const { data } = await supabase.from('post_likes').select('post_id').eq('user_id', userId).in('post_id', postIds);
+    return new Set((data ?? []).map((r) => r.post_id as string));
+  },
+
+  // ----- Guardados -----
+  async save(postId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('saved_posts').insert({ post_id: postId, user_id: userId });
+    return error && error.code !== '23505' ? fail(error) : { ok: true };
+  },
+
+  async unsave(postId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('saved_posts').delete().eq('post_id', postId).eq('user_id', userId);
+    return error ? fail(error) : { ok: true };
+  },
+
+  async getSavedIds(postIds: string[], userId: string): Promise<Set<string>> {
+    if (postIds.length === 0) return new Set();
+    const { data } = await supabase.from('saved_posts').select('post_id').eq('user_id', userId).in('post_id', postIds);
+    return new Set((data ?? []).map((r) => r.post_id as string));
+  },
+
+  /** Mis publicaciones guardadas (pestaña Guardados del perfil). */
+  async getSaved(userId: string, cursor?: string): Promise<Post[]> {
+    let q = supabase
+      .from('saved_posts')
+      .select('created_at, post:posts(*)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE * 2);
+    if (cursor) q = q.lt('created_at', cursor);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    const rows = (data as unknown as { post: PostRow | null }[]).flatMap((r) => (r.post ? [r.post] : []));
+    return hydrate(rows);
+  },
+
+  // ----- Comentarios -----
+  async getComments(postId: string, before?: string): Promise<(Comment & { author?: Author })[]> {
+    let q = supabase
+      .from('comments')
+      .select('*')
+      .eq('post_id', postId)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (before) q = q.lt('created_at', before);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    const rows = data as Comment[];
+    const ids = [...new Set(rows.map((c) => c.user_id))];
+    const { data: people } = await supabase.from('profiles').select(AUTHOR_FIELDS).in('id', ids);
+    const authors = new Map((people as Author[] | null)?.map((a) => [a.id, a]));
+    return rows.map((c) => ({ ...c, author: authors.get(c.user_id) }));
+  },
+
+  async addComment(postId: string, userId: string, content: string): Promise<ActionResult> {
+    const { error } = await supabase.from('comments').insert({ post_id: postId, user_id: userId, content: content.trim() });
+    return error ? fail(error) : { ok: true };
+  },
+
+  async deleteComment(commentId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('comments').delete().eq('id', commentId);
+    return error ? fail(error) : { ok: true };
+  },
+
+  async likeComment(commentId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('comment_likes').insert({ comment_id: commentId, user_id: userId });
+    return error && error.code !== '23505' ? fail(error) : { ok: true };
+  },
+
+  async unlikeComment(commentId: string, userId: string): Promise<ActionResult> {
+    const { error } = await supabase.from('comment_likes').delete().eq('comment_id', commentId).eq('user_id', userId);
+    return error ? fail(error) : { ok: true };
+  },
+};
