@@ -36,6 +36,12 @@ begin
     raise exception 'FALLO: el bucket chat no existe o es público';
   end if;
 
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'messages' and column_name = 'created_at'
+                   and column_default like '%clock_timestamp%') then
+    raise exception 'FALLO: primero ejecuta la migración 004 ACTUALIZADA (Run) y luego esta prueba';
+  end if;
+
   -- ===== Como A =====
   perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -89,7 +95,10 @@ begin
   select count(*) into n from public.messages where conversation_id = conv_ab;
   if n <> 2 then raise exception 'FALLO: B debía ver 2 mensajes y ve %', n; end if;
   select unread_count into n from public.my_conversations() where id = conv_ab;
-  if n <> 2 then raise exception 'FALLO: B debía tener 2 sin leer y tiene %', n; end if;
+  if n <> 2 then raise exception 'FALLO: B debía tener 2 sin leer y tiene % (detalle: %)', n,
+      (select string_agg(m.created_at::text || ' vs leído ' || cp.last_read_at::text, ' | ')
+         from public.messages m, public.conversation_participants cp
+        where m.conversation_id = conv_ab and cp.conversation_id = conv_ab and cp.user_id = b); end if;
   select other_username into s from public.my_conversations() where id = conv_ab;
   if s <> 'zt_a' then raise exception 'FALLO: la bandeja de B debía mostrar a zt_a y muestra %', s; end if;
 
