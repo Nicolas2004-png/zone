@@ -1,9 +1,11 @@
 // Eliminar cuenta: proceso seguro con confirmación escrita y contraseña.
-// FASE 11: Edge Function que borra perfil, publicaciones, archivos y la cuenta de Auth.
+// Borra archivos y cuenta con una función segura del servidor (migración 007).
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { accountService } from '@/services/accountService';
 import { colors, spacing } from '@/theme';
 
 const CONFIRM_WORD = 'ELIMINAR';
@@ -20,6 +22,8 @@ export default function DeleteAccountScreen() {
   const [word, setWord] = useState('');
   const [password, setPassword] = useState('');
   const [notice, setNotice] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
 
   const ready = word.trim().toUpperCase() === CONFIRM_WORD && password.length > 0;
 
@@ -54,8 +58,17 @@ export default function DeleteAccountScreen() {
       <ZButton
         title="Eliminar mi cuenta definitivamente"
         variant="danger"
-        disabled={!ready}
-        onPress={() => setNotice('La eliminación segura de cuentas se activa en la Fase 11.')}
+        disabled={!ready || busy}
+        loading={busy}
+        onPress={async () => {
+          if (!user?.email) return;
+          setNotice(undefined);
+          setBusy(true);
+          const r = await accountService.deleteAccount(user.email, password);
+          setBusy(false);
+          if (!r.ok) setNotice(r.error);
+          // Si salió bien, la sesión se cierra y la app vuelve sola a la pantalla de bienvenida.
+        }}
         style={styles.button}
       />
     </Screen>
