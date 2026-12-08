@@ -1,8 +1,10 @@
 // Preferencias del usuario compartidas por todas las pantallas de Configuración.
-// FASE 4: se guardan en memoria mientras la app está abierta.
-// FASE 11: se cargan y guardan en Supabase (tabla user_settings) para que
-// se mantengan al cerrar y volver a abrir la app.
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+// Se cargan de Supabase al iniciar sesión y cada cambio se guarda al instante
+// (se ve el cambio de inmediato y, si el guardado falla, se deshace).
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert } from 'react-native';
+import { useAuth } from '@/context/AuthContext';
+import { settingsService } from '@/services/settingsService';
 import type { UserSettings } from '@/types';
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -28,20 +30,48 @@ export const DEFAULT_SETTINGS: UserSettings = {
 
 type Ctx = {
   settings: UserSettings;
+  loaded: boolean;
   update: <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => void;
 };
 
 const SettingsContext = createContext<Ctx | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const userId = user?.id;
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [loaded, setLoaded] = useState(false);
+  const current = useRef(settings);
+  current.current = settings;
+
+  // Cargar al iniciar sesión; volver a valores por defecto al cerrarla.
+  useEffect(() => {
+    let cancelled = false;
+    setLoaded(false);
+    if (!userId) {
+      setSettings(DEFAULT_SETTINGS);
+      return;
+    }
+    settingsService.load(userId).then((s) => {
+      if (cancelled) return;
+      if (s) setSettings(s);
+      setLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, [userId]);
 
   const update = useCallback<Ctx['update']>((key, value) => {
+    const previous = current.current[key];
     setSettings((s) => ({ ...s, [key]: value }));
-    // FASE 11: settingsService.update(userId, { [key]: value })
-  }, []);
+    if (!userId) return;
+    settingsService.save(userId, { [key]: value }).then((r) => {
+      if (r.ok) return;
+      setSettings((s) => ({ ...s, [key]: previous }));
+      Alert.alert('No se guardó', r.error);
+    });
+  }, [userId]);
 
-  const value = useMemo(() => ({ settings, update }), [settings, update]);
+  const value = useMemo(() => ({ settings, loaded, update }), [settings, loaded, update]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
