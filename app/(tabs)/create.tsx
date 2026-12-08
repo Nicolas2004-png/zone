@@ -1,9 +1,12 @@
 // Crear publicación: texto, foto o video, con visibilidad.
-// FASE 4: diseño. FASE 7: elegir archivos, comprimir y subir a Supabase Storage.
+// Publicar texto (etapa 7.1). Fotos y videos se añaden en las etapas 7.2 y 7.3.
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, Chip, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 
@@ -13,8 +16,21 @@ export default function CreateScreen() {
   const [text, setText] = useState('');
   const [visibility, setVisibility] = useState<PostVisibility>('public');
   const [notice, setNotice] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const { user, profile } = useAuth();
 
-  const canPublish = text.trim().length > 0;
+  const canPublish = text.trim().length > 0 && !busy;
+
+  const publish = async () => {
+    if (!user) return;
+    setBusy(true);
+    setNotice(undefined);
+    const r = await postService.createText(user.id, text.trim(), visibility);
+    setBusy(false);
+    if (!r.ok) return setNotice(r.error);
+    setText('');
+    router.navigate('/home');
+  };
 
   return (
     <Screen keyboard>
@@ -24,12 +40,13 @@ export default function CreateScreen() {
           title="Publicar"
           small
           disabled={!canPublish}
-          onPress={() => setNotice('La publicación real se activa en la Fase 7.')}
+          loading={busy}
+          onPress={publish}
         />
       </View>
 
       <View style={styles.editor}>
-        <Avatar size={40} />
+        <Avatar uri={profile?.photo_url} size={40} />
         <TextInput
           style={styles.input}
           placeholder="¿Qué estás pensando?"
@@ -47,8 +64,8 @@ export default function CreateScreen() {
       </ZText>
 
       <View style={styles.mediaRow}>
-        <MediaButton icon="image-outline" label="Foto" onPress={() => setNotice('Adjuntar fotos se activa en la Fase 7.')} />
-        <MediaButton icon="videocam-outline" label="Video" onPress={() => setNotice('Adjuntar videos se activa en la Fase 7.')} />
+        <MediaButton icon="image-outline" label="Foto" onPress={() => setNotice('Adjuntar fotos estará disponible en la siguiente etapa.')} />
+        <MediaButton icon="videocam-outline" label="Video" onPress={() => setNotice('Adjuntar videos estará disponible en una etapa próxima.')} />
       </View>
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>

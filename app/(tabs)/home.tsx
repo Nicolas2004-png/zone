@@ -1,10 +1,12 @@
 // Inicio: feed social (diseño: login_principal.png, pantalla central).
-// FASE 4: diseño. FASE 7: las publicaciones se cargan desde Supabase con paginación.
-import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+// Las publicaciones se cargan desde Supabase con paginación, me gusta y guardados.
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, EmptyState, IconButton, PostCard, Screen, SegmentedTabs, ZoneLogo, ZText } from '@/components';
+import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, ZButton, ZoneLogo, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { useFeed } from '@/hooks/useFeed';
 import type { Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
 
@@ -24,8 +26,44 @@ const EMPTY: Record<FeedTab, { title: string; message: string }> = {
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<FeedTab>('for_you');
-  // FASE 7: const { posts, loadMore, refresh, refreshing } = useFeed(tab);
-  const posts: Post[] = [];
+  const { user, profile } = useAuth();
+  const feed = useFeed(tab, user?.id);
+
+  // Al volver a esta pestaña (p. ej. tras publicar) se actualiza el feed sin mostrar la rueda.
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) firstFocus.current = false;
+      else void feed.reload('silent');
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tab]),
+  );
+
+  const onMore = (post: Post) => {
+    if (post.user_id !== user?.id) {
+      Alert.alert('Publicación', undefined, [{ text: 'Cerrar', style: 'cancel' }]);
+      return;
+    }
+    Alert.alert('Tu publicación', undefined, [
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Eliminar',
+              style: 'destructive',
+              onPress: async () => {
+                const r = await feed.remove(post);
+                if (!r.ok) Alert.alert('No se pudo eliminar', r.error);
+              },
+            },
+          ]),
+      },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  };
 
   return (
     <Screen padded={false}>
@@ -40,19 +78,41 @@ export default function HomeScreen() {
       <SegmentedTabs tabs={TABS} active={tab} onChange={setTab} />
 
       <FlatList
-        data={posts}
+        data={feed.posts}
         keyExtractor={(p) => p.id}
-        renderItem={({ item }) => <PostCard post={item} />}
+        renderItem={({ item }) => (
+          <PostCard
+            post={item}
+            liked={feed.liked.has(item.id)}
+            saved={feed.saved.has(item.id)}
+            onLike={() => feed.toggleLike(item)}
+            onSave={() => feed.toggleSave(item)}
+            onMore={() => onMore(item)}
+            onPressAuthor={() => item.author?.username && router.push(`/user/${item.author.username}`)}
+          />
+        )}
+        onEndReached={feed.loadMore}
+        onEndReachedThreshold={0.6}
+        refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={() => feed.reload('refresh')} tintColor={colors.text} />}
         ListHeaderComponent={
           <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
-            <Avatar size={36} />
+            <Avatar uri={profile?.photo_url} size={36} />
             <ZText color="textSecondary" style={styles.composerText}>
               ¿Qué estás pensando?
             </ZText>
             <Ionicons name="image-outline" size={22} color={colors.text} />
           </Pressable>
         }
+        ListFooterComponent={feed.loadingMore ? <ActivityIndicator color={colors.text} style={styles.footer} /> : undefined}
         ListEmptyComponent={
+          feed.loading ? (
+            <ActivityIndicator color={colors.text} style={styles.footer} />
+          ) : feed.error ? (
+            <View style={styles.errorBox}>
+              <FormNotice message={feed.error} />
+              <ZButton title="Reintentar" variant="outline" onPress={() => feed.reload('initial')} />
+            </View>
+          ) : (
           <EmptyState
             icon="newspaper-outline"
             title={EMPTY[tab].title}
@@ -60,6 +120,7 @@ export default function HomeScreen() {
             actionLabel={tab === 'following' ? 'Explorar personas' : 'Crear publicación'}
             onAction={() => router.push(tab === 'following' ? '/explore' : '/create')}
           />
+          )
         }
         showsVerticalScrollIndicator={false}
       />
@@ -85,4 +146,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   composerText: { flex: 1, marginLeft: spacing.md },
+  footer: { marginVertical: spacing.xl },
+  errorBox: { padding: spacing.lg, gap: spacing.md },
 });
