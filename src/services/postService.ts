@@ -79,6 +79,25 @@ export const postService = {
     return hydrate(data as PostRow[]);
   },
 
+  /**
+   * Explorar: publicaciones por texto y/o tipo, las más populares primero.
+   * Solo devuelve lo que la persona puede ver (lo garantiza el servidor).
+   */
+  async explore(opts: { term?: string; type?: 'image' | 'video'; limit?: number } = {}): Promise<Post[]> {
+    let q = supabase
+      .from('posts')
+      .select('*')
+      .order('likes_count', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(opts.limit ?? 30);
+    if (opts.type) q = q.eq('media_type', opts.type);
+    const term = opts.term?.replace(/[%,()*\\:"]/g, ' ').trim();
+    if (term) q = q.ilike('description', `%${term}%`);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return hydrate(data as PostRow[]);
+  },
+
   async getById(id: string): Promise<Post | null> {
     const { data, error } = await supabase.from('posts').select('*').eq('id', id).maybeSingle();
     if (error || !data) return null;

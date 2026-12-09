@@ -1,9 +1,14 @@
 // Explorar: buscar personas y publicaciones, filtrar por tipo y temas de interés.
-// FASE 4: diseño. FASE 8: búsqueda real de usuarios y contenido.
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, EmptyState, Screen, SearchBar, ZText } from '@/components';
-import { spacing } from '@/theme';
+// Busca personas por @usuario o nombre, y publicaciones por texto. Sin búsqueda: personas sugeridas y lo más popular.
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Chip, EmptyState, PostGrid, Screen, SearchBar, UserRow, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { postService } from '@/services/postService';
+import { profileService, type PersonResult } from '@/services/profileService';
+import type { Post } from '@/types';
+import { colors, spacing } from '@/theme';
 import { TOPICS } from '@/constants/topics';
 
 type Filter = 'all' | 'people' | 'photos' | 'videos' | 'popular';
@@ -20,6 +25,49 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [topic, setTopic] = useState<string | null>(null);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [people, setPeople] = useState<PersonResult[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const term = query.trim() || topic || '';
+  const showPeople = filter === 'all' || filter === 'people';
+  const showPosts = filter !== 'people';
+
+  // Busca 0,4 s después de dejar de escribir (para no consultar con cada letra).
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const type = filter === 'photos' ? 'image' : filter === 'videos' ? 'video' : undefined;
+        const [p, g] = await Promise.all([
+          showPeople
+            ? term
+              ? profileService.search(term)
+              : userId
+                ? profileService.suggested(userId)
+                : Promise.resolve([])
+            : Promise.resolve([]),
+          showPosts ? postService.explore({ term, type }) : Promise.resolve([]),
+        ]);
+        if (cancelled) return;
+        setPeople(p);
+        setPosts(g);
+        setError(false);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, term ? 400 : 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [term, filter, userId, showPeople, showPosts]);
 
   return (
     <Screen padded={false}>
@@ -43,7 +91,7 @@ export default function ExploreScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <ZText variant="heading" style={styles.section}>
-          Temas de interés
+          Temas
         </ZText>
         <View style={styles.topics}>
           {TOPICS.map((t) => (
@@ -53,14 +101,42 @@ export default function ExploreScreen() {
           ))}
         </View>
 
-        {query ? (
-          <EmptyState icon="search-outline" title="Sin resultados" message={`No encontramos nada para "${query}".`} />
+        {loading ? (
+          <ActivityIndicator color={colors.text} style={styles.loader} />
+        ) : error ? (
+          <EmptyState icon="cloud-offline-outline" title="No se pudo cargar" message="Revisa tu conexión e inténtalo de nuevo." />
         ) : (
-          <EmptyState
-            icon="compass-outline"
-            title="Descubre ZONE"
-            message="Aquí verás personas sugeridas y el contenido más popular cuando la comunidad empiece a publicar."
-          />
+          <>
+            {showPeople && people.length > 0 && (
+              <>
+                <ZText variant="heading" style={styles.section}>
+                  {term ? 'Personas' : 'Personas sugeridas'}
+                </ZText>
+                {people.map((p) => (
+                  <UserRow key={p.id} user={p} onPress={() => router.push(`/user/${p.username}`)} />
+                ))}
+              </>
+            )}
+            {showPosts && posts.length > 0 && (
+              <>
+                <ZText variant="heading" style={styles.section}>
+                  {term ? 'Publicaciones' : 'Popular'}
+                </ZText>
+                <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
+              </>
+            )}
+            {people.length === 0 && posts.length === 0 && (
+              term ? (
+                <EmptyState icon="search-outline" title="Sin resultados" message={`No encontramos nada para "${term}".`} />
+              ) : (
+                <EmptyState
+                  icon="compass-outline"
+                  title="Descubre ZONE"
+                  message="Aquí verás personas sugeridas y el contenido más popular cuando la comunidad empiece a publicar."
+                />
+              )
+            )}
+          </>
         )}
       </ScrollView>
     </Screen>
@@ -75,4 +151,5 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: spacing.lg, marginTop: spacing.sm, marginBottom: spacing.md },
   topics: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg },
   topicItem: { marginBottom: spacing.sm },
+  loader: { marginVertical: spacing.xxl },
 });
