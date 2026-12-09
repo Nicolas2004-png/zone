@@ -1,8 +1,8 @@
 // Mi perfil (diseño: perfil.png, pantalla izquierda).
-// Datos del usuario con sesión iniciada. FASE 8: publicaciones, guardados y contadores reales.
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+// Perfil del usuario con sesión: datos, contadores y sus publicaciones, fotos, videos y guardados reales.
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import {
   EmptyState,
   FormNotice,
@@ -11,13 +11,12 @@ import {
   ProfileHeader,
   Screen,
   SegmentedTabs,
+  ZButton,
   ZoneLogo,
 } from '@/components';
-import type { Post } from '@/types';
-import { spacing } from '@/theme';
+import { useProfilePosts, type ProfileTab } from '@/hooks/useProfilePosts';
+import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
-
-type ProfileTab = 'posts' | 'photos' | 'videos' | 'saved';
 
 const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
   { key: 'posts', label: 'Publicaciones' },
@@ -35,9 +34,28 @@ const EMPTY: Record<ProfileTab, { icon: 'grid-outline' | 'image-outline' | 'vide
 
 export default function MyProfileScreen() {
   const [tab, setTab] = useState<ProfileTab>('posts');
-  const { profile } = useAuth();
-  // FASE 8: const { posts } = useProfilePosts(profile.id, tab);
-  const posts: Post[] = [];
+  const { profile, refreshProfile } = useAuth();
+  const { posts, loading, loadingMore, hasMore, error, reload, loadMore } = useProfilePosts(profile?.id, tab);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Al volver a esta pestaña se actualizan contadores y publicaciones (sin mostrar la rueda).
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) firstFocus.current = false;
+      else {
+        void refreshProfile();
+        void reload(true);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tab]),
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([refreshProfile(), reload(true)]);
+    setRefreshing(false);
+  };
 
   return (
     <Screen padded={false}>
@@ -49,7 +67,10 @@ export default function MyProfileScreen() {
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
+      >
         {profile ? (
           <ProfileHeader profile={profile} isMe onEdit={() => router.push('/settings/edit-profile')} />
         ) : (
@@ -60,12 +81,25 @@ export default function MyProfileScreen() {
 
         <SegmentedTabs tabs={PROFILE_TABS} active={tab} onChange={setTab} />
 
-        {posts.length > 0 ? (
-          <PostGrid posts={posts} />
+        {loading ? (
+          <ActivityIndicator color={colors.text} style={styles.loader} />
+        ) : error ? (
+          <View style={styles.notice}>
+            <FormNotice tone="error" message="No se pudo cargar. Revisa tu conexión." />
+            <ZButton title="Reintentar" variant="outline" onPress={() => reload()} />
+          </View>
+        ) : posts.length > 0 ? (
+          <>
+            <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
+            {hasMore && (
+              <ZButton title="Ver más" variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />
+            )}
+          </>
         ) : (
           <EmptyState
             icon={EMPTY[tab].icon}
             title={EMPTY[tab].title}
+            message={tab === 'saved' ? 'Toca el marcador de una publicación para guardarla aquí.' : undefined}
             actionLabel={tab === 'saved' ? undefined : 'Crear publicación'}
             onAction={() => router.push('/create')}
           />
@@ -84,5 +118,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   icons: { flexDirection: 'row', gap: spacing.lg },
-  notice: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  notice: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md },
+  loader: { marginVertical: spacing.xxl },
+  more: { marginVertical: spacing.lg },
 });
