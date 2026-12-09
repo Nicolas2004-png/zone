@@ -2,6 +2,7 @@
 // Las fotos se comprimen en el teléfono y se suben al bucket "posts" (carpeta propia de cada usuario).
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
 import type { Comment, Post } from '@/types';
 
@@ -135,7 +136,7 @@ export const postService = {
 
   /**
    * Publica un video (máx. 50 MB, lo fija el bucket). Se sube leyendo el archivo directamente
-   * desde el teléfono (FormData), sin cargarlo entero en memoria.
+   * desde el teléfono (ver lib/uploadFile), sin cargarlo entero en memoria.
    */
   async createVideo(
     userId: string,
@@ -148,10 +149,8 @@ export const postService = {
     const ext = type === 'video/quicktime' ? 'mov' : 'mp4';
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
     try {
-      const form = new FormData();
-      form.append('file', { uri: video.uri, name: `video.${ext}`, type } as unknown as Blob);
-      const up = await supabase.storage.from('posts').upload(path, form, { contentType: type, upsert: false });
-      if (up.error) return fail(up.error);
+      const problem = await uploadFile('posts', path, video.uri, type);
+      if (problem) return { ok: false, error: `No se pudo subir el video (${problem}).` };
 
       const { error } = await supabase.from('posts').insert({
         user_id: userId,
