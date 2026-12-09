@@ -2,6 +2,7 @@
 // Las fotos se comprimen en el teléfono y se suben al bucket "posts" (carpeta propia de cada usuario).
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { base64ToBytes } from '@/utils/base64';
 import type { Comment, Post } from '@/types';
 
 export type FeedTab = 'for_you' | 'following' | 'trending';
@@ -107,8 +108,11 @@ export const postService = {
       const small = await manipulateAsync(imageUri, [{ resize: { width: 1080 } }], {
         compress: 0.8,
         format: SaveFormat.JPEG,
+        base64: true,
       });
-      const body = await (await fetch(small.uri)).arrayBuffer();
+      // Se sube desde base64 (más fiable en el teléfono que leer el archivo con fetch).
+      const body = small.base64 ? base64ToBytes(small.base64) : new Uint8Array(0);
+      if (body.length === 0) return { ok: false, error: 'No se pudo leer la foto. Elige otra imagen.' };
       const up = await supabase.storage.from('posts').upload(path, body, { contentType: 'image/jpeg', upsert: false });
       if (up.error) return fail(up.error);
 
