@@ -198,6 +198,12 @@ export const postService = {
     return new Set((data ?? []).map((r) => r.post_id as string));
   },
 
+  async getLikedCommentIds(commentIds: string[], userId: string): Promise<Set<string>> {
+    if (commentIds.length === 0) return new Set();
+    const { data } = await supabase.from('comment_likes').select('comment_id').eq('user_id', userId).in('comment_id', commentIds);
+    return new Set((data ?? []).map((r) => r.comment_id as string));
+  },
+
   // ----- Guardados -----
   async save(postId: string, userId: string): Promise<ActionResult> {
     const { error } = await supabase.from('saved_posts').insert({ post_id: postId, user_id: userId });

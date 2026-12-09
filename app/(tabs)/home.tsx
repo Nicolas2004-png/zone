@@ -41,7 +41,10 @@ export default function HomeScreen() {
 
   const onMore = (post: Post) => {
     if (post.user_id !== user?.id) {
-      Alert.alert('Publicación', undefined, [{ text: 'Cerrar', style: 'cancel' }]);
+      Alert.alert('Publicación', undefined, [
+        { text: 'Reportar', onPress: () => router.push(`/report?type=post&id=${post.id}`) },
+        { text: 'Cancelar', style: 'cancel' },
+      ]);
       return;
     }
     Alert.alert('Tu publicación', undefined, [
@@ -87,6 +90,7 @@ export default function HomeScreen() {
             saved={feed.saved.has(item.id)}
             onLike={() => feed.toggleLike(item)}
             onSave={() => feed.toggleSave(item)}
+            onComment={() => router.push(`/post/${item.id}`)}
             onMore={() => onMore(item)}
             onPressAuthor={() => item.author?.username && router.push(`/user/${item.author.username}`)}
           />

@@ -1,6 +1,6 @@
 // Pantalla de bienvenida (solo se ve sin sesión iniciada).
 import { StyleSheet, View } from 'react-native';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { FormNotice, Screen, ZButton, ZoneLogo, ZText } from '@/components';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { spacing } from '@/theme';
@@ -22,13 +22,6 @@ export default function WelcomeScreen() {
         <ZButton title="Iniciar sesión" onPress={() => router.push('/login')} />
         <ZButton title="Crear cuenta" variant="outline" onPress={() => router.push('/register')} style={styles.gap} />
 
-        {__DEV__ && (
-          <Link href="/dev/design" style={styles.devLink}>
-            <ZText variant="caption" color="textMuted">
-              Galería de diseño (solo desarrollo)
-            </ZText>
-          </Link>
-        )}
       </View>
     </Screen>
   );
@@ -39,5 +32,4 @@ const styles = StyleSheet.create({
   tagline: { marginTop: spacing.xl },
   actions: { paddingBottom: spacing.xl },
   gap: { marginTop: spacing.md },
-  devLink: { alignSelf: 'center', marginTop: spacing.xl },
 });

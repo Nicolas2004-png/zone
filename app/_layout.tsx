@@ -70,10 +70,8 @@ function RootNavigator() {
         <Stack.Screen name="messages/new" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="user/[username]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="follows/[username]" options={{ animation: 'slide_from_right' }} />
-      </Stack.Protected>
-
-      <Stack.Protected guard={__DEV__}>
-        <Stack.Screen name="dev/design" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="post/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
       </Stack.Protected>
     </Stack>
   );
