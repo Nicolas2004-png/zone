@@ -13,6 +13,7 @@ export * from './SegmentedTabs';
 export * from './SearchBar';
 export * from './Chip';
 export * from './EmptyState';
+export * from './InlineVideo';
 export * from './PostCard';
 export * from './ConversationRow';
 export * from './MessageBubble';

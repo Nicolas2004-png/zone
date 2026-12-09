@@ -1,7 +1,8 @@
 // Crear publicación: texto, foto o video, con visibilidad.
-// Publicar texto o foto (etapas 7.1 y 7.2). Los videos llegan en la 7.3.
+// Publicar texto, foto o video (etapas 7.1 a 7.3).
 import { useState } from 'react';
 import { Image } from 'expo-image';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -13,6 +14,10 @@ import type { PostVisibility } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 
 const MAX_LENGTH = 2200;
+const MAX_VIDEO_SECONDS = 30;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+type VideoPick = { uri: string; mimeType?: string };
 
 export default function CreateScreen() {
   const [text, setText] = useState('');
@@ -20,27 +25,49 @@ export default function CreateScreen() {
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<string>();
+  const [video, setVideo] = useState<VideoPick>();
   const { user, profile } = useAuth();
 
-  const canPublish = (text.trim().length > 0 || !!image) && !busy;
+  const canPublish = (text.trim().length > 0 || !!image || !!video) && !busy;
 
   const pickImage = async () => {
     setNotice(undefined);
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (!res.canceled && res.assets[0]) setImage(res.assets[0].uri);
+    if (!res.canceled && res.assets[0]) {
+      setImage(res.assets[0].uri);
+      setVideo(undefined);
+    }
+  };
+
+  const pickVideo = async () => {
+    setNotice(undefined);
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], quality: 1 });
+    if (res.canceled || !res.assets[0]) return;
+    const a = res.assets[0];
+    if (a.duration && a.duration > MAX_VIDEO_SECONDS * 1000 + 500) {
+      return setNotice(`El video dura más de ${MAX_VIDEO_SECONDS} segundos. Elige uno más corto.`);
+    }
+    if (a.fileSize && a.fileSize > MAX_VIDEO_BYTES) {
+      return setNotice('El video pesa más de 50 MB. Elige uno más corto o de menor calidad.');
+    }
+    setVideo({ uri: a.uri, mimeType: a.mimeType });
+    setImage(undefined);
   };
 
   const publish = async () => {
     if (!user) return;
     setBusy(true);
     setNotice(undefined);
-    const r = image
-      ? await postService.createImage(user.id, image, text, visibility)
-      : await postService.createText(user.id, text.trim(), visibility);
+    const r = video
+      ? await postService.createVideo(user.id, video, text, visibility)
+      : image
+        ? await postService.createImage(user.id, image, text, visibility)
+        : await postService.createText(user.id, text.trim(), visibility);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
     setText('');
     setImage(undefined);
+    setVideo(undefined);
     router.navigate('/home');
   };
 
@@ -84,9 +111,18 @@ export default function CreateScreen() {
         </View>
       )}
 
+      {!!video && (
+        <View style={styles.preview}>
+          <VideoPreview uri={video.uri} />
+          <Pressable style={styles.remove} onPress={() => setVideo(undefined)} accessibilityRole="button" accessibilityLabel="Quitar video">
+            <Ionicons name="close" size={18} color={colors.text} />
+          </Pressable>
+        </View>
+      )}
+
       <View style={styles.mediaRow}>
         <MediaButton icon="image-outline" label={image ? 'Cambiar foto' : 'Foto'} onPress={pickImage} />
-        <MediaButton icon="videocam-outline" label="Video" onPress={() => setNotice('Adjuntar videos estará disponible en una etapa próxima.')} />
+        <MediaButton icon="videocam-outline" label={video ? 'Cambiar video' : 'Video'} onPress={pickVideo} />
       </View>
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
@@ -100,6 +136,15 @@ export default function CreateScreen() {
       {!!notice && <FormNotice message={notice} />}
     </Screen>
   );
+}
+
+function VideoPreview({ uri }: { uri: string }) {
+  const player = useVideoPlayer(uri, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />;
 }
 
 function MediaButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {

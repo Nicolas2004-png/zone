@@ -133,6 +133,43 @@ export const postService = {
     }
   },
 
+  /**
+   * Publica un video (máx. 50 MB, lo fija el bucket). Se sube leyendo el archivo directamente
+   * desde el teléfono (FormData), sin cargarlo entero en memoria.
+   */
+  async createVideo(
+    userId: string,
+    video: { uri: string; mimeType?: string },
+    description: string,
+    visibility: 'public' | 'followers',
+  ): Promise<ActionResult> {
+    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    const type = video.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
+    const ext = type === 'video/quicktime' ? 'mov' : 'mp4';
+    const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+    try {
+      const form = new FormData();
+      form.append('file', { uri: video.uri, name: `video.${ext}`, type } as unknown as Blob);
+      const up = await supabase.storage.from('posts').upload(path, form, { contentType: type, upsert: false });
+      if (up.error) return fail(up.error);
+
+      const { error } = await supabase.from('posts').insert({
+        user_id: userId,
+        description: description.trim(),
+        media_type: 'video',
+        media_path: path,
+        visibility,
+      });
+      if (error) {
+        await supabase.storage.from('posts').remove([path]);
+        return fail(error);
+      }
+      return { ok: true };
+    } catch (e) {
+      return fail(e as Error);
+    }
+  },
+
   async updatePost(id: string, patch: { description?: string; visibility?: 'public' | 'followers' }): Promise<ActionResult> {
     const { error } = await supabase.from('posts').update(patch).eq('id', id);
     return error ? fail(error) : { ok: true };

@@ -7,6 +7,7 @@ import { colors, fonts, radius, spacing } from '@/theme';
 import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
+import { InlineVideo } from './InlineVideo';
 import { ZText } from './ZText';
 
 type Props = {
@@ -36,7 +37,7 @@ function PostCardBase({
   onMore,
 }: Props) {
   const author = post.author;
-  const mediaUri = post.media_type === 'video' ? post.thumbnail_url : post.media_url;
+  const mediaUri = post.media_url;
 
   return (
     <View style={styles.card}>
@@ -62,16 +63,12 @@ function PostCardBase({
 
       {!!post.description && <ZText style={styles.description}>{post.description}</ZText>}
 
-      {post.media_type !== 'text' && !!mediaUri && (
+      {post.media_type === 'image' && !!mediaUri && (
         <Pressable onPress={onPressMedia} style={styles.media}>
           <Image source={{ uri: mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
-          {post.media_type === 'video' && (
-            <View style={styles.play}>
-              <Ionicons name="play" size={26} color={colors.text} />
-            </View>
-          )}
         </Pressable>
       )}
+      {post.media_type === 'video' && !!mediaUri && <InlineVideo uri={mediaUri} style={styles.videoBox} />}
 
       <View style={styles.actions}>
         <View style={styles.action}>
@@ -122,16 +119,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  play: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  videoBox: { marginTop: spacing.md, marginHorizontal: spacing.lg },
   actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, marginTop: spacing.md },
   action: { flexDirection: 'row', alignItems: 'center', marginRight: spacing.lg },
   count: { marginLeft: 2, fontFamily: fonts.medium },
