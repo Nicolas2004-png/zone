@@ -11,6 +11,15 @@ export const profileService = {
     return data as Profile | null;
   },
 
+  /** Perfil por nombre de usuario (sin @). null si no existe o no tienes permiso para verlo. */
+  async getByUsername(username: string): Promise<Profile | null> {
+    if (!isSupabaseConfigured) return null;
+    const clean = username.trim().replace(/^@/, '').toLowerCase();
+    const { data, error } = await supabase.from('profiles').select('*').eq('username', clean).maybeSingle();
+    if (error) return null;
+    return data as Profile | null;
+  },
+
   /**
    * true = libre, false = ocupado, null = no se pudo comprobar
    * (por ejemplo, sin internet o sin haber ejecutado la migración 001).
