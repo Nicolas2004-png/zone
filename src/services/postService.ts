@@ -1,5 +1,6 @@
 // Servicio de publicaciones: feed, likes, guardados y comentarios.
-// La subida de fotos y videos se añade en la Fase 7.
+// Las fotos se comprimen en el teléfono y se suben al bucket "posts" (carpeta propia de cada usuario).
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { Comment, Post } from '@/types';
 
@@ -88,6 +89,44 @@ export const postService = {
       .from('posts')
       .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility });
     return error ? fail(error) : { ok: true };
+  },
+
+  /**
+   * Publica una foto (con texto opcional). La foto se reduce a 1080 px de ancho y se guarda como JPEG
+   * (normalmente 150–400 KB), para cuidar el espacio gratuito y que cargue rápido.
+   */
+  async createImage(
+    userId: string,
+    imageUri: string,
+    description: string,
+    visibility: 'public' | 'followers',
+  ): Promise<ActionResult> {
+    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
+    try {
+      const small = await manipulateAsync(imageUri, [{ resize: { width: 1080 } }], {
+        compress: 0.8,
+        format: SaveFormat.JPEG,
+      });
+      const body = await (await fetch(small.uri)).arrayBuffer();
+      const up = await supabase.storage.from('posts').upload(path, body, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) return fail(up.error);
+
+      const { error } = await supabase.from('posts').insert({
+        user_id: userId,
+        description: description.trim(),
+        media_type: 'image',
+        media_path: path,
+        visibility,
+      });
+      if (error) {
+        await supabase.storage.from('posts').remove([path]); // no dejar archivos huérfanos
+        return fail(error);
+      }
+      return { ok: true };
+    } catch (e) {
+      return fail(e as Error);
+    }
   },
 
   async updatePost(id: string, patch: { description?: string; visibility?: 'public' | 'followers' }): Promise<ActionResult> {

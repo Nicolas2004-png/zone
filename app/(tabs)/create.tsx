@@ -1,6 +1,8 @@
 // Crear publicación: texto, foto o video, con visibilidad.
-// Publicar texto (etapa 7.1). Fotos y videos se añaden en las etapas 7.2 y 7.3.
+// Publicar texto o foto (etapas 7.1 y 7.2). Los videos llegan en la 7.3.
 import { useState } from 'react';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,18 +19,28 @@ export default function CreateScreen() {
   const [visibility, setVisibility] = useState<PostVisibility>('public');
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [image, setImage] = useState<string>();
   const { user, profile } = useAuth();
 
-  const canPublish = text.trim().length > 0 && !busy;
+  const canPublish = (text.trim().length > 0 || !!image) && !busy;
+
+  const pickImage = async () => {
+    setNotice(undefined);
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    if (!res.canceled && res.assets[0]) setImage(res.assets[0].uri);
+  };
 
   const publish = async () => {
     if (!user) return;
     setBusy(true);
     setNotice(undefined);
-    const r = await postService.createText(user.id, text.trim(), visibility);
+    const r = image
+      ? await postService.createImage(user.id, image, text, visibility)
+      : await postService.createText(user.id, text.trim(), visibility);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
     setText('');
+    setImage(undefined);
     router.navigate('/home');
   };
 
@@ -63,8 +75,17 @@ export default function CreateScreen() {
         {text.length}/{MAX_LENGTH}
       </ZText>
 
+      {!!image && (
+        <View style={styles.preview}>
+          <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Pressable style={styles.remove} onPress={() => setImage(undefined)} accessibilityRole="button" accessibilityLabel="Quitar foto">
+            <Ionicons name="close" size={18} color={colors.text} />
+          </Pressable>
+        </View>
+      )}
+
       <View style={styles.mediaRow}>
-        <MediaButton icon="image-outline" label="Foto" onPress={() => setNotice('Adjuntar fotos estará disponible en la siguiente etapa.')} />
+        <MediaButton icon="image-outline" label={image ? 'Cambiar foto' : 'Foto'} onPress={pickImage} />
         <MediaButton icon="videocam-outline" label="Video" onPress={() => setNotice('Adjuntar videos estará disponible en una etapa próxima.')} />
       </View>
 
@@ -113,6 +134,26 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   counter: { alignSelf: 'flex-end', marginTop: spacing.xs },
+  preview: {
+    marginTop: spacing.lg,
+    aspectRatio: 4 / 3,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+  },
+  remove: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   mediaRow: { flexDirection: 'row', gap: spacing.md, marginVertical: spacing.xl },
   mediaBtn: {
     flex: 1,
