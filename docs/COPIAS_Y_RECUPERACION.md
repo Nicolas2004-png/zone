@@ -4,7 +4,7 @@
 | Qué | Dónde | Cómo se recupera |
 |---|---|---|
 | Código de la app | GitHub (`Nicolas2004-png/zone`) | `git clone` |
-| Estructura de la base de datos (tablas, reglas, funciones) | `supabase/migrations/001…008` en GitHub | Ejecutar las migraciones en orden en un proyecto nuevo |
+| Estructura de la base de datos (tablas, reglas, funciones) | `supabase/migrations/001…009` en GitHub | Ejecutar las migraciones en orden en un proyecto nuevo |
 | Datos (usuarios, publicaciones, mensajes…) | Base de datos de Supabase | Copia manual (ver abajo) |
 | Archivos (fotos, videos) | Supabase Storage (`avatars`, `posts`, `chat`) | Copia manual desde el panel |
 | Secretos (contraseña de la BD, claves) | Solo tú (gestor de contraseñas) | Nunca en GitHub ni en el chat |
@@ -22,7 +22,7 @@
 
 ## Cómo reconstruir el proyecto desde cero
 1. Crear un proyecto nuevo en Supabase (con *Enable RLS on new tables* activado y *Grant API access* desactivado, como en `SUPABASE_CONFIGURACION.md`).
-2. Ejecutar en el SQL Editor, **en orden**, `001` a `008` de `supabase/migrations/`.
+2. Ejecutar en el SQL Editor, **en orden**, `001` a `009` de `supabase/migrations/`.
 3. Configurar el correo (SMTP) y las plantillas de código según `SUPABASE_CONFIGURACION.md`.
 4. Poner la URL y la clave pública del proyecto nuevo en `.env.local`.
 5. Importar los CSV si se necesitan los datos (los usuarios deben registrarse de nuevo: las contraseñas no se exportan).
