@@ -104,7 +104,7 @@ function MessageBubbleBase({
 /** ✓ enviado · ✓✓ gris entregado · ✓✓ blanco leído · reloj enviando */
 function StatusIcon({ status }: { status: MessageStatus }) {
   if (status === 'sending') return <Ionicons name="time-outline" size={12} color={colors.textSecondary} style={styles.status} />;
-  const color = status === 'read' ? colors.text : colors.textSecondary;
+  const color = status === 'read' ? colors.accent : colors.textSecondary;
   const name = status === 'sent' ? 'checkmark' : 'checkmark-done';
   return <Ionicons name={name} size={14} color={color} style={styles.status} />;
 }

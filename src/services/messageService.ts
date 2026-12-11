@@ -3,6 +3,19 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ConversationPreview, Message, MessageType } from '@/types';
 
+export type ChatMember = {
+  user_id: string;
+  role: 'member' | 'admin';
+  last_read_at: string;
+  profile: { id: string; username: string; display_name: string; photo_url: string | null; is_verified: boolean; is_online: boolean; last_seen: string | null } | null;
+};
+export type ChatInfo = { id: string; type: 'direct' | 'group'; name: string | null; members: ChatMember[] };
+export type ChatHandlers = {
+  onMessage: (m: Message) => void;
+  onRead: (userId: string, at: string) => void;
+  onTyping: (userId: string) => void;
+};
+
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 const ERRORS: Record<string, string> = {
@@ -127,6 +140,59 @@ export const messageService = {
     if (!isSupabaseConfigured) return null;
     const { data } = await supabase.storage.from('chat').createSignedUrl(path, 3600);
     return data?.signedUrl ?? null;
+  },
+
+  /** Datos del chat: tipo, nombre y miembros (con su perfil y hasta cuándo leyó cada uno). */
+  async getChatInfo(conversationId: string): Promise<Result<ChatInfo>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const [conv, parts] = await Promise.all([
+      supabase.from('conversations').select('id, type, name').eq('id', conversationId).maybeSingle(),
+      supabase
+        .from('conversation_participants')
+        .select(
+          'user_id, role, last_read_at, profile:profiles!conversation_participants_user_id_fkey(id, username, display_name, photo_url, is_verified, is_online, last_seen)',
+        )
+        .eq('conversation_id', conversationId),
+    ]);
+    if (conv.error || parts.error) return { ok: false, error: 'No se pudo cargar la conversación.' };
+    if (!conv.data) return { ok: false, error: 'Esta conversación ya no está disponible.' };
+    return {
+      ok: true,
+      data: { ...(conv.data as Omit<ChatInfo, 'members'>), members: (parts.data ?? []) as unknown as ChatMember[] },
+    };
+  },
+
+  /**
+   * Abre el canal en tiempo real de un chat: mensajes nuevos, "leído" y "escribiendo…".
+   * Devuelve `sendTyping` (avisar que escribo) y `close` (cerrar el canal).
+   */
+  openChat(conversationId: string, h: ChatHandlers) {
+    if (!isSupabaseConfigured) return { sendTyping: () => {}, close: () => {} };
+    const channel = supabase
+      .channel(`chat:${conversationId}`, { config: { broadcast: { self: false } } })
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+        (payload) => h.onMessage(toMessage(payload.new as never)),
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'conversation_participants', filter: `conversation_id=eq.${conversationId}` },
+        (payload) => {
+          const row = payload.new as { user_id: string; last_read_at: string };
+          h.onRead(row.user_id, row.last_read_at);
+        },
+      )
+      .on('broadcast', { event: 'typing' }, ({ payload }) => h.onTyping((payload as { userId: string }).userId))
+      .subscribe();
+    return {
+      sendTyping: (userId: string) => {
+        void channel.send({ type: 'broadcast', event: 'typing', payload: { userId } });
+      },
+      close: () => {
+        void supabase.removeChannel(channel);
+      },
+    };
   },
 
   /** Avisa cuando algo cambia en tus conversaciones (mensaje nuevo, te añaden a un chat…). Devuelve cómo cancelar. */

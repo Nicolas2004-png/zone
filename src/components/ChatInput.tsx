@@ -42,9 +42,11 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
         </View>
       )}
       <View style={styles.row}>
-        <Pressable onPress={onAttach} hitSlop={8} accessibilityLabel="Adjuntar" disabled={disabled}>
-          <Ionicons name="attach" size={26} color={colors.text} style={styles.attach} />
-        </Pressable>
+        {!!onAttach && (
+          <Pressable onPress={onAttach} hitSlop={8} accessibilityLabel="Adjuntar" disabled={disabled}>
+            <Ionicons name="attach" size={26} color={colors.text} style={styles.attach} />
+          </Pressable>
+        )}
         <View style={styles.field}>
           <TextInput
             style={styles.input}
@@ -60,18 +62,24 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
               onTyping?.();
             }}
           />
-          <Pressable onPress={onEmoji} hitSlop={8} accessibilityLabel="Emojis">
-            <Ionicons name="happy-outline" size={22} color={colors.text} />
-          </Pressable>
+          {!!onEmoji && (
+            <Pressable onPress={onEmoji} hitSlop={8} accessibilityLabel="Emojis">
+              <Ionicons name="happy-outline" size={22} color={colors.text} />
+            </Pressable>
+          )}
         </View>
         {hasText ? (
           <Pressable onPress={send} hitSlop={8} accessibilityLabel="Enviar" style={styles.sendBtn}>
             <Ionicons name="send" size={22} color={colors.accent} />
           </Pressable>
-        ) : (
+        ) : onVoice ? (
           <Pressable onPress={onVoice} hitSlop={8} accessibilityLabel="Mensaje de voz" style={styles.sendBtn} disabled={disabled}>
             <Ionicons name="mic-outline" size={24} color={colors.text} />
           </Pressable>
+        ) : (
+          <View style={[styles.sendBtn, { opacity: 0.35 }]}>
+            <Ionicons name="send" size={22} color={colors.textSecondary} />
+          </View>
         )}
       </View>
     </View>
