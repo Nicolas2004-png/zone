@@ -6,6 +6,7 @@ import { colors, fonts, spacing } from '@/theme';
 import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
+import { LikeButton } from './LikeButton';
 import { ZText } from './ZText';
 
 type Props = {
@@ -38,7 +39,7 @@ function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props
         <ZText>{comment.content}</ZText>
       </View>
       <View style={styles.side}>
-        <IconButton name={liked ? 'heart' : 'heart-outline'} color={liked ? colors.accent : colors.text} size={18} label={liked ? 'Quitar me gusta' : 'Me gusta'} onPress={onLike} />
+        <LikeButton liked={!!liked} onPress={onLike} size={18} />
         <ZText variant="small" style={styles.count}>
           {comment.likes_count > 0 ? formatCount(comment.likes_count) : ' '}
         </ZText>

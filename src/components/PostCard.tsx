@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,8 +6,10 @@ import type { Post } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
+import { HeartBurst } from './HeartBurst';
 import { IconButton } from './IconButton';
 import { InlineVideo } from './InlineVideo';
+import { LikeButton } from './LikeButton';
 import { ZText } from './ZText';
 
 type Props = {
@@ -37,6 +39,21 @@ function PostCardBase({
   onMore,
 }: Props) {
   const author = post.author;
+  const [burst, setBurst] = useState(0);
+  const lastTap = useRef(0);
+
+  // Doble toque sobre la foto = me gusta (solo da, no quita)
+  const onMediaPress = () => {
+    const now = Date.now();
+    if (now - lastTap.current < 300) {
+      lastTap.current = 0;
+      setBurst((b) => b + 1);
+      if (!liked) onLike?.();
+    } else {
+      lastTap.current = now;
+      onPressMedia?.();
+    }
+  };
   const mediaUri = post.media_url;
 
   return (
@@ -64,20 +81,16 @@ function PostCardBase({
       {!!post.description && <ZText style={styles.description}>{post.description}</ZText>}
 
       {post.media_type === 'image' && !!mediaUri && (
-        <Pressable onPress={onPressMedia} style={styles.media}>
+        <Pressable onPress={onMediaPress} style={styles.media}>
           <Image source={{ uri: mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+          <HeartBurst trigger={burst} />
         </Pressable>
       )}
       {post.media_type === 'video' && !!mediaUri && <InlineVideo uri={mediaUri} style={styles.videoBox} />}
 
       <View style={styles.actions}>
         <View style={styles.action}>
-          <IconButton
-            name={liked ? 'heart' : 'heart-outline'}
-            color={liked ? colors.accent : colors.text}
-            label={liked ? 'Quitar me gusta' : 'Me gusta'}
-            onPress={onLike}
-          />
+          <LikeButton liked={!!liked} onPress={onLike} />
           <ZText variant="caption" style={styles.count}>
             {formatCount(post.likes_count)}
           </ZText>

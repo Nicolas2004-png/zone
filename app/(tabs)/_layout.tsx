@@ -2,6 +2,7 @@
 import { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSettings } from '@/context/SettingsContext';
 import { colors, fonts } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -13,10 +14,12 @@ const tabIcon =
   );
 
 export default function TabsLayout() {
+  const { settings } = useSettings();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: settings.reduce_motion ? 'none' : 'shift',
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {

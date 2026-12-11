@@ -10,7 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 import { colors } from '@/theme';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { SettingsProvider } from '@/context/SettingsContext';
+import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,6 +38,8 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, initializing } = useAuth();
+  const { settings } = useSettings();
+  const reduce = settings.reduce_motion;
   const signedIn = !!session;
 
   useEffect(() => {
@@ -51,26 +53,27 @@ function RootNavigator() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
-        animation: 'fade',
+        animation: reduce ? 'none' : 'slide_from_right',
+        animationDuration: 260,
       }}
     >
-      <Stack.Screen name="index" />
+      <Stack.Screen name="index" options={{ animation: reduce ? 'none' : 'fade' }} />
 
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(auth)" options={{ animation: reduce ? 'none' : 'fade' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="messages/new" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="messages/group" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="user/[username]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="follows/[username]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="post/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: reduce ? 'none' : 'fade' }} />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="messages/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
+        <Stack.Screen name="messages/group" />
+        <Stack.Screen name="user/[username]" />
+        <Stack.Screen name="follows/[username]" />
+        <Stack.Screen name="post/[id]" />
+        <Stack.Screen name="report" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
       </Stack.Protected>
     </Stack>
   );

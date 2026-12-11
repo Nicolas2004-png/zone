@@ -14,6 +14,8 @@ export * from './SearchBar';
 export * from './Chip';
 export * from './EmptyState';
 export * from './CommentRow';
+export * from './HeartBurst';
+export * from './LikeButton';
 export * from './InlineVideo';
 export * from './PostCard';
 export * from './ConversationRow';
