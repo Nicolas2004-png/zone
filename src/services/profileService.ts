@@ -1,11 +1,63 @@
 // Servicio de perfiles: único lugar que lee/escribe la tabla "profiles".
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import type { Profile } from '@/types';
+import { base64ToBytes } from '@/utils/base64';
 
 const PERSON_FIELDS = 'id, username, display_name, photo_url, is_verified, is_online';
 export type PersonResult = Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified' | 'is_online'>;
 
+export type UpdateResult = { ok: true } | { ok: false; error: string };
+
 export const profileService = {
+  /** Guarda nombre, usuario y biografía. */
+  async update(userId: string, patch: { display_name: string; username: string; biography: string }): Promise<UpdateResult> {
+    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        display_name: patch.display_name.trim(),
+        username: patch.username.trim(),
+        biography: patch.biography.trim(),
+      })
+      .eq('id', userId);
+    if (!error) return { ok: true };
+    if (error.code === '23505') return { ok: false, error: 'Ese nombre de usuario ya está en uso.' };
+    if (/fetch|network/i.test(error.message)) return { ok: false, error: 'Sin conexión. Revisa tu internet.' };
+    return { ok: false, error: 'No se pudo guardar el perfil. Inténtalo de nuevo.' };
+  },
+
+  /** Recorta a 512 px, sube la foto al bucket "avatars" (carpeta propia) y la pone como foto de perfil. */
+  async changePhoto(userId: string, imageUri: string, previousUrl?: string | null): Promise<UpdateResult> {
+    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    try {
+      const small = await manipulateAsync(imageUri, [{ resize: { width: 512 } }], {
+        compress: 0.8,
+        format: SaveFormat.JPEG,
+        base64: true,
+      });
+      const body = small.base64 ? base64ToBytes(small.base64) : new Uint8Array(0);
+      if (body.length === 0) return { ok: false, error: 'No se pudo leer la foto. Elige otra imagen.' };
+
+      const path = `${userId}/${Date.now()}.jpg`;
+      const up = await supabase.storage.from('avatars').upload(path, body, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) return { ok: false, error: 'No se pudo subir la foto. Inténtalo de nuevo.' };
+
+      const url = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      const { error } = await supabase.from('profiles').update({ photo_url: url }).eq('id', userId);
+      if (error) {
+        await supabase.storage.from('avatars').remove([path]);
+        return { ok: false, error: 'No se pudo guardar la foto. Inténtalo de nuevo.' };
+      }
+      // Borra la foto anterior para no gastar espacio (si falla, no importa)
+      const old = previousUrl?.split('/avatars/')[1];
+      if (old) void supabase.storage.from('avatars').remove([decodeURIComponent(old)]);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'No se pudo cambiar la foto. Revisa tu conexión.' };
+    }
+  },
+
   /** Perfil del usuario con sesión. null si todavía no existe o hubo un error. */
   async getById(id: string): Promise<Profile | null> {
     if (!isSupabaseConfigured) return null;

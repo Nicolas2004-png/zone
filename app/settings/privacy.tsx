@@ -1,5 +1,6 @@
 // Privacidad y seguridad.
-import { Header, RadioGroup, Screen, SettingsSection, ToggleRow } from '@/components';
+import { router } from 'expo-router';
+import { Header, RadioGroup, Screen, SettingsRow, SettingsSection, ToggleRow } from '@/components';
 import { useSettings } from '@/context/SettingsContext';
 import type { Audience } from '@/types';
 
@@ -23,6 +24,8 @@ export default function PrivacyScreen() {
           value={s.is_private}
           onChange={(v) => update('is_private', v)}
         />
+        <SettingsRow icon="person-add-outline" label="Solicitudes de seguimiento" onPress={() => router.push('/settings/requests')} />
+        <SettingsRow icon="ban-outline" label="Cuentas bloqueadas" onPress={() => router.push('/settings/blocked')} />
       </SettingsSection>
 
       <SettingsSection title="Actividad">

@@ -74,6 +74,13 @@ export const followService = {
     return 'none';
   },
 
+  /** De estas personas, ¿a cuáles sigo yo? (para pintar "Siguiendo" en las listas) */
+  async getFollowingIds(myId: string, ids: string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const { data } = await supabase.from('follows').select('following_id').eq('follower_id', myId).in('following_id', ids);
+    return new Set((data ?? []).map((r) => r.following_id as string));
+  },
+
   /** Seguidores de un usuario, paginados (pasa `before` = followedAt del último para pedir más). */
   async listFollowers(userId: string, before?: string): Promise<PersonItem[]> {
     let q = supabase

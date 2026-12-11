@@ -1,25 +1,74 @@
-// Editar perfil: foto, nombre, usuario, biografía.
-// FASE 8: cargar datos actuales, subir foto a Storage y guardar en la tabla profiles.
-import { useState } from 'react';
+// Editar perfil: foto, nombre, usuario y biografía (se guardan en Supabase).
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
 import { Avatar, FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { profileService } from '@/services/profileService';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { normalizeUsername, validateDisplayName, validateUsername } from '@/utils/validation';
 
 const BIO_MAX = 150;
 
 export default function EditProfileScreen() {
+  const { profile, refreshProfile } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
   const [bio, setBio] = useState('');
   const [errors, setErrors] = useState<{ displayName?: string; username?: string }>({});
   const [notice, setNotice] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  const save = () => {
+  // Rellena los campos con los datos actuales (solo la primera vez)
+  useEffect(() => {
+    if (profile && !loaded) {
+      setDisplayName(profile.display_name);
+      setUsername(profile.username);
+      setBio(profile.biography);
+      setLoaded(true);
+    }
+  }, [profile, loaded]);
+
+  const changePhoto = async () => {
+    if (!profile) return;
+    setNotice(undefined);
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+    if (res.canceled || !res.assets[0]) return;
+    setPhotoBusy(true);
+    const r = await profileService.changePhoto(profile.id, res.assets[0].uri, profile.photo_url);
+    setPhotoBusy(false);
+    if (!r.ok) return setNotice(r.error);
+    await refreshProfile();
+  };
+
+  const save = async () => {
+    if (!profile) return;
     const next = { displayName: validateDisplayName(displayName), username: validateUsername(username) };
     setErrors(next);
+    setNotice(undefined);
     if (next.displayName || next.username) return;
-    setNotice('Guardar el perfil se activa en la Fase 8.');
+
+    setSaving(true);
+    if (username !== profile.username) {
+      const free = await profileService.isUsernameAvailable(username);
+      if (free === false) {
+        setSaving(false);
+        return setErrors((e) => ({ ...e, username: 'Ese nombre de usuario ya está en uso.' }));
+      }
+    }
+    const r = await profileService.update(profile.id, { display_name: displayName, username, biography: bio });
+    setSaving(false);
+    if (!r.ok) return setNotice(r.error);
+    await refreshProfile();
+    router.back();
   };
 
   return (
@@ -27,10 +76,10 @@ export default function EditProfileScreen() {
       <Header title="Editar perfil" />
 
       <View style={styles.photo}>
-        <Avatar size={104} bordered />
-        <Pressable onPress={() => setNotice('Cambiar la foto se activa en la Fase 8.')} hitSlop={8}>
+        <Avatar uri={profile?.photo_url} size={104} bordered />
+        <Pressable onPress={changePhoto} disabled={photoBusy} hitSlop={8}>
           <ZText variant="bodyStrong" style={styles.change}>
-            Cambiar foto
+            {photoBusy ? 'Subiendo foto…' : 'Cambiar foto'}
           </ZText>
         </Pressable>
       </View>
@@ -75,7 +124,7 @@ export default function EditProfileScreen() {
       </ZText>
 
       {!!notice && <FormNotice message={notice} />}
-      <ZButton title="Guardar cambios" onPress={save} style={styles.save} />
+      <ZButton title="Guardar cambios" onPress={save} loading={saving} style={styles.save} />
     </Screen>
   );
 }

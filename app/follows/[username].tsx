@@ -1,21 +1,115 @@
-// Seguidores / Seguidos de un usuario, con buscador.
-// FASE 4: diseño. FASE 8: listas reales paginadas y seguir/dejar de seguir.
-import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+// Seguidores / Seguidos de un usuario, con buscador, paginación y seguir/dejar de seguir.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { EmptyState, Header, Screen, SearchBar, SegmentedTabs, UserRow } from '@/components';
-import type { Profile } from '@/types';
-import { spacing } from '@/theme';
+import { useAuth } from '@/context/AuthContext';
+import { followService, type PersonItem } from '@/services/followService';
+import { profileService } from '@/services/profileService';
+import { colors, spacing } from '@/theme';
 
 type Tab = 'followers' | 'following';
-type UserItem = Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'>;
 
 export default function FollowsScreen() {
   const params = useLocalSearchParams<{ username: string; tab?: Tab }>();
+  const { user } = useAuth();
   const [tab, setTab] = useState<Tab>(params.tab === 'following' ? 'following' : 'followers');
   const [query, setQuery] = useState('');
-  // FASE 8: const { users, loadMore } = useFollows(params.username, tab, query);
-  const users: UserItem[] = [];
+  const [ownerId, setOwnerId] = useState<string>();
+  const [items, setItems] = useState<PersonItem[]>([]);
+  const [mine, setMine] = useState<Set<string>>(new Set()); // a quién sigo yo
+  const [loading, setLoading] = useState(true);
+  const [ended, setEnded] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const requestId = useRef(0);
+  const busy = useRef(false);
+
+  // Quién es el dueño de la lista
+  useEffect(() => {
+    if (!params.username) return;
+    profileService.getByUsername(params.username).then((p) => {
+      if (p) setOwnerId(p.id);
+      else setDenied(true);
+    });
+  }, [params.username]);
+
+  const fetchPage = useCallback(
+    async (before?: string) => {
+      if (!ownerId) return [] as PersonItem[];
+      return tab === 'followers' ? followService.listFollowers(ownerId, before) : followService.listFollowing(ownerId, before);
+    },
+    [ownerId, tab],
+  );
+
+  const refreshMine = useCallback(
+    async (people: PersonItem[]) => {
+      if (!user) return;
+      const set = await followService.getFollowingIds(user.id, people.map((p) => p.id));
+      setMine((old) => new Set([...old, ...set]));
+    },
+    [user],
+  );
+
+  useEffect(() => {
+    if (!ownerId) return;
+    const id = ++requestId.current;
+    setLoading(true);
+    setItems([]);
+    setEnded(false);
+    fetchPage().then(async (page) => {
+      if (id !== requestId.current) return;
+      setItems(page);
+      setEnded(page.length === 0);
+      await refreshMine(page);
+      if (id === requestId.current) setLoading(false);
+    });
+  }, [ownerId, tab, fetchPage, refreshMine]);
+
+  const loadMore = async () => {
+    if (busy.current || ended || loading || !items.length) return;
+    busy.current = true;
+    const page = await fetchPage(items[items.length - 1].followedAt);
+    setItems((old) => {
+      const seen = new Set(old.map((p) => p.id));
+      return [...old, ...page.filter((p) => !seen.has(p.id))];
+    });
+    if (page.length === 0) setEnded(true);
+    await refreshMine(page);
+    busy.current = false;
+  };
+
+  const toggle = (person: PersonItem) => {
+    const following = mine.has(person.id);
+    const apply = (on: boolean) =>
+      setMine((s) => {
+        const n = new Set(s);
+        if (on) n.add(person.id);
+        else n.delete(person.id);
+        return n;
+      });
+    const run = async () => {
+      const r = following ? await followService.unfollow(person.id) : await followService.follow(person.id);
+      if (!r.ok) return Alert.alert('No se pudo completar', r.error);
+      // Cuenta privada: queda "solicitado", no "siguiendo"
+      if (!following && 'state' in r && r.state === 'requested') {
+        Alert.alert('Solicitud enviada', `@${person.username} debe aceptar tu solicitud.`);
+        return;
+      }
+      apply(!following);
+    };
+    if (following) {
+      Alert.alert(`¿Dejar de seguir a @${person.username}?`, undefined, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Dejar de seguir', style: 'destructive', onPress: run },
+      ]);
+    } else void run();
+  };
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase().replace(/^@/, '');
+    if (!q) return items;
+    return items.filter((p) => p.username.includes(q) || p.display_name.toLowerCase().includes(q));
+  }, [items, query]);
 
   return (
     <Screen padded={false}>
@@ -31,19 +125,41 @@ export default function FollowsScreen() {
         onChange={setTab}
       />
       <View style={[styles.pad, styles.search]}>
-        <SearchBar placeholder="Buscar..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder="Buscar en esta lista..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
-      <FlatList
-        data={users}
-        keyExtractor={(u) => u.id}
-        renderItem={({ item }) => <UserRow user={item} actionLabel={tab === 'following' ? 'Siguiendo' : 'Seguir'} />}
-        ListEmptyComponent={
-          <EmptyState
-            icon="people-outline"
-            title={tab === 'followers' ? 'Sin seguidores todavía' : 'No sigue a nadie todavía'}
-          />
-        }
-      />
+      {loading && !denied ? (
+        <ActivityIndicator color={colors.text} style={styles.loader} />
+      ) : (
+        <FlatList
+          data={visible}
+          keyExtractor={(u) => u.id}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.6}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => (
+            <UserRow
+              user={item}
+              onPress={() => router.push(`/user/${item.username}`)}
+              actionLabel={item.id === user?.id ? undefined : mine.has(item.id) ? 'Siguiendo' : 'Seguir'}
+              actionVariant={mine.has(item.id) ? 'outline' : 'primary'}
+              onAction={() => toggle(item)}
+            />
+          )}
+          ListEmptyComponent={
+            denied ? (
+              <EmptyState icon="person-outline" title="Usuario no disponible" />
+            ) : query ? (
+              <EmptyState icon="search-outline" title="Sin resultados" message="Prueba con otro nombre." />
+            ) : (
+              <EmptyState
+                icon="people-outline"
+                title={tab === 'followers' ? 'Sin seguidores todavía' : 'No sigue a nadie todavía'}
+                message="Si la cuenta es privada, solo la ven quienes la siguen."
+              />
+            )
+          }
+        />
+      )}
     </Screen>
   );
 }
@@ -51,4 +167,5 @@ export default function FollowsScreen() {
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: spacing.lg },
   search: { paddingVertical: spacing.md },
+  loader: { marginTop: spacing.xxl },
 });
