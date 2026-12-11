@@ -70,8 +70,8 @@ export function ToggleRow({
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        trackColor={{ false: colors.surfaceElevated, true: colors.text }}
-        thumbColor={value ? colors.background : colors.textSecondary}
+        trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
+        thumbColor={value ? colors.onAccent : colors.textSecondary}
         ios_backgroundColor={colors.surfaceElevated}
         // Solo web: color del botón cuando está activado.
         {...({ activeThumbColor: colors.background } as object)}
@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioOn: { borderColor: colors.text },
-  radioDot: { width: 11, height: 11, borderRadius: 5.5, backgroundColor: colors.text },
+  radioOn: { borderColor: colors.accent },
+  radioDot: { width: 11, height: 11, borderRadius: 5.5, backgroundColor: colors.accent },
   section: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,

@@ -66,7 +66,7 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
         </View>
         {hasText ? (
           <Pressable onPress={send} hitSlop={8} accessibilityLabel="Enviar" style={styles.sendBtn}>
-            <Ionicons name="send" size={22} color={colors.text} />
+            <Ionicons name="send" size={22} color={colors.accent} />
           </Pressable>
         ) : (
           <Pressable onPress={onVoice} hitSlop={8} accessibilityLabel="Mensaje de voz" style={styles.sendBtn} disabled={disabled}>

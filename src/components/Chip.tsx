@@ -19,7 +19,7 @@ export function Chip({ label, selected, onPress }: Props) {
     >
       <ZText
         variant="caption"
-        style={[styles.text, { color: selected ? colors.background : colors.text }]}
+        style={[styles.text, { color: selected ? colors.onAccent : colors.text }]}
       >
         {label}
       </ZText>
@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.sm,
   },
-  selected: { backgroundColor: colors.text, borderColor: colors.text },
+  selected: { backgroundColor: colors.accent, borderColor: colors.accent },
   text: { fontFamily: fonts.medium },
 });

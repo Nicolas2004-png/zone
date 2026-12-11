@@ -256,7 +256,7 @@ export default function PostScreen() {
             accessibilityRole="button"
             accessibilityLabel="Enviar comentario"
           >
-            {sending ? <ActivityIndicator color={colors.background} /> : <Ionicons name="arrow-up" size={20} color={colors.background} />}
+            {sending ? <ActivityIndicator color={colors.onAccent} /> : <Ionicons name="arrow-up" size={20} color={colors.onAccent} />}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     height: 42,
     marginLeft: spacing.sm,
     borderRadius: 21,
-    backgroundColor: colors.text,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

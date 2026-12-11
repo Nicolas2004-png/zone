@@ -38,7 +38,7 @@ function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props
         <ZText>{comment.content}</ZText>
       </View>
       <View style={styles.side}>
-        <IconButton name={liked ? 'heart' : 'heart-outline'} size={18} label={liked ? 'Quitar me gusta' : 'Me gusta'} onPress={onLike} />
+        <IconButton name={liked ? 'heart' : 'heart-outline'} color={liked ? colors.accent : colors.text} size={18} label={liked ? 'Quitar me gusta' : 'Me gusta'} onPress={onLike} />
         <ZText variant="small" style={styles.count}>
           {comment.likes_count > 0 ? formatCount(comment.likes_count) : ' '}
         </ZText>

@@ -8,7 +8,7 @@ type Props<T extends string> = {
   onChange: (key: T) => void;
 };
 
-/** Pestañas con subrayado blanco (Para ti · Siguiendo · Tendencias / Publicaciones · Fotos…). */
+/** Pestañas con subrayado verde (Para ti · Siguiendo · Tendencias / Publicaciones · Fotos…). */
 export function SegmentedTabs<T extends string>({ tabs, active, onChange }: Props<T>) {
   return (
     <View style={styles.row}>
@@ -41,6 +41,6 @@ export function SegmentedTabs<T extends string>({ tabs, active, onChange }: Prop
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
   tab: { flexGrow: 1, flexBasis: 'auto', alignItems: 'center', paddingTop: spacing.md, paddingHorizontal: spacing.sm },
-  indicator: { height: 2, width: '80%', marginTop: spacing.md, borderRadius: 1, backgroundColor: 'transparent' },
-  indicatorActive: { backgroundColor: colors.text },
+  indicator: { height: 3, width: '80%', marginTop: spacing.md, borderRadius: 1, backgroundColor: 'transparent' },
+  indicatorActive: { backgroundColor: colors.accent },
 });

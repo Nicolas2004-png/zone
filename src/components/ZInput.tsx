@@ -21,14 +21,14 @@ export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest 
       <View
         style={[
           styles.field,
-          focused && { borderColor: colors.borderStrong },
+          focused && { borderColor: colors.accent },
           !!error && { borderColor: colors.danger },
         ]}
       >
         {icon && <Ionicons name={icon} size={20} color={colors.textSecondary} style={styles.icon} />}
         <TextInput
           placeholderTextColor={colors.textSecondary}
-          selectionColor={colors.text}
+          selectionColor={colors.accent}
           {...rest}
           secureTextEntry={password && hidden}
           autoCapitalize={password ? 'none' : rest.autoCapitalize}

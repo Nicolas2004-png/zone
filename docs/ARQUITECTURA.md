@@ -101,15 +101,16 @@ zone/
 | Token | Valor |
 |---|---|
 | Fondo | `#000000` |
-| Superficie (tarjetas, burbujas recibidas) | `#141414` / `#1C1C1E` |
+| Superficie (tarjetas, burbujas recibidas) | `#0E1410` / `#17211B` (negro con un toque verde) |
 | Texto principal | `#FFFFFF` |
-| Texto secundario | `#8E8E93` |
-| Bordes finos | `rgba(255,255,255,0.25)`, 1 px |
-| Títulos | Serif (Playfair Display) |
-| Texto | Sans moderna (Inter) |
-| Estado en línea | verde discreto (único color además de B/N) |
+| Texto secundario | `#A9B2AC` |
+| Bordes finos | `rgba(255,255,255,0.22)`, 1 px |
+| **Acento** | `#39FF88` (verde eléctrico): botón principal, selección, me gusta, en línea |
+| Títulos | Syne Bold / ExtraBold |
+| Texto | Inter (pesos 500–700, más legible sobre negro) |
+| Destructivo | rojo `#FF453A` (solo eliminar / bloquear) |
 
-Logotipo: **Z** serif grande + **Z O N E** espaciado debajo. Solo blanco y negro.
+Logotipo: **Z** grande en verde eléctrico + **Z O N E** espaciado en blanco debajo. Botones en forma de píldora.
 
 ## 5. Seguridad (resumen)
 

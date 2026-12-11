@@ -8,7 +8,7 @@ type Props = {
   wordmarkOnly?: boolean;
 };
 
-/** Logotipo oficial: Z serif grande y, debajo, Z O N E espaciado. Solo blanco y negro. */
+/** Logotipo oficial: Z grande en verde eléctrico y, debajo, Z O N E espaciado en blanco. */
 export function ZoneLogo({ size = 120, wordmarkOnly = false }: Props) {
   if (wordmarkOnly) {
     return <Text style={[styles.wordmark, { fontSize: size }]}>ZONE</Text>;
@@ -23,7 +23,7 @@ export function ZoneLogo({ size = 120, wordmarkOnly = false }: Props) {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center' },
-  z: { fontFamily: fonts.serif, color: colors.text },
-  zone: { fontFamily: fonts.serif, color: colors.text, marginTop: 2 },
-  wordmark: { fontFamily: fonts.serif, color: colors.text, letterSpacing: -0.5 },
+  z: { fontFamily: fonts.serifBold, color: colors.accent },
+  zone: { fontFamily: fonts.serifBold, color: colors.text, marginTop: 2 },
+  wordmark: { fontFamily: fonts.serifBold, color: colors.text, letterSpacing: -0.5 },
 });

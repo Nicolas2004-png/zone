@@ -28,7 +28,7 @@ export function Checkbox({ checked, onChange, children, error }: Props) {
           error && !checked && { borderColor: colors.danger },
         ]}
       >
-        {checked && <Ionicons name="checkmark" size={14} color={colors.background} />}
+        {checked && <Ionicons name="checkmark" size={14} color={colors.onAccent} />}
       </View>
       <ZText variant="caption" color="textSecondary" style={styles.label}>
         {children}
@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 1,
   },
-  boxChecked: { backgroundColor: colors.text, borderColor: colors.text },
+  boxChecked: { backgroundColor: colors.accent, borderColor: colors.accent },
   label: { flex: 1, marginLeft: spacing.md },
 });

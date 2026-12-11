@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   rowTheirs: { justifyContent: 'flex-start' },
   avatarSlot: { width: 36, marginRight: spacing.sm },
   bubble: { maxWidth: '78%', borderRadius: 20, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  mine: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.borderStrong, borderBottomRightRadius: 6 },
+  mine: { backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accent, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: colors.surfaceElevated, borderBottomLeftRadius: 6 },
   mediaBubble: { padding: 4, width: '72%' },
   sender: { marginBottom: 2 },

@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * Botón de ZONE.
- * - primary: blanco sólido (acción principal)
+ * - primary: verde eléctrico sólido (acción principal)
  * - outline: borde blanco fino (secundario, como "Editar perfil")
  * - ghost: solo texto
  * - danger: borde rojo (eliminar cuenta)
@@ -49,12 +49,12 @@ export function ZButton({ title, onPress, variant = 'primary', loading, disabled
 const styles = StyleSheet.create({
   base: {
     height: 52,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
-  small: { height: 34, borderRadius: radius.sm, paddingHorizontal: spacing.lg },
+  small: { height: 34, borderRadius: radius.pill, paddingHorizontal: spacing.lg },
   primary: { backgroundColor: colors.buttonPrimary },
   outline: { borderWidth: borderWidth.hairline, borderColor: colors.borderStrong },
   ghost: {},

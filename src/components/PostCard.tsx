@@ -74,6 +74,7 @@ function PostCardBase({
         <View style={styles.action}>
           <IconButton
             name={liked ? 'heart' : 'heart-outline'}
+            color={liked ? colors.accent : colors.text}
             label={liked ? 'Quitar me gusta' : 'Me gusta'}
             onPress={onLike}
           />
@@ -89,7 +90,7 @@ function PostCardBase({
         </View>
         <IconButton name="arrow-redo-outline" label="Compartir" onPress={onShare} />
         <View style={styles.spacer} />
-        <IconButton name={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Quitar de guardados' : 'Guardar'} onPress={onSave} />
+        <IconButton name={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? colors.accent : colors.text} label={saved ? 'Quitar de guardados' : 'Guardar'} onPress={onSave} />
       </View>
     </View>
   );
