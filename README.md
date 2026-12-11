@@ -15,7 +15,7 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | 6 | Base de datos y backend | ✅ |
 | 7 | Publicaciones y feed | ✅ |
 | 8 | Perfiles y seguidores | ✅ |
-| 9 | Mensajería | 🟡 9.2 chat en tiempo real en prueba |
+| 9 | Mensajería | 🟡 9.1 y 9.2 ✅ · 9.3 fotos, videos y notas de voz en prueba |
 | 10 | Notificaciones | ⏳ |
 | 11 | Seguridad y privacidad | ⏳ |
 | 12 | Pruebas y corrección de errores | ⏳ |

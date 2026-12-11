@@ -36,7 +36,13 @@
       "expo-font",
       "expo-image",
       "expo-asset",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "ZONE necesita el micrófono para grabar notas de voz."
+        }
+      ]
     ]
   }
 }

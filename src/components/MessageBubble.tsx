@@ -1,11 +1,12 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Message, MessageStatus } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { formatClock } from '@/utils/format';
 import { Avatar } from './Avatar';
+import { AudioMessage } from './AudioMessage';
 import { ZText } from './ZText';
 
 type Props = {
@@ -21,6 +22,8 @@ type Props = {
   senderName?: string;
   /** Texto del mensaje al que responde. */
   replyPreview?: string;
+  /** Dirección que se puede mostrar o reproducir (enlace firmado o archivo local). null = aún cargando. */
+  mediaUri?: string | null;
   onLongPress?: () => void;
   onPressMedia?: () => void;
 };
@@ -34,11 +37,12 @@ function MessageBubbleBase({
   showAvatar = true,
   senderName,
   replyPreview,
+  mediaUri,
   onLongPress,
   onPressMedia,
 }: Props) {
   const deleted = !!m.deleted_at;
-  const hasMedia = !deleted && (m.message_type === 'image' || m.message_type === 'video') && !!m.media_url;
+  const hasMedia = !deleted && (m.message_type === 'image' || m.message_type === 'video');
 
   return (
     <View style={[styles.row, mine ? styles.rowMine : styles.rowTheirs]}>
@@ -64,23 +68,25 @@ function MessageBubbleBase({
         )}
 
         {hasMedia && (
-          <Pressable onPress={onPressMedia} style={styles.media}>
-            <Image source={{ uri: m.media_url! }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-            {m.message_type === 'video' && (
-              <View style={styles.play}>
-                <Ionicons name="play" size={22} color={colors.text} />
-              </View>
+          <Pressable onPress={mediaUri ? onPressMedia : undefined} style={styles.media}>
+            {m.message_type === 'image' && !!mediaUri && (
+              <Image source={{ uri: mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+            )}
+            {status === 'sending' ? (
+              <ActivityIndicator color={colors.accent} />
+            ) : !mediaUri ? (
+              <ActivityIndicator color={colors.textSecondary} />
+            ) : (
+              m.message_type === 'video' && (
+                <View style={styles.play}>
+                  <Ionicons name="play" size={22} color={colors.text} />
+                </View>
+              )
             )}
           </Pressable>
         )}
 
-        {m.message_type === 'audio' && !deleted && (
-          <View style={styles.audio}>
-            <Ionicons name="play" size={18} color={colors.text} />
-            <View style={styles.wave} />
-            <Ionicons name="mic-outline" size={16} color={colors.textSecondary} />
-          </View>
-        )}
+        {m.message_type === 'audio' && !deleted && <AudioMessage uri={mediaUri ?? null} sending={status === 'sending'} />}
 
         {deleted ? (
           <ZText color="textSecondary" style={styles.deleted}>
@@ -144,8 +150,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   caption: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
-  audio: { flexDirection: 'row', alignItems: 'center', width: 180, marginBottom: 2 },
-  wave: { flex: 1, height: 2, backgroundColor: colors.textSecondary, marginHorizontal: spacing.sm, borderRadius: 1 },
   deleted: { fontStyle: 'italic' },
   meta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', marginTop: 4 },
   metaMedia: { paddingHorizontal: spacing.md, paddingBottom: spacing.xs },

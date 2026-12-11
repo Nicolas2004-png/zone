@@ -5,9 +5,10 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Avatar, ChatInput, DateSeparator, EmptyState, FormNotice, IconButton, MessageBubble, TypingIndicator, ZButton, ZText,
+  Avatar, ChatInput, DateSeparator, EmptyState, FormNotice, IconButton, MediaViewer, MessageBubble, TypingIndicator, ZButton, ZText,
 } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo, type ChatMember } from '@/services/messageService';
@@ -16,6 +17,11 @@ import { colors, spacing } from '@/theme';
 import { formatDayLabel, formatPresence } from '@/utils/format';
 
 type Row = { kind: 'message'; message: Message } | { kind: 'day'; key: string; label: string };
+
+const MAX_VIDEO_SECONDS = 30;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+type MediaJob = { kind: 'image' | 'video' | 'audio'; uri: string; mimeType?: string };
+const isLocal = (u: string) => /^(file|content|ph|assets-library):/.test(u);
 
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
 
@@ -33,6 +39,10 @@ export default function ChatScreen() {
   const [ended, setEnded] = useState(false);
   const [typingUser, setTypingUser] = useState<string>();
   const [notice, setNotice] = useState<string>();
+  const [urls, setUrls] = useState<Record<string, string>>({}); // ruta en el bucket → enlace temporal
+  const [viewer, setViewer] = useState<{ kind: 'image' | 'video'; uri: string } | null>(null);
+  const jobs = useRef(new Map<string, MediaJob>()); // mensaje provisional → archivo (para reintentar)
+  const resolving = useRef(new Set<string>());
   const channel = useRef<{ sendTyping: (u: string) => void; close: () => void } | undefined>(undefined);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastTypingSent = useRef(0);
@@ -69,7 +79,7 @@ export default function ChatScreen() {
           let dropped = false;
           const rest = msg.sender_id === me
             ? list.filter((x) => {
-                if (!dropped && x.id.startsWith('tmp-') && x.content === msg.content) { dropped = true; return false; }
+                if (!dropped && x.id.startsWith('tmp-') && x.content === msg.content && x.message_type === msg.message_type) { dropped = true; return false; }
                 return true;
               })
             : list;
@@ -141,6 +151,82 @@ export default function ChatScreen() {
     [id, me],
   );
 
+  // Los archivos del chat están en un bucket privado: se piden enlaces temporales para verlos
+  useEffect(() => {
+    for (const m of messages) {
+      const path = m.media_url;
+      if (!path || m.deleted_at || m.message_type === 'text' || isLocal(path)) continue;
+      if (urls[path] || resolving.current.has(path)) continue;
+      resolving.current.add(path);
+      void messageService.getMediaUrl(path).then((u) => {
+        resolving.current.delete(path);
+        if (u) setUrls((prev) => ({ ...prev, [path]: u }));
+      });
+    }
+  }, [messages, urls]);
+
+  const mediaUriOf = (m: Message): string | null => {
+    if (!m.media_url) return null;
+    return isLocal(m.media_url) ? m.media_url : urls[m.media_url] ?? null;
+  };
+
+  const sendMedia = useCallback(
+    async (job: MediaJob, retryId?: string) => {
+      if (!id || !me) return;
+      setNotice(undefined);
+      const tempId = retryId ?? `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      jobs.current.set(tempId, job);
+      if (retryId) setFailed((s) => { const n = new Set(s); n.delete(retryId); return n; });
+      else {
+        const temp: Message = {
+          id: tempId, conversation_id: id, sender_id: me, content: null, message_type: job.kind, media_url: job.uri,
+          shared_post_id: null, reply_to_id: null, created_at: new Date().toISOString(), delivered_at: null, deleted_at: null,
+        };
+        setMessages((list) => [temp, ...list]);
+      }
+      const r = await messageService.sendMedia(id, me, job);
+      if (!r.ok) {
+        setFailed((s) => new Set(s).add(tempId));
+        return setNotice(r.error);
+      }
+      jobs.current.delete(tempId);
+      // Reutiliza el archivo local para no pedir otra vez el enlace de lo que acabo de enviar
+      if (r.data.media_url) setUrls((prev) => ({ ...prev, [r.data.media_url!]: job.uri }));
+      setMessages((list) => {
+        const without = list.filter((x) => x.id !== tempId);
+        return without.some((x) => x.id === r.data.id)
+          ? without
+          : [r.data, ...without].sort((a, b) => b.created_at.localeCompare(a.created_at));
+      });
+    },
+    [id, me],
+  );
+
+  const pickPhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    if (!res.canceled && res.assets[0]) void sendMedia({ kind: 'image', uri: res.assets[0].uri });
+  };
+
+  const pickVideo = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], quality: 1 });
+    if (res.canceled || !res.assets[0]) return;
+    const a = res.assets[0];
+    if (a.duration && a.duration > MAX_VIDEO_SECONDS * 1000 + 500) {
+      return setNotice(`El video dura más de ${MAX_VIDEO_SECONDS} segundos. Elige uno más corto.`);
+    }
+    if (a.fileSize && a.fileSize > MAX_VIDEO_BYTES) {
+      return setNotice('El video pesa más de 50 MB. Elige uno más corto.');
+    }
+    void sendMedia({ kind: 'video', uri: a.uri, mimeType: a.mimeType });
+  };
+
+  const attachMenu = () =>
+    Alert.alert('Enviar', undefined, [
+      { text: 'Foto', onPress: () => void pickPhoto() },
+      { text: 'Video (máx. 30 s)', onPress: () => void pickVideo() },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
   const onTyping = () => {
     if (!me || Date.now() - lastTypingSent.current < 2000) return;
     lastTypingSent.current = Date.now();
@@ -152,11 +238,19 @@ export default function ChatScreen() {
     if (m.sender_id !== me || m.deleted_at) return;
     if (failed.has(m.id)) {
       return Alert.alert('No se envió', undefined, [
-        { text: 'Reintentar', onPress: () => void sendText(m.content ?? '', m.id) },
+        {
+          text: 'Reintentar',
+          onPress: () => {
+            const job = jobs.current.get(m.id);
+            if (job) void sendMedia(job, m.id);
+            else void sendText(m.content ?? '', m.id);
+          },
+        },
         {
           text: 'Descartar',
           style: 'destructive',
           onPress: () => {
+            jobs.current.delete(m.id);
             setMessages((l) => l.filter((x) => x.id !== m.id));
             setFailed((s) => { const n = new Set(s); n.delete(m.id); return n; });
           },
@@ -315,6 +409,11 @@ export default function ChatScreen() {
                 senderPhoto={sender?.photo_url}
                 showAvatar={lastOfRun}
                 senderName={isGroup && !mine ? sender?.display_name || sender?.username : undefined}
+                mediaUri={mediaUriOf(m)}
+                onPressMedia={() => {
+                  const u = mediaUriOf(m);
+                  if (u && (m.message_type === 'image' || m.message_type === 'video')) setViewer({ kind: m.message_type, uri: u });
+                }}
                 onLongPress={() => messageMenu(m)}
               />
             );
@@ -333,7 +432,13 @@ export default function ChatScreen() {
           </View>
         )}
         {canWrite ? (
-          <ChatInput onSend={(t) => void sendText(t)} onTyping={onTyping} />
+          <ChatInput
+            onSend={(t) => void sendText(t)}
+            onTyping={onTyping}
+            onAttach={attachMenu}
+            onVoiceMessage={(v) => void sendMedia({ kind: 'audio', uri: v.uri })}
+            onNotice={setNotice}
+          />
         ) : (
           <View style={styles.notice}>
             <ZText color="textSecondary" center style={styles.closed}>
@@ -343,6 +448,7 @@ export default function ChatScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
+      {viewer && <MediaViewer visible kind={viewer.kind} uri={viewer.uri} onClose={() => setViewer(null)} />}
     </SafeAreaView>
   );
 }

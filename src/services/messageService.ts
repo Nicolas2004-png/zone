@@ -1,6 +1,9 @@
 // Servicio de mensajería (chats directos y grupos).
 // La app LEE las tablas; escribir pasa siempre por funciones del servidor (migración 004).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { uploadFile } from '@/lib/uploadFile';
+import { base64ToBytes } from '@/utils/base64';
 import type { ConversationPreview, Message, MessageType } from '@/types';
 
 export type ChatMember = {
@@ -117,6 +120,44 @@ export const messageService = {
       p_reply_to: input.replyTo ?? null,
     });
     return error ? { ok: false, error: message(error) } : { ok: true, data: toMessage(data as never) };
+  },
+
+  /**
+   * Envía una foto, un video o una nota de voz: sube el archivo al bucket privado `chat`
+   * (ruta `<chat>/<yo>/<archivo>`) y después crea el mensaje.
+   */
+  async sendMedia(
+    conversationId: string,
+    userId: string,
+    media: { kind: 'image' | 'video' | 'audio'; uri: string; mimeType?: string; caption?: string },
+  ): Promise<Result<Message>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const base = `${conversationId}/${userId}/${stamp}`;
+    let path: string;
+    try {
+      if (media.kind === 'image') {
+        path = `${base}.jpg`;
+        const small = await manipulateAsync(media.uri, [{ resize: { width: 1080 } }], {
+          compress: 0.8, format: SaveFormat.JPEG, base64: true,
+        });
+        const body = small.base64 ? base64ToBytes(small.base64) : new Uint8Array(0);
+        if (body.length === 0) return { ok: false, error: 'No se pudo leer la foto. Elige otra imagen.' };
+        const up = await supabase.storage.from('chat').upload(path, body, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) return { ok: false, error: `No se pudo subir la foto (${up.error.message}).` };
+      } else {
+        const type = media.kind === 'audio' ? 'audio/mp4' : media.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
+        const ext = media.kind === 'audio' ? 'm4a' : type === 'video/quicktime' ? 'mov' : 'mp4';
+        path = `${base}.${ext}`;
+        const problem = await uploadFile('chat', path, media.uri, type);
+        if (problem) return { ok: false, error: `No se pudo subir el archivo (${problem}).` };
+      }
+    } catch {
+      return { ok: false, error: 'No se pudo subir el archivo. Inténtalo de nuevo.' };
+    }
+    const r = await messageService.send(conversationId, { content: media.caption, type: media.kind, mediaPath: path });
+    if (!r.ok) await supabase.storage.from('chat').remove([path]); // no dejar archivos huérfanos
+    return r;
   },
 
   async markRead(conversationId: string): Promise<void> {

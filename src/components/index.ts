@@ -19,6 +19,8 @@ export * from './LikeButton';
 export * from './InlineVideo';
 export * from './PostCard';
 export * from './ConversationRow';
+export * from './AudioMessage';
+export * from './MediaViewer';
 export * from './MessageBubble';
 export * from './ChatInput';
 export * from './UserRow';

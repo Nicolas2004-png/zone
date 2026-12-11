@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState,
+} from 'expo-audio';
 import { colors, fonts, spacing } from '@/theme';
 import { ZText } from './ZText';
 
@@ -8,7 +11,10 @@ type Props = {
   onSend: (text: string) => void;
   onAttach?: () => void;
   onEmoji?: () => void;
-  onVoice?: () => void;
+  /** Se llama con la nota de voz grabada. Si no se pasa, el botón de micrófono no aparece. */
+  onVoiceMessage?: (r: { uri: string; seconds: number }) => void;
+  /** Avisos (por ejemplo, permiso de micrófono denegado). */
+  onNotice?: (message: string) => void;
   /** Mensaje al que se está respondiendo. */
   replyingTo?: string | null;
   onCancelReply?: () => void;
@@ -18,9 +24,10 @@ type Props = {
 };
 
 /** Barra para escribir: adjuntar · campo con emoji · enviar / mensaje de voz. */
-export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCancelReply, onTyping, disabled }: Props) {
+export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice, replyingTo, onCancelReply, onTyping, disabled }: Props) {
   const [text, setText] = useState('');
   const hasText = text.trim().length > 0;
+  const [recording, setRecording] = useState(false);
 
   const send = () => {
     if (!hasText) return;
@@ -41,6 +48,16 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
           </Pressable>
         </View>
       )}
+      {recording && onVoiceMessage ? (
+        <VoiceBar
+          onCancel={() => setRecording(false)}
+          onDone={(r) => {
+            setRecording(false);
+            onVoiceMessage(r);
+          }}
+          onNotice={onNotice}
+        />
+      ) : (
       <View style={styles.row}>
         {!!onAttach && (
           <Pressable onPress={onAttach} hitSlop={8} accessibilityLabel="Adjuntar" disabled={disabled}>
@@ -72,8 +89,8 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
           <Pressable onPress={send} hitSlop={8} accessibilityLabel="Enviar" style={styles.sendBtn}>
             <Ionicons name="send" size={22} color={colors.accent} />
           </Pressable>
-        ) : onVoice ? (
-          <Pressable onPress={onVoice} hitSlop={8} accessibilityLabel="Mensaje de voz" style={styles.sendBtn} disabled={disabled}>
+        ) : onVoiceMessage ? (
+          <Pressable onPress={() => setRecording(true)} hitSlop={8} accessibilityLabel="Mensaje de voz" style={styles.sendBtn} disabled={disabled}>
             <Ionicons name="mic-outline" size={24} color={colors.text} />
           </Pressable>
         ) : (
@@ -82,6 +99,90 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoice, replyingTo, onCa
           </View>
         )}
       </View>
+      )}
+    </View>
+  );
+}
+
+const MAX_VOICE_SECONDS = 180;
+
+/** Barra de grabación: punto rojo + tiempo, cancelar (papelera) y enviar. */
+function VoiceBar({
+  onCancel, onDone, onNotice,
+}: { onCancel: () => void; onDone: (r: { uri: string; seconds: number }) => void; onNotice?: (m: string) => void }) {
+  const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
+  const state = useAudioRecorderState(recorder, 250);
+  const started = useRef(false);
+  const finished = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const perm = await requestRecordingPermissionsAsync();
+        if (!perm.granted) {
+          onNotice?.('Permite el acceso al micrófono en los ajustes del teléfono para enviar notas de voz.');
+          return onCancel();
+        }
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+        await recorder.prepareToRecordAsync();
+        if (!alive) return;
+        recorder.record();
+        started.current = true;
+      } catch {
+        onNotice?.('No se pudo iniciar la grabación.');
+        onCancel();
+      }
+    })();
+    return () => {
+      alive = false;
+      if (started.current && !finished.current) void recorder.stop().catch(() => {});
+      void setAudioModeAsync({ allowsRecording: false }).catch(() => {});
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const seconds = Math.floor((state.durationMillis ?? 0) / 1000);
+
+  const finish = async (send: boolean) => {
+    if (finished.current) return;
+    finished.current = true;
+    try {
+      if (started.current) await recorder.stop();
+    } catch {
+      /* ya estaba detenida */
+    }
+    const uri = recorder.uri;
+    if (!send) return onCancel();
+    if (!uri || seconds < 1) {
+      onNotice?.('La nota de voz es muy corta. Mantén la grabación al menos un segundo.');
+      return onCancel();
+    }
+    onDone({ uri, seconds });
+  };
+
+  useEffect(() => {
+    if (seconds >= MAX_VOICE_SECONDS) void finish(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seconds]);
+
+  return (
+    <View style={styles.row}>
+      <Pressable onPress={() => void finish(false)} hitSlop={8} accessibilityLabel="Cancelar grabación" style={styles.voiceBtn}>
+        <Ionicons name="trash-outline" size={24} color={colors.danger} />
+      </Pressable>
+      <View style={[styles.field, styles.voiceField]}>
+        <View style={styles.dot} />
+        <ZText style={styles.timer}>
+          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+        </ZText>
+        <ZText variant="caption" color="textSecondary">
+          Grabando…
+        </ZText>
+      </View>
+      <Pressable onPress={() => void finish(true)} hitSlop={8} accessibilityLabel="Enviar nota de voz" style={styles.voiceBtn}>
+        <Ionicons name="send" size={22} color={colors.accent} />
+      </Pressable>
     </View>
   );
 }
@@ -118,5 +219,9 @@ const styles = StyleSheet.create({
     maxHeight: 110,
     paddingVertical: spacing.sm,
   },
+  voiceBtn: { marginBottom: 11, paddingHorizontal: 2 },
+  voiceField: { paddingVertical: spacing.sm },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger, marginRight: spacing.sm },
+  timer: { marginRight: spacing.md },
   sendBtn: { marginBottom: 11, marginLeft: 2 },
 });
