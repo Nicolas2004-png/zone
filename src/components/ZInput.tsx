@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   icon: { marginRight: spacing.md },
-  input: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 15, height: '100%' },
+  input: { flex: 1, minWidth: 0, color: colors.text, fontFamily: fonts.regular, fontSize: 15, height: '100%' },
   error: { marginTop: spacing.xs, marginLeft: spacing.xs },
 });

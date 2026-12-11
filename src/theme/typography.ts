@@ -1,11 +1,11 @@
-// Títulos en Syne (negrita, con carácter) + texto en Inter con más peso.
+// Poppins (Google Fonts) en peso grueso: títulos en ExtraBold/Bold y texto en Medium/SemiBold/Bold.
 // Los nombres deben coincidir con los cargados en app/_layout.tsx.
 export const fonts = {
-  serif: 'Syne_700Bold', // (nombre histórico) títulos
-  serifBold: 'Syne_800ExtraBold', // logo y títulos grandes
-  regular: 'Inter_500Medium', // texto normal (un peso más que antes, más legible sobre negro)
-  medium: 'Inter_600SemiBold',
-  semibold: 'Inter_700Bold',
+  serif: 'Poppins_700Bold', // (nombre histórico) títulos
+  serifBold: 'Poppins_800ExtraBold', // logo y títulos grandes
+  regular: 'Poppins_500Medium', // texto normal
+  medium: 'Poppins_600SemiBold',
+  semibold: 'Poppins_700Bold',
 } as const;
 
 export const typography = {

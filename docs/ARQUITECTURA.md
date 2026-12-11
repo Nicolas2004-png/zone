@@ -106,8 +106,8 @@ zone/
 | Texto secundario | `#A9B2AC` |
 | Bordes finos | `rgba(255,255,255,0.22)`, 1 px |
 | **Acento** | `#39FF88` (verde eléctrico): botón principal, selección, me gusta, en línea |
-| Títulos | Syne Bold / ExtraBold |
-| Texto | Inter (pesos 500–700, más legible sobre negro) |
+| Títulos | Poppins Bold / ExtraBold |
+| Texto | Poppins (pesos 500–700) |
 | Destructivo | rojo `#FF453A` (solo eliminar / bloquear) |
 
 Logotipo: **Z** grande en verde eléctrico + **Z O N E** espaciado en blanco debajo. Botones en forma de píldora.
