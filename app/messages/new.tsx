@@ -1,35 +1,55 @@
-// Nuevo mensaje (diseño: mensajes.png, pantalla derecha).
-// FASE 4: diseño. FASE 8/9: búsqueda real de usuarios y creación de la conversación.
-import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+// Nuevo mensaje: busca a una persona y abre el chat (o crea un grupo).
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState, Header, Screen, SearchBar, UserRow, ZText } from '@/components';
-import type { Profile } from '@/types';
+import { useAuth } from '@/context/AuthContext';
+import { messageService } from '@/services/messageService';
+import { profileService, type PersonResult } from '@/services/profileService';
 import { colors, spacing } from '@/theme';
 
-type UserItem = Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'>;
-
 export default function NewMessageScreen() {
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
-  // FASE 8: const { results } = useUserSearch(query); const { suggested } = useSuggestedUsers();
-  const users: UserItem[] = [];
+  const [users, setUsers] = useState<PersonResult[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [opening, setOpening] = useState<string>();
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    setLoading(true);
+    const t = setTimeout(async () => {
+      const list = query.trim() ? await profileService.search(query) : await profileService.contacts(user.id);
+      if (cancelled) return;
+      setUsers(list.filter((p) => p.id !== user.id));
+      setLoading(false);
+    }, query.trim() ? 400 : 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [query, user]);
+
+  const open = async (person: PersonResult) => {
+    setOpening(person.id);
+    const r = await messageService.startDirect(person.id);
+    setOpening(undefined);
+    if (!r.ok) return Alert.alert('No se pudo abrir el chat', r.error);
+    router.replace(`/chat/${r.data}`);
+  };
 
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
         <Header title="Nuevo mensaje" />
-        <SearchBar
-          placeholder="Buscar usuarios..."
-          value={query}
-          onChangeText={setQuery}
-          onClear={() => setQuery('')}
-          autoFocus
-        />
+        <SearchBar placeholder="Buscar usuarios..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} autoFocus />
       </View>
 
-      <Pressable style={styles.groupRow} accessibilityRole="button">
+      <Pressable style={styles.groupRow} accessibilityRole="button" onPress={() => router.push('/messages/group')}>
         <View style={styles.groupIcon}>
-          <Ionicons name="people-outline" size={24} color={colors.text} />
+          <Ionicons name="people-outline" size={24} color={colors.accent} />
         </View>
         <ZText variant="bodyStrong" style={styles.groupText}>
           Crear grupo
@@ -38,32 +58,35 @@ export default function NewMessageScreen() {
       </Pressable>
 
       <View style={styles.sectionHeader}>
-        <ZText variant="heading">{query ? 'Resultados' : 'Usuarios sugeridos'}</ZText>
+        <ZText variant="heading">{query ? 'Resultados' : 'Personas'}</ZText>
       </View>
 
-      <FlatList
-        data={users}
-        keyExtractor={(u) => u.id}
-        renderItem={({ item }) => <UserRow user={item} actionLabel="Enviar" />}
-        ListEmptyComponent={
-          <EmptyState
-            icon={query ? 'search-outline' : 'people-outline'}
-            title={query ? 'Sin resultados' : 'Todavía no hay sugerencias'}
-            message={
-              query
-                ? `No encontramos usuarios para "${query}".`
-                : 'Cuando haya más personas en ZONE, aquí verás a quién escribirle.'
-            }
-          />
-        }
-        keyboardShouldPersistTaps="handled"
-      />
+      {loading ? (
+        <ActivityIndicator color={colors.text} style={styles.loader} />
+      ) : (
+        <FlatList
+          data={users}
+          keyExtractor={(u) => u.id}
+          renderItem={({ item }) => (
+            <UserRow user={item} onPress={() => open(item)} actionLabel={opening === item.id ? '…' : 'Enviar'} onAction={() => open(item)} />
+          )}
+          ListEmptyComponent={
+            <EmptyState
+              icon={query ? 'search-outline' : 'people-outline'}
+              title={query ? 'Sin resultados' : 'Todavía no hay sugerencias'}
+              message={query ? `No encontramos usuarios para "${query}".` : 'Busca por nombre o @usuario para escribirle a alguien.'}
+            />
+          }
+          keyboardShouldPersistTaps="handled"
+        />
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  loader: { marginTop: spacing.xl },
   groupRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -77,7 +100,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

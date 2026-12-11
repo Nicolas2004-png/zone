@@ -82,6 +82,21 @@ export const profileService = {
     return error || !data ? [] : (data as PersonResult[]);
   },
 
+  /** A quién escribirle sin buscar: primero las personas que sigues y luego sugeridas. */
+  async contacts(myId: string, limit = 30): Promise<PersonResult[]> {
+    if (!isSupabaseConfigured) return [];
+    const { data } = await supabase
+      .from('follows')
+      .select(`person:profiles!follows_following_id_fkey(${PERSON_FIELDS})`)
+      .eq('follower_id', myId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    const followed = ((data ?? []) as unknown as { person: PersonResult | null }[]).flatMap((r) => (r.person ? [r.person] : []));
+    const rest = await profileService.suggested(myId, 10);
+    const seen = new Set(followed.map((p) => p.id));
+    return [...followed, ...rest.filter((p) => !seen.has(p.id))];
+  },
+
   /** Personas sugeridas: las más seguidas, sin contarte a ti ni a quienes ya sigues. */
   async suggested(myId: string, limit = 10): Promise<PersonResult[]> {
     if (!isSupabaseConfigured) return [];

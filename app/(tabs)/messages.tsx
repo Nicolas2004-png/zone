@@ -1,16 +1,28 @@
 // Bandeja de mensajes (diseño: mensajes.png, pantalla izquierda).
-// FASE 4: diseño. FASE 9: conversaciones reales en tiempo real desde Supabase.
-import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
-import { ConversationRow, EmptyState, IconButton, Screen, SearchBar, ZoneLogo, ZText } from '@/components';
-import type { ConversationPreview } from '@/types';
-import { spacing } from '@/theme';
+// Conversaciones reales, ordenadas por la más reciente y actualizadas en tiempo real.
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { ConversationRow, EmptyState, FormNotice, IconButton, Screen, SearchBar, ZButton, ZoneLogo, ZText } from '@/components';
+import { useAuth } from '@/context/AuthContext';
+import { useInbox } from '@/hooks/useInbox';
+import { colors, spacing } from '@/theme';
 
 export default function MessagesScreen() {
   const [query, setQuery] = useState('');
-  // FASE 9: const { conversations } = useInbox();
-  const conversations: ConversationPreview[] = [];
+  const { user } = useAuth();
+  const { conversations, loading, error, reload } = useInbox(user?.id);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Al volver a esta pestaña (p. ej. tras leer un chat) se actualizan los "sin leer".
+  const first = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (first.current) first.current = false;
+      else void reload(true);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -26,7 +38,6 @@ export default function MessagesScreen() {
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.icons}>
           <IconButton name="create-outline" label="Nuevo mensaje" onPress={() => router.push('/messages/new')} />
-          <IconButton name="ellipsis-vertical" label="Más opciones" size={20} />
         </View>
       </View>
       <ZText variant="display" style={styles.title}>
@@ -37,11 +48,29 @@ export default function MessagesScreen() {
       </View>
 
       <FlatList
-        data={filtered}
+        data={loading ? [] : filtered}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            tintColor={colors.text}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await reload(true);
+              setRefreshing(false);
+            }}
+          />
+        }
         keyExtractor={(c) => c.id}
         renderItem={({ item }) => <ConversationRow conversation={item} onPress={() => router.push(`/chat/${item.id}`)} />}
         ListEmptyComponent={
-          query ? (
+          loading ? (
+            <ActivityIndicator color={colors.text} style={styles.loader} />
+          ) : error ? (
+            <View style={styles.errorBox}>
+              <FormNotice message={error} />
+              <ZButton title="Reintentar" variant="outline" onPress={() => reload()} />
+            </View>
+          ) : query ? (
             <EmptyState icon="search-outline" title="Sin resultados" message={`Ninguna conversación coincide con "${query}".`} />
           ) : (
             <EmptyState
@@ -69,6 +98,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   icons: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  loader: { marginTop: spacing.xxl },
+  errorBox: { padding: spacing.lg, gap: spacing.md },
   title: { paddingHorizontal: spacing.lg, marginTop: spacing.sm },
   search: { paddingHorizontal: spacing.lg, marginTop: spacing.md, marginBottom: spacing.sm },
 });

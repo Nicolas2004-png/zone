@@ -129,6 +129,17 @@ export const messageService = {
     return data?.signedUrl ?? null;
   },
 
+  /** Avisa cuando algo cambia en tus conversaciones (mensaje nuevo, te añaden a un chat…). Devuelve cómo cancelar. */
+  subscribeInbox(userId: string, onChange: () => void): () => void {
+    if (!isSupabaseConfigured) return () => {};
+    const channel = supabase
+      .channel(`inbox:${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => onChange())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversation_participants' }, () => onChange())
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  },
+
   /** Mensajes nuevos en tiempo real. Devuelve la función para cancelar la suscripción. */
   subscribe(conversationId: string, onInsert: (m: Message) => void): () => void {
     if (!isSupabaseConfigured) return () => {};

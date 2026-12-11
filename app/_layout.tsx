@@ -69,6 +69,7 @@ function RootNavigator() {
         <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="messages/new" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="messages/group" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="user/[username]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="follows/[username]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="post/[id]" options={{ animation: 'slide_from_right' }} />
