@@ -72,7 +72,13 @@ export default function MyProfileScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
       >
         {profile ? (
-          <ProfileHeader profile={profile} isMe onEdit={() => router.push('/settings/edit-profile')} />
+          <ProfileHeader
+            profile={profile}
+            isMe
+            onEdit={() => router.push('/settings/edit-profile')}
+            onPressFollowers={() => router.push(`/follows/${profile.username}?tab=followers`)}
+            onPressFollowing={() => router.push(`/follows/${profile.username}?tab=following`)}
+          />
         ) : (
           <View style={styles.notice}>
             <FormNotice tone="error" message="No se pudo cargar tu perfil." />
