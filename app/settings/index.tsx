@@ -1,12 +1,13 @@
 // Configuración (diseño: perfil.png, pantalla derecha). 12 apartados, cada uno con su pantalla.
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, FormNotice, Header, Screen, SettingsRow, SettingsSection, ZButton, ZText } from '@/components';
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
+import { ZAlert } from '@/components/ZAlert';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href };
 
@@ -41,7 +42,7 @@ export default function SettingsScreen() {
       // Al cerrar sesión, ZONE vuelve sola a la pantalla de bienvenida.
     };
     if (Platform.OS === 'web') return doLogout();
-    Alert.alert('Cerrar sesión', '¿Seguro que quieres cerrar sesión?', [
+    ZAlert.alert('Cerrar sesión', '¿Seguro que quieres cerrar sesión?', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Cerrar sesión', style: 'destructive', onPress: doLogout },
     ]);

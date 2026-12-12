@@ -30,3 +30,4 @@ export * from './SettingsRows';
 export * from './ProfileHeader';
 export * from './PostGrid';
 export * from './PhasePlaceholder';
+export * from './ZAlert';

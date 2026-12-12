@@ -2,10 +2,11 @@
 // Se cargan de Supabase al iniciar sesión y cada cambio se guarda al instante
 // (se ve el cambio de inmediato y, si el guardado falla, se deshace).
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+
 import { useAuth } from '@/context/AuthContext';
 import { settingsService } from '@/services/settingsService';
 import type { UserSettings } from '@/types';
+import { ZAlert } from '@/components/ZAlert';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   is_private: false,
@@ -67,7 +68,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     settingsService.save(userId, { [key]: value }).then((r) => {
       if (r.ok) return;
       setSettings((s) => ({ ...s, [key]: previous }));
-      Alert.alert('No se guardó', r.error);
+      ZAlert.alert('No se guardó', r.error);
     });
   }, [userId]);
 

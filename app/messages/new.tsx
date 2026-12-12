@@ -1,6 +1,6 @@
 // Nuevo mensaje: busca a una persona y abre el chat (o crea un grupo).
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState, Header, Screen, SearchBar, UserRow, ZText } from '@/components';
@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { messageService } from '@/services/messageService';
 import { profileService, type PersonResult } from '@/services/profileService';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 export default function NewMessageScreen() {
   const { user } = useAuth();
@@ -36,7 +37,7 @@ export default function NewMessageScreen() {
     setOpening(person.id);
     const r = await messageService.startDirect(person.id);
     setOpening(undefined);
-    if (!r.ok) return Alert.alert('No se pudo abrir el chat', r.error);
+    if (!r.ok) return ZAlert.alert('No se pudo abrir el chat', r.error);
     router.replace(`/chat/${r.data}`);
   };
 

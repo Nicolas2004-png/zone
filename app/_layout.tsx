@@ -9,6 +9,7 @@ import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 import { colors } from '@/theme';
+import { ZAlertHost } from '@/components/ZAlert';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
         <SettingsProvider>
           <StatusBar style="light" />
           <RootNavigator />
+          <ZAlertHost />
         </SettingsProvider>
       </AuthProvider>
     </SafeAreaProvider>

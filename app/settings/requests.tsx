@@ -1,10 +1,11 @@
 // Solicitudes de seguimiento recibidas (cuentas privadas): aceptar o rechazar.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { EmptyState, Header, Screen, UserRow, ZButton } from '@/components';
 import { followService, type PersonItem } from '@/services/followService';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 export default function RequestsScreen() {
   const [requests, setRequests] = useState<PersonItem[]>([]);
@@ -21,7 +22,7 @@ export default function RequestsScreen() {
 
   const respond = async (person: PersonItem, accept: boolean) => {
     const r = await followService.respondToRequest(person.id, accept);
-    if (!r.ok) return Alert.alert('No se pudo completar', r.error);
+    if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
     setRequests((list) => list.filter((p) => p.id !== person.id));
   };
 

@@ -1,12 +1,13 @@
 // Seguidores / Seguidos de un usuario, con buscador, paginación y seguir/dejar de seguir.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { EmptyState, Header, Screen, SearchBar, SegmentedTabs, UserRow } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { followService, type PersonItem } from '@/services/followService';
 import { profileService } from '@/services/profileService';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 type Tab = 'followers' | 'following';
 
@@ -89,16 +90,16 @@ export default function FollowsScreen() {
       });
     const run = async () => {
       const r = following ? await followService.unfollow(person.id) : await followService.follow(person.id);
-      if (!r.ok) return Alert.alert('No se pudo completar', r.error);
+      if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
       // Cuenta privada: queda "solicitado", no "siguiendo"
       if (!following && 'state' in r && r.state === 'requested') {
-        Alert.alert('Solicitud enviada', `@${person.username} debe aceptar tu solicitud.`);
+        ZAlert.alert('Solicitud enviada', `@${person.username} debe aceptar tu solicitud.`);
         return;
       }
       apply(!following);
     };
     if (following) {
-      Alert.alert(`¿Dejar de seguir a @${person.username}?`, undefined, [
+      ZAlert.alert(`¿Dejar de seguir a @${person.username}?`, undefined, [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Dejar de seguir', style: 'destructive', onPress: run },
       ]);

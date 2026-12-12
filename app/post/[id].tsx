@@ -1,8 +1,6 @@
 // Publicación completa con sus comentarios.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 type CommentItem = Comment & { author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'> };
 
@@ -118,14 +117,14 @@ export default function PostScreen() {
   };
 
   const removeComment = (c: CommentItem) =>
-    Alert.alert('¿Eliminar comentario?', undefined, [
+    ZAlert.alert('¿Eliminar comentario?', undefined, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
         style: 'destructive',
         onPress: async () => {
           const r = await postService.deleteComment(c.id);
-          if (!r.ok) return Alert.alert('No se pudo eliminar', r.error);
+          if (!r.ok) return ZAlert.alert('No se pudo eliminar', r.error);
           setComments((list) => list.filter((x) => x.id !== c.id));
           bump('comments_count', -1);
         },
@@ -135,7 +134,7 @@ export default function PostScreen() {
   const commentMenu = (c: CommentItem) => {
     const mine = c.user_id === userId;
     const canDelete = mine || post?.user_id === userId;
-    Alert.alert('Comentario', undefined, [
+    ZAlert.alert('Comentario', undefined, [
       ...(canDelete ? [{ text: 'Eliminar', style: 'destructive' as const, onPress: () => removeComment(c) }] : []),
       ...(!mine ? [{ text: 'Reportar', onPress: () => router.push(`/report?type=comment&id=${c.id}`) }] : []),
       { text: 'Cancelar', style: 'cancel' as const },
@@ -145,12 +144,12 @@ export default function PostScreen() {
   const postMenu = () => {
     if (!post) return;
     if (post.user_id === userId) {
-      Alert.alert('Tu publicación', undefined, [
+      ZAlert.alert('Tu publicación', undefined, [
         {
           text: 'Eliminar',
           style: 'destructive',
           onPress: () =>
-            Alert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
+            ZAlert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
               { text: 'Cancelar', style: 'cancel' },
               {
                 text: 'Eliminar',
@@ -158,7 +157,7 @@ export default function PostScreen() {
                 onPress: async () => {
                   const r = await postService.deletePost(post.id);
                   if (r.ok) router.back();
-                  else Alert.alert('No se pudo eliminar', r.error);
+                  else ZAlert.alert('No se pudo eliminar', r.error);
                 },
               },
             ]),
@@ -166,7 +165,7 @@ export default function PostScreen() {
         { text: 'Cancelar', style: 'cancel' },
       ]);
     } else {
-      Alert.alert('Publicación', undefined, [
+      ZAlert.alert('Publicación', undefined, [
         { text: 'Reportar', onPress: () => router.push(`/report?type=post&id=${post.id}`) },
         { text: 'Cancelar', style: 'cancel' },
       ]);

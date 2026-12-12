@@ -1,12 +1,13 @@
 // Reportar una publicación, comentario o usuario. El reporte lo recibe el equipo de ZONE.
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FormNotice, Header, Screen, ZButton, ZText } from '@/components';
 import { RadioGroup } from '@/components/SettingsRows';
 import { REPORT_REASONS, reportService, type ReportReason } from '@/services/reportService';
 import type { ReportTarget } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 const TITLES: Record<string, string> = {
   post: 'Reportar publicación',
@@ -30,7 +31,7 @@ export default function ReportScreen() {
     const r = await reportService.report(type, id, reason, details);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
-    Alert.alert('Gracias por avisarnos', 'Revisaremos tu reporte. La otra persona no sabrá que fuiste tú.', [
+    ZAlert.alert('Gracias por avisarnos', 'Revisaremos tu reporte. La otra persona no sabrá que fuiste tú.', [
       { text: 'Aceptar', onPress: () => router.back() },
     ]);
   };

@@ -1,7 +1,7 @@
 // Perfil de otra persona: seguir, enviar mensaje, ver publicaciones, bloquear y reportar.
 // Respeta cuentas privadas: sin seguir, solo se ve la cabecera (y las reglas del servidor lo garantizan).
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { EmptyState, FormNotice, Header, IconButton, PostGrid, ProfileHeader, Screen, SegmentedTabs, ZButton } from '@/components';
 import type { FollowState } from '@/components';
@@ -12,6 +12,7 @@ import { messageService } from '@/services/messageService';
 import { profileService } from '@/services/profileService';
 import type { Profile } from '@/types';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 type Tab = 'posts' | 'photos' | 'videos';
 
@@ -69,7 +70,7 @@ export default function UserProfileScreen() {
       void load();
     };
     if (followState === 'requested') return void doUnfollow();
-    Alert.alert(`¿Dejar de seguir a @${profile.username}?`, undefined, [
+    ZAlert.alert(`¿Dejar de seguir a @${profile.username}?`, undefined, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Dejar de seguir', style: 'destructive', onPress: doUnfollow },
     ]);
@@ -85,13 +86,13 @@ export default function UserProfileScreen() {
 
   const menu = () => {
     if (!profile || isMe) return;
-    Alert.alert(`@${profile.username}`, undefined, [
+    ZAlert.alert(`@${profile.username}`, undefined, [
       { text: 'Reportar', onPress: () => router.push(`/report?type=user&id=${profile.id}`) },
       {
         text: 'Bloquear',
         style: 'destructive',
         onPress: () =>
-          Alert.alert(
+          ZAlert.alert(
             `¿Bloquear a @${profile.username}?`,
             'No podrá ver tu perfil ni escribirte, y tú dejarás de ver el suyo. Se eliminarán los seguimientos entre ustedes.',
             [

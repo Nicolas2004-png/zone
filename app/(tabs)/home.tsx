@@ -1,7 +1,7 @@
 // Inicio: feed social (diseño: login_principal.png, pantalla central).
 // Las publicaciones se cargan desde Supabase con paginación, me gusta y guardados.
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, ZButton, ZoneLogo, ZText } from '@/components';
@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useFeed } from '@/hooks/useFeed';
 import type { Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 type FeedTab = 'for_you' | 'following' | 'trending';
 
@@ -41,25 +42,25 @@ export default function HomeScreen() {
 
   const onMore = (post: Post) => {
     if (post.user_id !== user?.id) {
-      Alert.alert('Publicación', undefined, [
+      ZAlert.alert('Publicación', undefined, [
         { text: 'Reportar', onPress: () => router.push(`/report?type=post&id=${post.id}`) },
         { text: 'Cancelar', style: 'cancel' },
       ]);
       return;
     }
-    Alert.alert('Tu publicación', undefined, [
+    ZAlert.alert('Tu publicación', undefined, [
       {
         text: 'Eliminar',
         style: 'destructive',
         onPress: () =>
-          Alert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
+          ZAlert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
             { text: 'Cancelar', style: 'cancel' },
             {
               text: 'Eliminar',
               style: 'destructive',
               onPress: async () => {
                 const r = await feed.remove(post);
-                if (!r.ok) Alert.alert('No se pudo eliminar', r.error);
+                if (!r.ok) ZAlert.alert('No se pudo eliminar', r.error);
               },
             },
           ]),

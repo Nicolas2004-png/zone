@@ -1,6 +1,6 @@
 // Información del chat: silenciar y, en grupos, nombre, miembros, administradores y salir.
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo } from '@/services/messageService';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 export default function ChatInfoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,7 +74,7 @@ export default function ChatInfoScreen() {
 
   const memberMenu = (userId: string, label: string, isAdmin: boolean) => {
     if (!amAdmin || userId === me) return;
-    Alert.alert(label, undefined, [
+    ZAlert.alert(label, undefined, [
       isAdmin
         ? { text: 'Quitar como administrador', onPress: () => void run(() => messageService.setAdmin(id, userId, false)) }
         : { text: 'Hacer administrador', onPress: () => void run(() => messageService.setAdmin(id, userId, true)) },
@@ -82,7 +83,7 @@ export default function ChatInfoScreen() {
             text: 'Quitar del grupo',
             style: 'destructive' as const,
             onPress: () =>
-              Alert.alert(`¿Quitar a ${label}?`, undefined, [
+              ZAlert.alert(`¿Quitar a ${label}?`, undefined, [
                 { text: 'Cancelar', style: 'cancel' },
                 { text: 'Quitar', style: 'destructive', onPress: () => void run(() => messageService.removeMember(id, userId)) },
               ]),
@@ -94,7 +95,7 @@ export default function ChatInfoScreen() {
   };
 
   const leave = () =>
-    Alert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
+    ZAlert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: isGroup ? 'Salir' : 'Eliminar',

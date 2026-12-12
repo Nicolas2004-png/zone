@@ -1,10 +1,11 @@
 // Usuarios bloqueados: lista real y desbloquear.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { EmptyState, Header, Screen, UserRow } from '@/components';
 import { followService, type PersonItem } from '@/services/followService';
 import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
 
 export default function BlockedScreen() {
   const [blocked, setBlocked] = useState<PersonItem[]>([]);
@@ -20,13 +21,13 @@ export default function BlockedScreen() {
   }, [load]);
 
   const unblock = (person: PersonItem) =>
-    Alert.alert(`¿Desbloquear a @${person.username}?`, 'Podrá volver a ver tu perfil. Los seguimientos anteriores no se restauran.', [
+    ZAlert.alert(`¿Desbloquear a @${person.username}?`, 'Podrá volver a ver tu perfil. Los seguimientos anteriores no se restauran.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Desbloquear',
         onPress: async () => {
           const r = await followService.unblock(person.id);
-          if (!r.ok) return Alert.alert('No se pudo desbloquear', r.error);
+          if (!r.ok) return ZAlert.alert('No se pudo desbloquear', r.error);
           setBlocked((list) => list.filter((p) => p.id !== person.id));
         },
       },

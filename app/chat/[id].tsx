@@ -1,8 +1,6 @@
 // Conversación (directa o de grupo): mensajes en tiempo real, "leído", "escribiendo…" y borrar mensajes propios.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -15,6 +13,7 @@ import { messageService, type ChatInfo, type ChatMember } from '@/services/messa
 import type { Message, MessageStatus } from '@/types';
 import { colors, spacing } from '@/theme';
 import { formatDayLabel, formatPresence } from '@/utils/format';
+import { ZAlert } from '@/components/ZAlert';
 
 type Row = { kind: 'message'; message: Message } | { kind: 'day'; key: string; label: string };
 
@@ -221,7 +220,7 @@ export default function ChatScreen() {
   };
 
   const attachMenu = () =>
-    Alert.alert('Enviar', undefined, [
+    ZAlert.alert('Enviar', undefined, [
       { text: 'Foto', onPress: () => void pickPhoto() },
       { text: 'Video (máx. 30 s)', onPress: () => void pickVideo() },
       { text: 'Cancelar', style: 'cancel' },
@@ -237,7 +236,7 @@ export default function ChatScreen() {
   const messageMenu = (m: Message) => {
     if (m.sender_id !== me || m.deleted_at) return;
     if (failed.has(m.id)) {
-      return Alert.alert('No se envió', undefined, [
+      return ZAlert.alert('No se envió', undefined, [
         {
           text: 'Reintentar',
           onPress: () => {
@@ -259,13 +258,13 @@ export default function ChatScreen() {
       ]);
     }
     if (m.id.startsWith('tmp-')) return;
-    Alert.alert('Mensaje', undefined, [
+    ZAlert.alert('Mensaje', undefined, [
       {
         text: 'Eliminar para todos',
         style: 'destructive',
         onPress: async () => {
           const r = await messageService.deleteMessage(m.id);
-          if (!r.ok) return Alert.alert('No se pudo eliminar', r.error);
+          if (!r.ok) return ZAlert.alert('No se pudo eliminar', r.error);
           setMessages((l) => l.map((x) => (x.id === m.id ? { ...x, deleted_at: new Date().toISOString(), content: null } : x)));
         },
       },
@@ -275,7 +274,7 @@ export default function ChatScreen() {
 
   const chatMenu = () => {
     if (!id) return;
-    Alert.alert(isGroup ? info?.name ?? 'Grupo' : `@${other?.profile?.username ?? ''}`, undefined, [
+    ZAlert.alert(isGroup ? info?.name ?? 'Grupo' : `@${other?.profile?.username ?? ''}`, undefined, [
       { text: isGroup ? 'Información del grupo' : 'Información del chat', onPress: () => router.push(`/messages/info?id=${id}`) },
       ...(!isGroup && other?.profile ? [{ text: 'Ver perfil', onPress: () => router.push(`/user/${other.profile!.username}`) }] : []),
       { text: 'Reportar', onPress: () => router.push(`/report?type=conversation&id=${id}`) },
@@ -283,14 +282,14 @@ export default function ChatScreen() {
         text: isGroup ? 'Salir del grupo' : 'Eliminar chat',
         style: 'destructive' as const,
         onPress: () =>
-          Alert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
+          ZAlert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
             { text: 'Cancelar', style: 'cancel' },
             {
               text: isGroup ? 'Salir' : 'Eliminar',
               style: 'destructive',
               onPress: async () => {
                 const r = await messageService.leave(id);
-                if (!r.ok) return Alert.alert('No se pudo completar', r.error);
+                if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
                 router.back();
               },
             },
