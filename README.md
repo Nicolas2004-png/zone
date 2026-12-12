@@ -15,8 +15,8 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | 6 | Base de datos y backend | ✅ |
 | 7 | Publicaciones y feed | ✅ |
 | 8 | Perfiles y seguidores | ✅ |
-| 9 | Mensajería | 🟡 9.1 y 9.2 ✅ · 9.3 ✅ · 9.4 ajustes de grupo y silenciar en prueba |
-| 10 | Notificaciones | ⏳ |
+| 9 | Mensajería | ✅ |
+| 10 | Notificaciones | 🟡 10.1 pantalla de avisos en prueba (los avisos con la app cerrada llegan en la Fase 13) |
 | 11 | Seguridad y privacidad | ⏳ |
 | 12 | Pruebas y corrección de errores | ⏳ |
 | 13 | Preparación para publicar | ⏳ |

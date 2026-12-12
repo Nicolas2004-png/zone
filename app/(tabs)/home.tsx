@@ -6,6 +6,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
+import { useUnreadCount } from '@/hooks/useNotifications';
 import { useFeed } from '@/hooks/useFeed';
 import type { Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
@@ -29,6 +30,7 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<FeedTab>('for_you');
   const { user, profile } = useAuth();
   const feed = useFeed(tab, user?.id);
+  const unread = useUnreadCount(user?.id);
 
   // Al volver a esta pestaña (p. ej. tras publicar) se actualiza el feed sin mostrar la rueda.
   const firstFocus = useRef(true);
@@ -36,6 +38,7 @@ export default function HomeScreen() {
     useCallback(() => {
       if (firstFocus.current) firstFocus.current = false;
       else void feed.reload('silent');
+      unread.refresh(); // el contador de la campana se actualiza al volver
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tab]),
   );
@@ -75,7 +78,7 @@ export default function HomeScreen() {
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.headerIcons}>
           <IconButton name="search-outline" label="Buscar" onPress={() => router.push('/explore')} />
-          <IconButton name="notifications-outline" label="Notificaciones" onPress={() => router.push('/notifications')} />
+          <IconButton name="notifications-outline" label="Notificaciones" badge={unread.count} onPress={() => router.push('/notifications')} />
         </View>
       </View>
 

@@ -23,7 +23,7 @@ export default function NotificationSettingsScreen() {
       <SettingsSection>
         <ToggleRow
           label="Pausar todas"
-          description="No recibirás notificaciones push hasta que lo desactives."
+          description="No recibirás avisos nuevos hasta que lo desactives."
           value={s.notify_paused}
           onChange={(v) => update('notify_paused', v)}
         />

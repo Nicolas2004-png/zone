@@ -1,10 +1,168 @@
-import { Header, PhasePlaceholder, Screen } from '@/components';
+// Notificaciones: seguidores, solicitudes, me gusta, comentarios y mensajes.
+import { useCallback, useMemo } from 'react';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Avatar, EmptyState, Header, IconButton, Screen, ZButton, ZText } from '@/components';
+import { ZAlert } from '@/components/ZAlert';
+import { useAuth } from '@/context/AuthContext';
+import { useNotifications } from '@/hooks/useNotifications';
+import { followService } from '@/services/followService';
+import type { NotificationItem } from '@/services/notificationService';
+import type { NotificationType } from '@/types';
+import { colors, spacing } from '@/theme';
+import { timeAgo } from '@/utils/format';
+
+type Row = { kind: 'title'; key: string; label: string } | { kind: 'item'; item: NotificationItem };
+
+const TEXT: Record<NotificationType, string> = {
+  follow: 'empezó a seguirte.',
+  follow_request: 'quiere seguirte.',
+  like: 'le dio me gusta a tu publicación.',
+  comment: 'comentó tu publicación.',
+  message: 'te envió un mensaje.',
+  mention: 'te mencionó.',
+};
+
+const ICON: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
+  follow: 'person-add',
+  follow_request: 'person-add-outline',
+  like: 'heart',
+  comment: 'chatbubble',
+  message: 'paper-plane',
+  mention: 'at',
+};
 
 export default function NotificationsScreen() {
+  const { user } = useAuth();
+  const n = useNotifications(user?.id);
+
+  const rows = useMemo<Row[]>(() => {
+    const fresh = n.items.filter((x) => !x.is_read);
+    const old = n.items.filter((x) => x.is_read);
+    const out: Row[] = [];
+    if (fresh.length) out.push({ kind: 'title', key: 't-new', label: 'Nuevas' }, ...fresh.map((item) => ({ kind: 'item' as const, item })));
+    if (old.length) out.push({ kind: 'title', key: 't-old', label: 'Anteriores' }, ...old.map((item) => ({ kind: 'item' as const, item })));
+    return out;
+  }, [n.items]);
+
+  const open = useCallback(
+    (x: NotificationItem) => {
+      if (!x.is_read) n.markRead(x.id);
+      if ((x.type === 'like' || x.type === 'comment' || x.type === 'mention') && x.reference_id) router.push(`/post/${x.reference_id}`);
+      else if (x.type === 'message' && x.reference_id) router.push(`/chat/${x.reference_id}`);
+      else if (x.sender) router.push(`/user/${x.sender.username}`);
+    },
+    [n],
+  );
+
+  const respond = async (x: NotificationItem, accept: boolean) => {
+    const r = await followService.respondToRequest(x.sender_id, accept);
+    if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
+    n.drop(x.id);
+  };
+
+  const menu = (x: NotificationItem) =>
+    ZAlert.alert('Notificación', undefined, [
+      { text: 'Eliminar', style: 'destructive', onPress: () => n.remove(x.id) },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
   return (
-    <Screen>
-      <Header title="Notificaciones" />
-      <PhasePlaceholder title="Notificaciones" icon="notifications-outline" phase={10} />
+    <Screen padded={false}>
+      <View style={styles.pad}>
+        <Header
+          title="Notificaciones"
+          right={n.unread > 0 ? <IconButton name="checkmark-done" label="Marcar todo como leído" onPress={n.markAllRead} /> : undefined}
+        />
+      </View>
+
+      {n.loading ? (
+        <ActivityIndicator color={colors.text} style={styles.loader} />
+      ) : n.error ? (
+        <EmptyState icon="alert-circle-outline" title="No se pudo cargar" message={n.error} actionLabel="Reintentar" onAction={() => void n.reload()} />
+      ) : (
+        <FlatList
+          data={rows}
+          keyExtractor={(r) => (r.kind === 'title' ? r.key : r.item.id)}
+          onEndReached={n.loadMore}
+          onEndReachedThreshold={0.5}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={() => void n.reload(true)} tintColor={colors.accent} />}
+          renderItem={({ item: r }) => {
+            if (r.kind === 'title') {
+              return (
+                <ZText variant="caption" color="textSecondary" style={styles.sectionTitle}>
+                  {r.label.toUpperCase()}
+                </ZText>
+              );
+            }
+            const x = r.item;
+            const name = x.sender?.display_name || x.sender?.username || 'Alguien';
+            return (
+              <Pressable
+                onPress={() => open(x)}
+                onLongPress={() => menu(x)}
+                delayLongPress={300}
+                style={({ pressed }) => [styles.row, !x.is_read && styles.unread, pressed && { opacity: 0.7 }]}
+                accessibilityRole="button"
+              >
+                <View>
+                  <Avatar uri={x.sender?.photo_url} size={48} />
+                  <View style={styles.kind}>
+                    <Ionicons name={ICON[x.type]} size={11} color={colors.onAccent} />
+                  </View>
+                </View>
+                <View style={styles.body}>
+                  <ZText numberOfLines={3}>
+                    <ZText variant="bodyStrong">{name}</ZText> {TEXT[x.type]}
+                  </ZText>
+                  <ZText variant="caption" color="textSecondary">
+                    {timeAgo(x.created_at)}
+                  </ZText>
+                  {x.type === 'follow_request' && (
+                    <View style={styles.actions}>
+                      <ZButton title="Aceptar" small onPress={() => void respond(x, true)} />
+                      <ZButton title="Rechazar" small variant="outline" onPress={() => void respond(x, false)} />
+                    </View>
+                  )}
+                </View>
+                {!x.is_read && <View style={styles.dot} />}
+              </Pressable>
+            );
+          }}
+          ListEmptyComponent={
+            <EmptyState
+              icon="notifications-outline"
+              title="Todo al día"
+              message="Aquí verás cuando alguien te siga, le guste o comente tus publicaciones, o te escriba."
+            />
+          }
+        />
+      )}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  pad: { paddingHorizontal: spacing.lg },
+  loader: { marginTop: spacing.xxl },
+  sectionTitle: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  unread: { backgroundColor: colors.accentSoft },
+  body: { flex: 1, marginLeft: spacing.md, gap: 2 },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, marginLeft: spacing.sm, marginTop: spacing.sm },
+  kind: {
+    position: 'absolute',
+    right: -4,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.accent,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
