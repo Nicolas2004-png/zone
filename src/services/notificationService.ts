@@ -54,7 +54,7 @@ export const notificationService = {
   subscribe(userId: string, onInsert: () => void): () => void {
     if (!isSupabaseConfigured) return () => {};
     const channel = supabase
-      .channel(`notifications:${userId}`)
+      .channel(`notifications:${userId}:${Math.random().toString(36).slice(2, 8)}`) // nombre único: varias pantallas pueden escuchar a la vez
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${userId}` },
         () => onInsert())

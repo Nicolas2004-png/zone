@@ -276,7 +276,7 @@ export const messageService = {
   subscribeInbox(userId: string, onChange: () => void): () => void {
     if (!isSupabaseConfigured) return () => {};
     const channel = supabase
-      .channel(`inbox:${userId}`)
+      .channel(`inbox:${userId}:${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => onChange())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversation_participants' }, () => onChange())
       .subscribe();
