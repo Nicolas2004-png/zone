@@ -109,6 +109,7 @@ export interface ConversationPreview {
   last_message: string | null;
   last_message_at: ISODate | null;
   unread_count: number;
+  muted: boolean;
 }
 
 export type Audience = 'everyone' | 'followers' | 'none';

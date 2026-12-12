@@ -10,6 +10,7 @@ export type ChatMember = {
   user_id: string;
   role: 'member' | 'admin';
   last_read_at: string;
+  muted: boolean;
   profile: { id: string; username: string; display_name: string; photo_url: string | null; is_verified: boolean; is_online: boolean; last_seen: string | null } | null;
 };
 export type ChatInfo = { id: string; type: 'direct' | 'group'; name: string | null; members: ChatMember[] };
@@ -31,6 +32,8 @@ const ERRORS: Record<string, string> = {
   zone_invalid_name: 'El nombre del grupo debe tener entre 1 y 50 caracteres.',
   zone_group_too_large: 'Un grupo admite como máximo 50 personas.',
   zone_forbidden: 'No tienes permiso para hacer esto.',
+  zone_target_is_admin: 'Primero quítale el rol de administrador.',
+  zone_use_leave: 'Para irte del grupo usa «Salir del grupo».',
   zone_invalid_media: 'El archivo no es válido.',
   zone_invalid_post: 'No puedes compartir esa publicación.',
   zone_invalid_reply: 'El mensaje al que respondes ya no existe.',
@@ -67,6 +70,7 @@ function toPreview(r: InboxRow): ConversationPreview {
     last_message: r.last_message,
     last_message_at: r.last_message_at,
     unread_count: Number(r.unread_count),
+    muted: !!r.muted,
   };
 }
 
@@ -160,6 +164,38 @@ export const messageService = {
     return r;
   },
 
+  /** Silencia o reactiva los avisos de un chat (solo para mí). */
+  async setMuted(conversationId: string, userId: string, muted: boolean): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.from('conversation_participants').update({ muted })
+      .eq('conversation_id', conversationId).eq('user_id', userId);
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  async renameGroup(conversationId: string, name: string): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('rename_group', { p_conv: conversationId, p_name: name });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  async addMembers(conversationId: string, userIds: string[]): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('add_group_members', { p_conv: conversationId, p_members: userIds });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  async removeMember(conversationId: string, userId: string): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('remove_group_member', { p_conv: conversationId, p_user: userId });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
+  async setAdmin(conversationId: string, userId: string, admin: boolean): Promise<Result<null>> {
+    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    const { error } = await supabase.rpc('set_group_admin', { p_conv: conversationId, p_user: userId, p_admin: admin });
+    return error ? { ok: false, error: message(error) } : { ok: true, data: null };
+  },
+
   async markRead(conversationId: string): Promise<void> {
     if (isSupabaseConfigured) await supabase.rpc('mark_conversation_read', { p_conv: conversationId });
   },
@@ -191,7 +227,7 @@ export const messageService = {
       supabase
         .from('conversation_participants')
         .select(
-          'user_id, role, last_read_at, profile:profiles!conversation_participants_user_id_fkey(id, username, display_name, photo_url, is_verified, is_online, last_seen)',
+          'user_id, role, last_read_at, muted, profile:profiles!conversation_participants_user_id_fkey(id, username, display_name, photo_url, is_verified, is_online, last_seen)',
         )
         .eq('conversation_id', conversationId),
     ]);

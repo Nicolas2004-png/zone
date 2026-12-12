@@ -30,6 +30,7 @@ function ConversationRowBase({ conversation: c, onPress, onLongPress }: Props) {
             {c.title}
           </ZText>
           {c.is_verified && <Ionicons name="checkmark-circle" size={15} color={colors.text} style={styles.badge} />}
+          {c.muted && <Ionicons name="notifications-off-outline" size={15} color={colors.textSecondary} style={styles.badge} />}
           {c.type === 'group' && (
             <Ionicons name="people-outline" size={15} color={colors.textSecondary} style={styles.badge} />
           )}
@@ -49,7 +50,7 @@ function ConversationRowBase({ conversation: c, onPress, onLongPress }: Props) {
           </ZText>
         )}
         {unread && (
-          <View style={styles.unread}>
+          <View style={[styles.unread, c.muted && styles.unreadMuted]}>
             <ZText style={styles.unreadText}>{c.unread_count > 99 ? '99+' : c.unread_count}</ZText>
           </View>
         )}
@@ -77,5 +78,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  unreadMuted: { backgroundColor: colors.textMuted },
   unreadText: { color: colors.background, fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 },
 });

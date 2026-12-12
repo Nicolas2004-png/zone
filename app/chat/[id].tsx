@@ -276,6 +276,7 @@ export default function ChatScreen() {
   const chatMenu = () => {
     if (!id) return;
     Alert.alert(isGroup ? info?.name ?? 'Grupo' : `@${other?.profile?.username ?? ''}`, undefined, [
+      { text: isGroup ? 'Información del grupo' : 'Información del chat', onPress: () => router.push(`/messages/info?id=${id}`) },
       ...(!isGroup && other?.profile ? [{ text: 'Ver perfil', onPress: () => router.push(`/user/${other.profile!.username}`) }] : []),
       { text: 'Reportar', onPress: () => router.push(`/report?type=conversation&id=${id}`) },
       {
@@ -336,7 +337,7 @@ export default function ChatScreen() {
       <Pressable
         style={styles.person}
         accessibilityRole="button"
-        onPress={() => !isGroup && other?.profile && router.push(`/user/${other.profile.username}`)}
+        onPress={() => router.push(`/messages/info?id=${id}`)}
       >
         {isGroup ? (
           <View style={styles.groupIcon}>
