@@ -386,6 +386,13 @@ export default function ChatScreen() {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {header}
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {rows.length === 0 ? (
+          // Sin mensajes: se muestra fuera de la lista (la lista está invertida y voltearía el texto)
+          <View style={styles.emptyWrap}>
+            <EmptyState icon="chatbubble-ellipses-outline" title="Sin mensajes" message="Envía el primer mensaje de esta conversación." />
+            {typingUser && <TypingIndicator />}
+          </View>
+        ) : (
         <FlatList
           data={rows}
           inverted
@@ -419,14 +426,8 @@ export default function ChatScreen() {
               />
             );
           }}
-          contentContainerStyle={rows.length === 0 ? styles.emptyContainer : undefined}
-          ListEmptyComponent={
-            // La lista está invertida, así que se vuelve a voltear para que el texto se lea bien
-            <View style={styles.flipped}>
-              <EmptyState icon="chatbubble-ellipses-outline" title="Sin mensajes" message="Envía el primer mensaje de esta conversación." />
-            </View>
-          }
         />
+        )}
         {!!notice && (
           <View style={styles.notice}>
             <FormNotice message={notice} />
@@ -477,8 +478,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  flipped: { transform: [{ scaleY: -1 }] },
-  emptyContainer: { flexGrow: 1, justifyContent: 'center' },
+  emptyWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   notice: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
   closed: { marginBottom: spacing.sm },
 });
