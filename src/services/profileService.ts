@@ -1,11 +1,18 @@
 // Servicio de perfiles: único lugar que lee/escribe la tabla "profiles".
+import { liveOnline } from '@/utils/format';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import type { Profile } from '@/types';
 import { base64ToBytes } from '@/utils/base64';
 
-const PERSON_FIELDS = 'id, username, display_name, photo_url, is_verified, is_online';
+const PERSON_FIELDS = 'id, username, display_name, photo_url, is_verified, is_online, last_seen';
 export type PersonResult = Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified' | 'is_online'>;
+
+/** Quita last_seen y deja is_online solo si el aviso es reciente. */
+function live(p: PersonResult & { last_seen?: string | null }): PersonResult {
+  const { last_seen, ...rest } = p;
+  return { ...rest, is_online: liveOnline(rest.is_online, last_seen) };
+}
 
 export type UpdateResult = { ok: true } | { ok: false; error: string };
 
@@ -79,7 +86,7 @@ export const profileService = {
       .limit(limit);
     if (myId) q = q.neq('id', myId);
     const { data, error } = await q;
-    return error || !data ? [] : (data as PersonResult[]);
+    return error || !data ? [] : (data as PersonResult[]).map(live);
   },
 
   /** A quién escribirle sin buscar: primero las personas que sigues y luego sugeridas. */
@@ -91,7 +98,7 @@ export const profileService = {
       .eq('follower_id', myId)
       .order('created_at', { ascending: false })
       .limit(limit);
-    const followed = ((data ?? []) as unknown as { person: PersonResult | null }[]).flatMap((r) => (r.person ? [r.person] : []));
+    const followed = ((data ?? []) as unknown as { person: PersonResult | null }[]).flatMap((r) => (r.person ? [live(r.person)] : []));
     const rest = await profileService.suggested(myId, 10);
     const seen = new Set(followed.map((p) => p.id));
     return [...followed, ...rest.filter((p) => !seen.has(p.id))];
@@ -108,7 +115,7 @@ export const profileService = {
       .not('id', 'in', `(${skip.join(',')})`)
       .order('followers_count', { ascending: false })
       .limit(limit);
-    return error || !data ? [] : (data as PersonResult[]);
+    return error || !data ? [] : (data as PersonResult[]).map(live);
   },
 
   /** Perfil por nombre de usuario (sin @). null si no existe o no tienes permiso para verlo. */

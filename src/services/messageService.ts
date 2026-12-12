@@ -10,6 +10,8 @@ export type ChatMember = {
   user_id: string;
   role: 'member' | 'admin';
   last_read_at: string;
+  /** Hasta cuándo leyó, visible para los demás (respeta su ajuste de confirmaciones). */
+  receipt_at: string;
   muted: boolean;
   profile: { id: string; username: string; display_name: string; photo_url: string | null; is_verified: boolean; is_online: boolean; last_seen: string | null } | null;
 };
@@ -227,7 +229,7 @@ export const messageService = {
       supabase
         .from('conversation_participants')
         .select(
-          'user_id, role, last_read_at, muted, profile:profiles!conversation_participants_user_id_fkey(id, username, display_name, photo_url, is_verified, is_online, last_seen)',
+          'user_id, role, last_read_at, receipt_at, muted, profile:profiles!conversation_participants_user_id_fkey(id, username, display_name, photo_url, is_verified, is_online, last_seen)',
         )
         .eq('conversation_id', conversationId),
     ]);
@@ -256,8 +258,8 @@ export const messageService = {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'conversation_participants', filter: `conversation_id=eq.${conversationId}` },
         (payload) => {
-          const row = payload.new as { user_id: string; last_read_at: string };
-          h.onRead(row.user_id, row.last_read_at);
+          const row = payload.new as { user_id: string; receipt_at: string };
+          h.onRead(row.user_id, row.receipt_at);
         },
       )
       .on('broadcast', { event: 'typing' }, ({ payload }) => h.onTyping((payload as { userId: string }).userId))

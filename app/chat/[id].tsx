@@ -12,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo, type ChatMember } from '@/services/messageService';
 import type { Message, MessageStatus } from '@/types';
 import { colors, spacing } from '@/theme';
-import { formatDayLabel, formatPresence } from '@/utils/format';
+import { formatDayLabel, formatPresence, liveOnline } from '@/utils/format';
 import { ZAlert } from '@/components/ZAlert';
 
 type Row = { kind: 'message'; message: Message } | { kind: 'day'; key: string; label: string };
@@ -63,7 +63,7 @@ export default function ChatScreen() {
         return setState('error');
       }
       setInfo(i.data);
-      setReads(Object.fromEntries(i.data.members.map((x) => [x.user_id, x.last_read_at])));
+      setReads(Object.fromEntries(i.data.members.map((x) => [x.user_id, x.receipt_at])));
       setMessages(m.data);
       setEnded(m.data.length === 0);
       setState('ready');
@@ -343,7 +343,7 @@ export default function ChatScreen() {
             <Ionicons name="people" size={22} color={colors.accent} />
           </View>
         ) : (
-          <Avatar uri={other?.profile?.photo_url} size={44} online={other?.profile?.is_online} />
+          <Avatar uri={other?.profile?.photo_url} size={44} online={liveOnline(!!other?.profile?.is_online, other?.profile?.last_seen)} />
         )}
         <View style={styles.personText}>
           <ZText variant="heading" numberOfLines={1}>

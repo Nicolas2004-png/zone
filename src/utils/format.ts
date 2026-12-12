@@ -51,9 +51,15 @@ export function formatDayLabel(date: Date | string, now: Date = new Date()): str
   return d.toLocaleDateString('es', { day: 'numeric', month: 'long' });
 }
 
+/** Una persona cuenta como "en línea" solo si su último aviso es de hace menos de 3 minutos
+ *  (si cerró la app de golpe, el servidor no se entera de que se fue). */
+export function liveOnline(isOnline: boolean, lastSeen: string | null | undefined): boolean {
+  return isOnline && !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 3 * 60 * 1000;
+}
+
 /** Estado de conexión: "En línea" o "Activo hace 5 min". */
 export function formatPresence(isOnline: boolean, lastSeen: string | null): string {
-  if (isOnline) return 'En línea';
+  if (liveOnline(isOnline, lastSeen)) return 'En línea';
   if (!lastSeen) return '';
   return `Activo ${timeAgo(lastSeen).toLowerCase()}`;
 }

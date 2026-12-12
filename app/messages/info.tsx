@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo } from '@/services/messageService';
 import { colors, spacing } from '@/theme';
+import { liveOnline } from '@/utils/format';
 import { ZAlert } from '@/components/ZAlert';
 
 export default function ChatInfoScreen() {
@@ -121,7 +122,7 @@ export default function ChatInfoScreen() {
               <Ionicons name="people" size={40} color={colors.accent} />
             </View>
           ) : (
-            <Avatar uri={other?.profile?.photo_url} size={96} online={other?.profile?.is_online} />
+            <Avatar uri={other?.profile?.photo_url} size={96} online={liveOnline(!!other?.profile?.is_online, other?.profile?.last_seen)} />
           )}
           {editing ? (
             <View style={styles.edit}>

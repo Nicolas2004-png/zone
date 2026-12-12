@@ -11,6 +11,7 @@ import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800Ext
 import { colors } from '@/theme';
 import { ZAlertHost } from '@/components/ZAlert';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { usePresence } from '@/hooks/usePresence';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 
 SplashScreen.preventAutoHideAsync();
@@ -43,6 +44,7 @@ function RootNavigator() {
   const { settings } = useSettings();
   const reduce = settings.reduce_motion;
   const signedIn = !!session;
+  usePresence(signedIn);
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();
