@@ -29,15 +29,26 @@ function Player({ uri }: { uri: string }) {
 
   // Al terminar, vuelve al inicio para poder repetirla
   useEffect(() => {
-    if (status.didJustFinish) void player.seekTo(0);
+    if (status.didJustFinish) {
+      player.pause(); // en Android, al terminar puede seguir "reproduciendo"; se detiene antes de rebobinar
+      void player.seekTo(0);
+    }
   }, [status.didJustFinish, player]);
+
+  // Respaldo: si llegó al final y sigue marcada como reproduciendo, se detiene
+  useEffect(() => {
+    if (status.playing && status.duration > 0 && status.currentTime >= status.duration - 0.05) {
+      player.pause();
+      void player.seekTo(0);
+    }
+  }, [status.playing, status.currentTime, status.duration, player]);
 
   const toggle = () => {
     if (status.playing) player.pause();
     else player.play();
   };
   const progress = status.duration > 0 ? Math.min(1, status.currentTime / status.duration) : 0;
-  const shown = status.playing || status.currentTime > 0 ? status.currentTime : status.duration;
+  const shown = status.playing && status.currentTime > 0 ? status.currentTime : status.duration;
 
   return (
     <View style={styles.row}>
