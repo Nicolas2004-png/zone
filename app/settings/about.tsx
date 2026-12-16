@@ -1,5 +1,6 @@
 // Información de ZONE: versión, condiciones y privacidad.
 import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { Header, Screen, SettingsRow, SettingsSection, ZoneLogo, ZText } from '@/components';
 import { spacing } from '@/theme';
@@ -20,10 +21,9 @@ export default function AboutScreen() {
           {t('Versión {version}', { version })}
         </ZText>
       </View>
-      {/* FASE 13: textos legales definitivos antes de publicar en Play Store. */}
       <SettingsSection>
-        <SettingsRow icon="document-text-outline" label={t('Condiciones de uso')} value={t('Fase 13')} chevron={false} />
-        <SettingsRow icon="shield-outline" label={t('Política de privacidad')} value={t('Fase 13')} chevron={false} />
+        <SettingsRow icon="document-text-outline" label={t('Condiciones de uso')} onPress={() => router.push('/settings/legal-terms')} />
+        <SettingsRow icon="shield-outline" label={t('Política de privacidad')} onPress={() => router.push('/settings/legal-privacy')} />
         <SettingsRow icon="code-slash-outline" label={t('Tecnología')} value="Expo · Supabase" chevron={false} />
       </SettingsSection>
     </Screen>
