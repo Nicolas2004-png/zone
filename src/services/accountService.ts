@@ -1,5 +1,6 @@
 // Eliminación de cuenta. Orden: confirmar contraseña → borrar archivos → borrar cuenta (servidor).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { tr } from '@/i18n';
 
 export type DeleteResult = { ok: true } | { ok: false; error: string };
 
@@ -19,11 +20,11 @@ async function removeFolder(bucket: string, prefix: string): Promise<void> {
 
 export const accountService = {
   async deleteAccount(email: string, password: string): Promise<DeleteResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
 
     // 1. Confirmar que es el dueño (vuelve a pedir la contraseña)
     const { data: auth, error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    if (authError || !auth.user) return { ok: false, error: 'La contraseña no es correcta.' };
+    if (authError || !auth.user) return { ok: false, error: tr('La contraseña no es correcta.') };
     const uid = auth.user.id;
 
     try {
@@ -37,7 +38,7 @@ export const accountService = {
       const { error } = await supabase.rpc('delete_my_account');
       if (error) throw error;
     } catch {
-      return { ok: false, error: 'No se pudo eliminar la cuenta. Inténtalo de nuevo.' };
+      return { ok: false, error: tr('No se pudo eliminar la cuenta. Inténtalo de nuevo.') };
     }
 
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});

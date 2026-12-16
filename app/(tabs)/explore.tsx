@@ -10,6 +10,7 @@ import { profileService, type PersonResult } from '@/services/profileService';
 import type { Post } from '@/types';
 import { colors, spacing } from '@/theme';
 import { TOPICS } from '@/constants/topics';
+import { useT } from '@/i18n/useT';
 
 type Filter = 'all' | 'people' | 'photos' | 'videos' | 'popular';
 
@@ -22,6 +23,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 export default function ExploreScreen() {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [topic, setTopic] = useState<string | null>(null);
@@ -73,9 +75,9 @@ export default function ExploreScreen() {
     <Screen padded={false}>
       <View style={styles.top}>
         <ZText variant="title" style={styles.title}>
-          Explorar
+          {t('Explorar')}
         </ZText>
-        <SearchBar placeholder="Buscar personas o publicaciones..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder={t('Buscar personas o publicaciones...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
 
       <ScrollView
@@ -85,18 +87,18 @@ export default function ExploreScreen() {
         contentContainerStyle={styles.chips}
       >
         {FILTERS.map((f) => (
-          <Chip key={f.key} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} />
+          <Chip key={f.key} label={t(f.label)} selected={filter === f.key} onPress={() => setFilter(f.key)} />
         ))}
       </ScrollView>
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <ZText variant="heading" style={styles.section}>
-          Temas
+          {t('Temas')}
         </ZText>
         <View style={styles.topics}>
-          {TOPICS.map((t) => (
-            <View key={t} style={styles.topicItem}>
-              <Chip label={t} selected={topic === t} onPress={() => setTopic(topic === t ? null : t)} />
+          {TOPICS.map((tp) => (
+            <View key={tp} style={styles.topicItem}>
+              <Chip label={t(tp)} selected={topic === tp} onPress={() => setTopic(topic === tp ? null : tp)} />
             </View>
           ))}
         </View>
@@ -104,13 +106,13 @@ export default function ExploreScreen() {
         {loading ? (
           <ActivityIndicator color={colors.text} style={styles.loader} />
         ) : error ? (
-          <EmptyState icon="cloud-offline-outline" title="No se pudo cargar" message="Revisa tu conexión e inténtalo de nuevo." />
+          <EmptyState icon="cloud-offline-outline" title={t('No se pudo cargar')} message={t('Revisa tu conexión e inténtalo de nuevo.')} />
         ) : (
           <>
             {showPeople && people.length > 0 && (
               <>
                 <ZText variant="heading" style={styles.section}>
-                  {term ? 'Personas' : 'Personas sugeridas'}
+                  {term ? t('Personas') : t('Personas sugeridas')}
                 </ZText>
                 {people.map((p) => (
                   <UserRow key={p.id} user={p} onPress={() => router.push(`/user/${p.username}`)} />
@@ -120,19 +122,19 @@ export default function ExploreScreen() {
             {showPosts && posts.length > 0 && (
               <>
                 <ZText variant="heading" style={styles.section}>
-                  {term ? 'Publicaciones' : 'Popular'}
+                  {term ? t('Publicaciones') : t('Popular')}
                 </ZText>
                 <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
               </>
             )}
             {people.length === 0 && posts.length === 0 && (
               term ? (
-                <EmptyState icon="search-outline" title="Sin resultados" message={`No encontramos nada para "${term}".`} />
+                <EmptyState icon="search-outline" title={t('Sin resultados')} message={t('No encontramos nada para "{term}".', { term })} />
               ) : (
                 <EmptyState
                   icon="compass-outline"
-                  title="Descubre ZONE"
-                  message="Aquí verás personas sugeridas y el contenido más popular cuando la comunidad empiece a publicar."
+                  title={t('Descubre ZONE')}
+                  message={t('Aquí verás personas sugeridas y el contenido más popular cuando la comunidad empiece a publicar.')}
                 />
               )
             )}

@@ -2,6 +2,7 @@
 // La app LEE las tablas; escribir pasa siempre por funciones del servidor (migración 004).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { tr } from '@/i18n';
 import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
 import type { ConversationPreview, Message, MessageType } from '@/types';
@@ -43,12 +44,15 @@ const ERRORS: Record<string, string> = {
 
 function message(error: { message?: string } | null): string {
   const raw = error?.message ?? '';
-  if (ERRORS[raw]) return ERRORS[raw];
-  if (/fetch|network/i.test(raw)) return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
-  return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
+  if (ERRORS[raw]) return tr(ERRORS[raw]);
+  if (/fetch|network/i.test(raw)) return tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.');
+  return tr('Ocurrió un error inesperado. Inténtalo de nuevo.');
 }
 
-const NOT_CONFIGURED = { ok: false, error: 'ZONE no está conectada a Supabase.' } as const;
+const NOT_CONFIGURED = {
+  ok: false,
+  get error() { return tr('ZONE no está conectada a Supabase.'); },
+} as const;
 const MESSAGE_FIELDS = 'id, conversation_id, sender_id, content, message_type, media_path, shared_post_id, reply_to_id, created_at, deleted_at';
 const PAGE_SIZE = 40;
 
@@ -64,7 +68,7 @@ function toPreview(r: InboxRow): ConversationPreview {
   return {
     id: r.id,
     type: r.type,
-    title: isGroup ? r.name ?? 'Grupo' : r.other_display_name || r.other_username || 'Usuario',
+    title: isGroup ? r.name ?? tr('Grupo') : r.other_display_name || r.other_username || tr('Usuario'),
     username: isGroup ? null : r.other_username,
     photo_url: isGroup ? null : r.other_photo_url,
     is_verified: !isGroup && !!r.other_is_verified,
@@ -148,18 +152,18 @@ export const messageService = {
           compress: 0.8, format: SaveFormat.JPEG, base64: true,
         });
         const body = small.base64 ? base64ToBytes(small.base64) : new Uint8Array(0);
-        if (body.length === 0) return { ok: false, error: 'No se pudo leer la foto. Elige otra imagen.' };
+        if (body.length === 0) return { ok: false, error: tr('No se pudo leer la foto. Elige otra imagen.') };
         const up = await supabase.storage.from('chat').upload(path, body, { contentType: 'image/jpeg', upsert: false });
-        if (up.error) return { ok: false, error: `No se pudo subir la foto (${up.error.message}).` };
+        if (up.error) return { ok: false, error: tr('No se pudo subir la foto ({msg}).', { msg: up.error.message }) };
       } else {
         const type = media.kind === 'audio' ? 'audio/mp4' : media.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
         const ext = media.kind === 'audio' ? 'm4a' : type === 'video/quicktime' ? 'mov' : 'mp4';
         path = `${base}.${ext}`;
         const problem = await uploadFile('chat', path, media.uri, type);
-        if (problem) return { ok: false, error: `No se pudo subir el archivo (${problem}).` };
+        if (problem) return { ok: false, error: tr('No se pudo subir el archivo ({msg}).', { msg: problem }) };
       }
     } catch {
-      return { ok: false, error: 'No se pudo subir el archivo. Inténtalo de nuevo.' };
+      return { ok: false, error: tr('No se pudo subir el archivo. Inténtalo de nuevo.') };
     }
     const r = await messageService.send(conversationId, { content: media.caption, type: media.kind, mediaPath: path });
     if (!r.ok) await supabase.storage.from('chat').remove([path]); // no dejar archivos huérfanos
@@ -233,8 +237,8 @@ export const messageService = {
         )
         .eq('conversation_id', conversationId),
     ]);
-    if (conv.error || parts.error) return { ok: false, error: 'No se pudo cargar la conversación.' };
-    if (!conv.data) return { ok: false, error: 'Esta conversación ya no está disponible.' };
+    if (conv.error || parts.error) return { ok: false, error: tr('No se pudo cargar la conversación.') };
+    if (!conv.data) return { ok: false, error: tr('Esta conversación ya no está disponible.') };
     return {
       ok: true,
       data: { ...(conv.data as Omit<ChatInfo, 'members'>), members: (parts.data ?? []) as unknown as ChatMember[] },

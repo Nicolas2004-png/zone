@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { useT } from '@/i18n/useT';
 import { colors, spacing } from '@/theme';
 
 /** Tres puntos animados: "el otro usuario está escribiendo". */
 export function TypingIndicator() {
+  const t = useT();
   const dots = [useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current];
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function TypingIndicator() {
   }, []);
 
   return (
-    <View style={styles.bubble} accessibilityLabel="Escribiendo">
+    <View style={styles.bubble} accessibilityLabel={t('Escribiendo')}>
       {dots.map((v, i) => (
         <Animated.View key={i} style={[styles.dot, { opacity: v }]} />
       ))}

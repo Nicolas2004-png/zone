@@ -2,6 +2,7 @@
 // La app solo LEE las tablas; las acciones pasan por funciones del servidor (migración 002).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { Profile } from '@/types';
+import { tr } from '@/i18n';
 
 export type FollowResult = { ok: true; state: 'following' | 'requested' } | { ok: false; error: string };
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -23,13 +24,13 @@ const ERRORS: Record<string, string> = {
 
 function message(error: { message?: string } | null): string {
   const raw = error?.message ?? '';
-  if (ERRORS[raw]) return ERRORS[raw];
-  if (/fetch|network/i.test(raw)) return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
-  return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
+  if (ERRORS[raw]) return tr(ERRORS[raw]);
+  if (/fetch|network/i.test(raw)) return tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.');
+  return tr('Ocurrió un error inesperado. Inténtalo de nuevo.');
 }
 
 async function rpc(name: string, args: Record<string, unknown>): Promise<ActionResult> {
-  if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+  if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
   try {
     const { error } = await supabase.rpc(name, args);
     return error ? { ok: false, error: message(error) } : { ok: true };
@@ -41,7 +42,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<ActionR
 export const followService = {
   /** Cuenta pública → 'following'. Cuenta privada → 'requested'. */
   async follow(targetId: string): Promise<FollowResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     try {
       const { data, error } = await supabase.rpc('follow_user', { p_target: targetId });
       if (error) return { ok: false, error: message(error) };

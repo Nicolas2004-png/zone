@@ -2,11 +2,12 @@
 // Se usa para videos, que pueden pesar decenas de MB. Devuelve null si salió bien o un texto con el motivo del fallo.
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/config/supabase';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/i18n';
 
 export async function uploadFile(bucket: string, path: string, uri: string, contentType: string): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) return 'Tu sesión expiró. Vuelve a iniciar sesión.';
+  if (!token) return tr('Tu sesión expiró. Vuelve a iniciar sesión.');
 
   const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
@@ -30,8 +31,8 @@ export async function uploadFile(bucket: string, path: string, uri: string, cont
       }
       resolve(`${xhr.status}${detail ? ` · ${detail}` : ''}`);
     };
-    xhr.onerror = () => resolve('sin conexión con el servidor');
-    xhr.ontimeout = () => resolve('tardó demasiado (revisa tu internet)');
+    xhr.onerror = () => resolve(tr('sin conexión con el servidor'));
+    xhr.ontimeout = () => resolve(tr('tardó demasiado (revisa tu internet)'));
     // React Native permite enviar un archivo indicando su ruta: { uri }
     xhr.send({ uri } as unknown as XMLHttpRequestBodyInit);
   });

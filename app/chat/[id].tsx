@@ -8,6 +8,8 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   Avatar, ChatInput, DateSeparator, EmptyState, FormNotice, IconButton, MediaViewer, MessageBubble, TypingIndicator, ZButton, ZText,
 } from '@/components';
+import { useT } from '@/i18n/useT';
+import { tr } from '@/i18n';
 import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo, type ChatMember } from '@/services/messageService';
 import type { Message, MessageStatus } from '@/types';
@@ -25,6 +27,7 @@ const isLocal = (u: string) => /^(file|content|ph|assets-library):/.test(u);
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
 
 export default function ChatScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const me = user?.id;
@@ -211,19 +214,19 @@ export default function ChatScreen() {
     if (res.canceled || !res.assets[0]) return;
     const a = res.assets[0];
     if (a.duration && a.duration > MAX_VIDEO_SECONDS * 1000 + 500) {
-      return setNotice(`El video dura más de ${MAX_VIDEO_SECONDS} segundos. Elige uno más corto.`);
+      return setNotice(t('El video dura más de {n} segundos. Elige uno más corto.', { n: MAX_VIDEO_SECONDS }));
     }
     if (a.fileSize && a.fileSize > MAX_VIDEO_BYTES) {
-      return setNotice('El video pesa más de 50 MB. Elige uno más corto.');
+      return setNotice(t('El video pesa más de 50 MB. Elige uno más corto.'));
     }
     void sendMedia({ kind: 'video', uri: a.uri, mimeType: a.mimeType });
   };
 
   const attachMenu = () =>
-    ZAlert.alert('Enviar', undefined, [
-      { text: 'Foto', onPress: () => void pickPhoto() },
-      { text: 'Video (máx. 30 s)', onPress: () => void pickVideo() },
-      { text: 'Cancelar', style: 'cancel' },
+    ZAlert.alert(t('Enviar'), undefined, [
+      { text: t('Foto'), onPress: () => void pickPhoto() },
+      { text: t('Video (máx. 30 s)'), onPress: () => void pickVideo() },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
 
   const onTyping = () => {
@@ -236,9 +239,9 @@ export default function ChatScreen() {
   const messageMenu = (m: Message) => {
     if (m.sender_id !== me || m.deleted_at) return;
     if (failed.has(m.id)) {
-      return ZAlert.alert('No se envió', undefined, [
+      return ZAlert.alert(t('No se envió'), undefined, [
         {
-          text: 'Reintentar',
+          text: t('Reintentar'),
           onPress: () => {
             const job = jobs.current.get(m.id);
             if (job) void sendMedia(job, m.id);
@@ -246,7 +249,7 @@ export default function ChatScreen() {
           },
         },
         {
-          text: 'Descartar',
+          text: t('Descartar'),
           style: 'destructive',
           onPress: () => {
             jobs.current.delete(m.id);
@@ -254,48 +257,48 @@ export default function ChatScreen() {
             setFailed((s) => { const n = new Set(s); n.delete(m.id); return n; });
           },
         },
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('Cancelar'), style: 'cancel' },
       ]);
     }
     if (m.id.startsWith('tmp-')) return;
-    ZAlert.alert('Mensaje', undefined, [
+    ZAlert.alert(t('Mensaje'), undefined, [
       {
-        text: 'Eliminar para todos',
+        text: t('Eliminar para todos'),
         style: 'destructive',
         onPress: async () => {
           const r = await messageService.deleteMessage(m.id);
-          if (!r.ok) return ZAlert.alert('No se pudo eliminar', r.error);
+          if (!r.ok) return ZAlert.alert(t('No se pudo eliminar'), r.error);
           setMessages((l) => l.map((x) => (x.id === m.id ? { ...x, deleted_at: new Date().toISOString(), content: null } : x)));
         },
       },
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
   };
 
   const chatMenu = () => {
     if (!id) return;
-    ZAlert.alert(isGroup ? info?.name ?? 'Grupo' : `@${other?.profile?.username ?? ''}`, undefined, [
-      { text: isGroup ? 'Información del grupo' : 'Información del chat', onPress: () => router.push(`/messages/info?id=${id}`) },
-      ...(!isGroup && other?.profile ? [{ text: 'Ver perfil', onPress: () => router.push(`/user/${other.profile!.username}`) }] : []),
-      { text: 'Reportar', onPress: () => router.push(`/report?type=conversation&id=${id}`) },
+    ZAlert.alert(isGroup ? info?.name ?? t('Grupo') : `@${other?.profile?.username ?? ''}`, undefined, [
+      { text: isGroup ? t('Información del grupo') : t('Información del chat'), onPress: () => router.push(`/messages/info?id=${id}`) },
+      ...(!isGroup && other?.profile ? [{ text: t('Ver perfil'), onPress: () => router.push(`/user/${other.profile!.username}`) }] : []),
+      { text: t('Reportar'), onPress: () => router.push(`/report?type=conversation&id=${id}`) },
       {
-        text: isGroup ? 'Salir del grupo' : 'Eliminar chat',
+        text: isGroup ? t('Salir del grupo') : t('Eliminar chat'),
         style: 'destructive' as const,
         onPress: () =>
-          ZAlert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
-            { text: 'Cancelar', style: 'cancel' },
+          ZAlert.alert(isGroup ? t('¿Salir del grupo?') : t('¿Eliminar este chat?'), isGroup ? undefined : t('Dejarás de ver esta conversación.'), [
+            { text: t('Cancelar'), style: 'cancel' },
             {
-              text: isGroup ? 'Salir' : 'Eliminar',
+              text: isGroup ? t('Salir') : t('Eliminar'),
               style: 'destructive',
               onPress: async () => {
                 const r = await messageService.leave(id);
-                if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
+                if (!r.ok) return ZAlert.alert(t('No se pudo completar'), r.error);
                 router.back();
               },
             },
           ]),
       },
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
   };
 
@@ -319,18 +322,18 @@ export default function ChatScreen() {
     return out;
   }, [messages, ended]);
 
-  const title = isGroup ? info?.name ?? 'Grupo' : other?.profile?.display_name || other?.profile?.username || 'Conversación';
+  const title = isGroup ? info?.name ?? t('Grupo') : other?.profile?.display_name || other?.profile?.username || t('Conversación');
   const subtitle = typingUser
-    ? 'escribiendo…'
+    ? t('escribiendo…')
     : isGroup
-      ? `${info?.members.length ?? 0} miembros`
+      ? t('{n} miembros', { n: info?.members.length ?? 0 })
       : other?.profile
         ? formatPresence(other.profile.is_online, other.profile.last_seen)
         : '';
 
   const header = (
     <View style={styles.header}>
-      <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Volver">
+      <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel={t('Volver')}>
         <Ionicons name="chevron-back" size={26} color={colors.text} />
       </Pressable>
       <Pressable
@@ -356,7 +359,7 @@ export default function ChatScreen() {
           )}
         </View>
       </Pressable>
-      <IconButton name="ellipsis-vertical" size={20} label="Más opciones" onPress={chatMenu} />
+      <IconButton name="ellipsis-vertical" size={20} label={t('Más opciones')} onPress={chatMenu} />
     </View>
   );
 
@@ -369,9 +372,9 @@ export default function ChatScreen() {
         ) : (
           <EmptyState
             icon="alert-circle-outline"
-            title="No se pudo abrir el chat"
-            message={error ?? 'Revisa tu conexión e inténtalo de nuevo.'}
-            actionLabel="Volver"
+            title={t('No se pudo abrir el chat')}
+            message={error ?? t('Revisa tu conexión e inténtalo de nuevo.')}
+            actionLabel={t('Volver')}
             onAction={() => router.back()}
           />
         )}
@@ -388,7 +391,7 @@ export default function ChatScreen() {
         {rows.length === 0 ? (
           // Sin mensajes: se muestra fuera de la lista (la lista está invertida y voltearía el texto)
           <View style={styles.emptyWrap}>
-            <EmptyState icon="chatbubble-ellipses-outline" title="Sin mensajes" message="Envía el primer mensaje de esta conversación." />
+            <EmptyState icon="chatbubble-ellipses-outline" title={t('Sin mensajes')} message={t('Envía el primer mensaje de esta conversación.')} />
             {typingUser && <TypingIndicator />}
           </View>
         ) : (
@@ -434,7 +437,7 @@ export default function ChatScreen() {
         )}
         {canWrite ? (
           <ChatInput
-            onSend={(t) => void sendText(t)}
+            onSend={(text) => void sendText(text)}
             onTyping={onTyping}
             onAttach={attachMenu}
             onVoiceMessage={(v) => void sendMedia({ kind: 'audio', uri: v.uri })}
@@ -443,9 +446,9 @@ export default function ChatScreen() {
         ) : (
           <View style={styles.notice}>
             <ZText color="textSecondary" center style={styles.closed}>
-              La otra persona salió de este chat.
+              {t('La otra persona salió de este chat.')}
             </ZText>
-            <ZButton title="Volver" variant="outline" onPress={() => router.back()} />
+            <ZButton title={t('Volver')} variant="outline" onPress={() => router.back()} />
           </View>
         )}
       </KeyboardAvoidingView>

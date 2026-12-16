@@ -8,10 +8,12 @@ import { useAuth } from '@/context/AuthContext';
 import { profileService } from '@/services/profileService';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { normalizeUsername, validateDisplayName, validateUsername } from '@/utils/validation';
+import { useT } from '@/i18n/useT';
 
 const BIO_MAX = 150;
 
 export default function EditProfileScreen() {
+  const t = useT();
   const { profile, refreshProfile } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
@@ -45,7 +47,7 @@ export default function EditProfileScreen() {
     setPhotoBusy(true);
     const r = await profileService.changePhoto(profile.id, res.assets[0].uri, profile.photo_url);
     setPhotoBusy(false);
-    if (!r.ok) return setNotice(r.error);
+    if (!r.ok) return setNotice(t(r.error));
     await refreshProfile();
   };
 
@@ -61,43 +63,43 @@ export default function EditProfileScreen() {
       const free = await profileService.isUsernameAvailable(username);
       if (free === false) {
         setSaving(false);
-        return setErrors((e) => ({ ...e, username: 'Ese nombre de usuario ya está en uso.' }));
+        return setErrors((e) => ({ ...e, username: t('Ese nombre de usuario ya está en uso.') }));
       }
     }
     const r = await profileService.update(profile.id, { display_name: displayName, username, biography: bio });
     setSaving(false);
-    if (!r.ok) return setNotice(r.error);
+    if (!r.ok) return setNotice(t(r.error));
     await refreshProfile();
     router.back();
   };
 
   return (
     <Screen scroll keyboard>
-      <Header title="Editar perfil" />
+      <Header title={t('Editar perfil')} />
 
       <View style={styles.photo}>
         <Avatar uri={profile?.photo_url} size={104} bordered />
         <Pressable onPress={changePhoto} disabled={photoBusy} hitSlop={8}>
           <ZText variant="bodyStrong" style={styles.change}>
-            {photoBusy ? 'Subiendo foto…' : 'Cambiar foto'}
+            {photoBusy ? t('Subiendo foto…') : t('Cambiar foto')}
           </ZText>
         </Pressable>
       </View>
 
-      <Label text="Nombre" />
+      <Label text={t('Nombre')} />
       <ZInput
-        placeholder="Nombre completo"
+        placeholder={t('Nombre completo')}
         value={displayName}
         onChangeText={(t) => {
           setDisplayName(t);
           setErrors((e) => ({ ...e, displayName: undefined }));
         }}
-        error={errors.displayName}
+        error={errors.displayName ? t(errors.displayName) : undefined}
       />
-      <Label text="Nombre de usuario" />
+      <Label text={t('Nombre de usuario')} />
       <ZInput
         icon="at-outline"
-        placeholder="usuario"
+        placeholder={t('usuario')}
         autoCapitalize="none"
         maxLength={30}
         value={username}
@@ -105,12 +107,12 @@ export default function EditProfileScreen() {
           setUsername(normalizeUsername(t));
           setErrors((e) => ({ ...e, username: undefined }));
         }}
-        error={errors.username}
+        error={errors.username ? t(errors.username) : undefined}
       />
-      <Label text="Biografía" />
+      <Label text={t('Biografía')} />
       <TextInput
         style={styles.bio}
-        placeholder="Cuéntale al mundo sobre ti"
+        placeholder={t('Cuéntale al mundo sobre ti')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}
         multiline
@@ -124,7 +126,7 @@ export default function EditProfileScreen() {
       </ZText>
 
       {!!notice && <FormNotice message={notice} />}
-      <ZButton title="Guardar cambios" onPress={save} loading={saving} style={styles.save} />
+      <ZButton title={t('Guardar cambios')} onPress={save} loading={saving} style={styles.save} />
     </Screen>
   );
 }

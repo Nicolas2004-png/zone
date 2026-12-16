@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useT } from '@/i18n/useT';
 import { colors, spacing } from '@/theme';
 import { ZText } from './ZText';
 
@@ -15,6 +16,7 @@ type Props = {
 
 /** Cabecera estándar: flecha atrás · título serif centrado · acción opcional a la derecha. */
 export function Header({ title, back = true, onBack, right }: Props) {
+  const t = useT();
   return (
     <View style={styles.container}>
       <View style={styles.side}>
@@ -22,7 +24,7 @@ export function Header({ title, back = true, onBack, right }: Props) {
           <Pressable
             onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')))}
             hitSlop={12}
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('Volver')}
           >
             <Ionicons name="chevron-back" size={26} color={colors.text} />
           </Pressable>

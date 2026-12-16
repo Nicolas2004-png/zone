@@ -3,26 +3,28 @@ import { StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Header, Screen, SettingsRow, SettingsSection, ZoneLogo, ZText } from '@/components';
 import { spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 export default function AboutScreen() {
+  const t = useT();
   const version = Constants.expoConfig?.version ?? '1.0.0';
   return (
     <Screen scroll>
-      <Header title="Acerca de ZONE" />
+      <Header title={t('Acerca de ZONE')} />
       <View style={styles.hero}>
         <ZoneLogo size={96} />
         <ZText variant="caption" color="textSecondary" style={styles.tagline}>
-          Conecta · Comparte · Disfruta
+          {t('Conecta · Comparte · Disfruta')}
         </ZText>
         <ZText variant="caption" color="textMuted">
-          Versión {version}
+          {t('Versión {version}', { version })}
         </ZText>
       </View>
       {/* FASE 13: textos legales definitivos antes de publicar en Play Store. */}
       <SettingsSection>
-        <SettingsRow icon="document-text-outline" label="Condiciones de uso" value="Fase 13" chevron={false} />
-        <SettingsRow icon="shield-outline" label="Política de privacidad" value="Fase 13" chevron={false} />
-        <SettingsRow icon="code-slash-outline" label="Tecnología" value="Expo · Supabase" chevron={false} />
+        <SettingsRow icon="document-text-outline" label={t('Condiciones de uso')} value={t('Fase 13')} chevron={false} />
+        <SettingsRow icon="shield-outline" label={t('Política de privacidad')} value={t('Fase 13')} chevron={false} />
+        <SettingsRow icon="code-slash-outline" label={t('Tecnología')} value="Expo · Supabase" chevron={false} />
       </SettingsSection>
     </Screen>
   );

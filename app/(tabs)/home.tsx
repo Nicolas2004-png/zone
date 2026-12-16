@@ -11,6 +11,7 @@ import { useFeed } from '@/hooks/useFeed';
 import type { Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 type FeedTab = 'for_you' | 'following' | 'trending';
 
@@ -27,6 +28,7 @@ const EMPTY: Record<FeedTab, { title: string; message: string }> = {
 };
 
 export default function HomeScreen() {
+  const t = useT();
   const [tab, setTab] = useState<FeedTab>('for_you');
   const { user, profile } = useAuth();
   const feed = useFeed(tab, user?.id);
@@ -45,30 +47,30 @@ export default function HomeScreen() {
 
   const onMore = (post: Post) => {
     if (post.user_id !== user?.id) {
-      ZAlert.alert('Publicación', undefined, [
-        { text: 'Reportar', onPress: () => router.push(`/report?type=post&id=${post.id}`) },
-        { text: 'Cancelar', style: 'cancel' },
+      ZAlert.alert(t('Publicación'), undefined, [
+        { text: t('Reportar'), onPress: () => router.push(`/report?type=post&id=${post.id}`) },
+        { text: t('Cancelar'), style: 'cancel' },
       ]);
       return;
     }
-    ZAlert.alert('Tu publicación', undefined, [
+    ZAlert.alert(t('Tu publicación'), undefined, [
       {
-        text: 'Eliminar',
+        text: t('Eliminar'),
         style: 'destructive',
         onPress: () =>
-          ZAlert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
-            { text: 'Cancelar', style: 'cancel' },
+          ZAlert.alert(t('¿Eliminar publicación?'), t('Esta acción no se puede deshacer.'), [
+            { text: t('Cancelar'), style: 'cancel' },
             {
-              text: 'Eliminar',
+              text: t('Eliminar'),
               style: 'destructive',
               onPress: async () => {
                 const r = await feed.remove(post);
-                if (!r.ok) ZAlert.alert('No se pudo eliminar', r.error);
+                if (!r.ok) ZAlert.alert(t('No se pudo eliminar'), r.error);
               },
             },
           ]),
       },
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
   };
 
@@ -77,12 +79,12 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.headerIcons}>
-          <IconButton name="search-outline" label="Buscar" onPress={() => router.push('/explore')} />
-          <IconButton name="notifications-outline" label="Notificaciones" badge={unread.count} onPress={() => router.push('/notifications')} />
+          <IconButton name="search-outline" label={t('Buscar')} onPress={() => router.push('/explore')} />
+          <IconButton name="notifications-outline" label={t('Notificaciones')} badge={unread.count} onPress={() => router.push('/notifications')} />
         </View>
       </View>
 
-      <SegmentedTabs tabs={TABS} active={tab} onChange={setTab} />
+      <SegmentedTabs tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
 
       <FlatList
         data={feed.posts}
@@ -106,7 +108,7 @@ export default function HomeScreen() {
           <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
             <Avatar uri={profile?.photo_url} size={36} />
             <ZText color="textSecondary" style={styles.composerText}>
-              ¿Qué estás pensando?
+              {t('¿Qué estás pensando?')}
             </ZText>
             <Ionicons name="image-outline" size={22} color={colors.text} />
           </Pressable>
@@ -118,14 +120,14 @@ export default function HomeScreen() {
           ) : feed.error ? (
             <View style={styles.errorBox}>
               <FormNotice message={feed.error} />
-              <ZButton title="Reintentar" variant="outline" onPress={() => feed.reload('initial')} />
+              <ZButton title={t('Reintentar')} variant="outline" onPress={() => feed.reload('initial')} />
             </View>
           ) : (
           <EmptyState
             icon="newspaper-outline"
-            title={EMPTY[tab].title}
-            message={EMPTY[tab].message}
-            actionLabel={tab === 'following' ? 'Explorar personas' : 'Crear publicación'}
+            title={t(EMPTY[tab].title)}
+            message={t(EMPTY[tab].message)}
+            actionLabel={tab === 'following' ? t('Explorar personas') : t('Crear publicación')}
             onAction={() => router.push(tab === 'following' ? '/explore' : '/create')}
           />
           )

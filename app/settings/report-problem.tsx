@@ -3,47 +3,49 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Chip, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const CATEGORIES = ['Error de la app', 'Cuenta', 'Mensajes', 'Publicaciones', 'Seguridad', 'Otro'];
 const MAX = 1000;
 
 export default function ReportProblemScreen() {
+  const t = useT();
   const [category, setCategory] = useState<string>();
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
 
   const send = () => {
-    if (!category) return setError('Elige una categoría');
-    if (text.trim().length < 10) return setError('Describe el problema (mínimo 10 caracteres)');
+    if (!category) return setError(t('Elige una categoría'));
+    if (text.trim().length < 10) return setError(t('Describe el problema (mínimo 10 caracteres)'));
     setError(undefined);
-    setNotice('El envío de reportes se activa en la Fase 11.');
+    setNotice(t('El envío de reportes se activa en la Fase 11.'));
   };
 
   return (
     <Screen scroll keyboard>
-      <Header title="Reportar problema" />
+      <Header title={t('Reportar problema')} />
       <ZText color="textSecondary" style={styles.intro}>
-        Cuéntanos qué pasó. Revisaremos tu reporte lo antes posible.
+        {t('Cuéntanos qué pasó. Revisaremos tu reporte lo antes posible.')}
       </ZText>
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
-        CATEGORÍA
+        {t('CATEGORÍA')}
       </ZText>
       <View style={styles.chips}>
         {CATEGORIES.map((c) => (
           <View key={c} style={styles.chip}>
-            <Chip label={c} selected={category === c} onPress={() => setCategory(c)} />
+            <Chip label={t(c)} selected={category === c} onPress={() => setCategory(c)} />
           </View>
         ))}
       </View>
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
-        DESCRIPCIÓN
+        {t('DESCRIPCIÓN')}
       </ZText>
       <TextInput
         style={styles.input}
-        placeholder="¿Qué estabas haciendo cuando ocurrió?"
+        placeholder={t('¿Qué estabas haciendo cuando ocurrió?')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}
         multiline
@@ -58,7 +60,7 @@ export default function ReportProblemScreen() {
 
       {!!error && <FormNotice tone="error" message={error} />}
       {!!notice && <FormNotice message={notice} />}
-      <ZButton title="Enviar reporte" onPress={send} style={styles.button} />
+      <ZButton title={t('Enviar reporte')} onPress={send} style={styles.button} />
     </Screen>
   );
 }

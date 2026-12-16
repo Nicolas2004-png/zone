@@ -7,10 +7,12 @@ import { FormNotice, Header, Screen, ZButton, ZInput, ZoneLogo, ZText } from '@/
 import { fonts, spacing } from '@/theme';
 import { validateEmail, validateLoginPassword } from '@/utils/validation';
 import { authService } from '@/services/authService';
+import { useT } from '@/i18n/useT';
 
 type Errors = { email?: string; password?: string };
 
 export default function LoginScreen() {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
@@ -43,37 +45,37 @@ export default function LoginScreen() {
         <ZoneLogo size={84} />
       </View>
 
-      <ZText variant="display">Bienvenido</ZText>
+      <ZText variant="display">{t('Bienvenido')}</ZText>
       <ZText color="textSecondary" style={styles.subtitle}>
-        Inicia sesión para continuar
+        {t('Inicia sesión para continuar')}
       </ZText>
 
       <ZInput
         icon="mail-outline"
-        placeholder="Correo electrónico"
+        placeholder={t('Correo electrónico')}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
         returnKeyType="next"
         value={email}
-        onChangeText={(t) => {
-          setEmail(t);
+        onChangeText={(v) => {
+          setEmail(v);
           if (errors.email) setErrors((e) => ({ ...e, email: undefined }));
         }}
         error={errors.email}
       />
       <ZInput
         icon="lock-closed-outline"
-        placeholder="Contraseña"
+        placeholder={t('Contraseña')}
         password
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"
         onSubmitEditing={onSubmit}
         value={password}
-        onChangeText={(t) => {
-          setPassword(t);
+        onChangeText={(v) => {
+          setPassword(v);
           if (errors.password) setErrors((e) => ({ ...e, password: undefined }));
         }}
         error={errors.password}
@@ -81,21 +83,21 @@ export default function LoginScreen() {
 
       <Pressable onPress={() => router.push('/forgot-password')} style={styles.forgot} hitSlop={8}>
         <ZText variant="caption" color="textSecondary">
-          ¿Olvidaste tu contraseña?
+          {t('¿Olvidaste tu contraseña?')}
         </ZText>
       </Pressable>
 
       {!!serverError && <FormNotice tone="error" message={serverError} />}
 
-      <ZButton title="Iniciar sesión" onPress={onSubmit} loading={loading} style={styles.button} />
+      <ZButton title={t('Iniciar sesión')} onPress={onSubmit} loading={loading} style={styles.button} />
 
       <View style={styles.footer}>
         <ZText variant="caption" color="textSecondary">
-          ¿No tienes una cuenta?{' '}
+          {t('¿No tienes una cuenta?')}{' '}
         </ZText>
         <Pressable onPress={() => router.replace('/register')} hitSlop={8}>
           <ZText variant="caption" style={styles.link}>
-            Regístrate
+            {t('Regístrate')}
           </ZText>
         </Pressable>
       </View>

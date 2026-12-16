@@ -1,6 +1,7 @@
 // Servicio de reportes. Se crean solo con la función del servidor create_report (migración 006).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ReportTarget } from '@/types';
+import { tr } from '@/i18n';
 
 export type ReportReason =
   | 'spam' | 'harassment' | 'hate' | 'violence' | 'nudity' | 'self_harm' | 'scam' | 'impersonation' | 'other';
@@ -28,13 +29,13 @@ const ERRORS: Record<string, string> = {
 
 export const reportService = {
   async report(type: ReportTarget, targetId: string, reason: ReportReason, details?: string): Promise<ReportResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const { error } = await supabase.rpc('create_report', {
       p_type: type, p_target: targetId, p_reason: reason, p_details: details?.trim() || null,
     });
     if (!error) return { ok: true };
-    if (ERRORS[error.message]) return { ok: false, error: ERRORS[error.message] };
-    if (/fetch|network/i.test(error.message)) return { ok: false, error: 'Sin conexión. Revisa tu internet.' };
-    return { ok: false, error: 'No se pudo enviar el reporte. Inténtalo de nuevo.' };
+    if (ERRORS[error.message]) return { ok: false, error: tr(ERRORS[error.message]) };
+    if (/fetch|network/i.test(error.message)) return { ok: false, error: tr('Sin conexión. Revisa tu internet.') };
+    return { ok: false, error: tr('No se pudo enviar el reporte. Inténtalo de nuevo.') };
   },
 };

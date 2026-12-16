@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useT } from '@/i18n/useT';
 import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
 import { ZText } from './ZText';
 
@@ -13,6 +14,7 @@ type Props = TextInputProps & {
 
 /** Campo de texto con borde fino, icono a la izquierda y mensaje de error opcional. */
 export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest }: Props) {
+  const t = useT();
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
 
@@ -44,7 +46,7 @@ export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest 
           style={[styles.input, style]}
         />
         {password && (
-          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel="Mostrar contraseña">
+          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={t('Mostrar contraseña')}>
             <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textSecondary} />
           </Pressable>
         )}

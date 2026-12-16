@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Message, MessageStatus } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 import { formatClock } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { AudioMessage } from './AudioMessage';
@@ -41,6 +42,7 @@ function MessageBubbleBase({
   onLongPress,
   onPressMedia,
 }: Props) {
+  const t = useT();
   const deleted = !!m.deleted_at;
   const hasMedia = !deleted && (m.message_type === 'image' || m.message_type === 'video');
 
@@ -90,7 +92,7 @@ function MessageBubbleBase({
 
         {deleted ? (
           <ZText color="textSecondary" style={styles.deleted}>
-            Mensaje eliminado
+            {t('Mensaje eliminado')}
           </ZText>
         ) : (
           !!m.content && <ZText style={hasMedia && styles.caption}>{m.content}</ZText>

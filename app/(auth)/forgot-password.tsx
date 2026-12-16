@@ -8,10 +8,12 @@ import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components
 import { authService } from '@/services/authService';
 import { colors, spacing } from '@/theme';
 import { validateEmail, validatePassword, validatePasswordMatch } from '@/utils/validation';
+import { useT } from '@/i18n/useT';
 
 type Errors = { email?: string; code?: string; password?: string; confirm?: string };
 
 export default function ForgotPasswordScreen() {
+  const t = useT();
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -35,7 +37,7 @@ export default function ForgotPasswordScreen() {
 
   const reset = async () => {
     const e: Errors = {
-      code: /^\d{6,8}$/.test(code.trim()) ? undefined : 'Escribe el código que te enviamos',
+      code: /^\d{6,8}$/.test(code.trim()) ? undefined : t('Escribe el código que te enviamos'),
       password: validatePassword(password),
       confirm: validatePasswordMatch(password, confirm),
     };
@@ -58,18 +60,18 @@ export default function ForgotPasswordScreen() {
         </View>
       </View>
       <ZText variant="title" center>
-        {step === 1 ? 'Recuperar contraseña' : 'Nueva contraseña'}
+        {step === 1 ? t('Recuperar contraseña') : t('Nueva contraseña')}
       </ZText>
       <ZText color="textSecondary" center style={styles.subtitle}>
         {step === 1
-          ? 'Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.'
-          : `Escribe el código que enviamos a ${email.trim().toLowerCase()} y elige tu nueva contraseña.`}
+          ? t('Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.')
+          : t('Escribe el código que enviamos a {email} y elige tu nueva contraseña.', { email: email.trim().toLowerCase() })}
       </ZText>
 
       {step === 1 ? (
         <ZInput
           icon="mail-outline"
-          placeholder="Correo electrónico"
+          placeholder={t('Correo electrónico')}
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
@@ -77,8 +79,8 @@ export default function ForgotPasswordScreen() {
           returnKeyType="send"
           onSubmitEditing={sendCode}
           value={email}
-          onChangeText={(t) => {
-            setEmail(t);
+          onChangeText={(v) => {
+            setEmail(v);
             setErrors({});
           }}
           error={errors.email}
@@ -87,17 +89,17 @@ export default function ForgotPasswordScreen() {
         <>
           <ZInput
             icon="keypad-outline"
-            placeholder="Código"
+            placeholder={t('Código')}
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             maxLength={8}
             value={code}
-            onChangeText={(t) => setCode(t.replace(/\D/g, ''))}
+            onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
             error={errors.code}
           />
           <ZInput
             icon="lock-closed-outline"
-            placeholder="Nueva contraseña"
+            placeholder={t('Nueva contraseña')}
             password
             textContentType="newPassword"
             value={password}
@@ -106,7 +108,7 @@ export default function ForgotPasswordScreen() {
           />
           <ZInput
             icon="lock-closed-outline"
-            placeholder="Repite la nueva contraseña"
+            placeholder={t('Repite la nueva contraseña')}
             password
             textContentType="newPassword"
             value={confirm}
@@ -119,13 +121,13 @@ export default function ForgotPasswordScreen() {
       {!!serverError && <FormNotice tone="error" message={serverError} />}
 
       <ZButton
-        title={step === 1 ? 'Enviar código' : 'Guardar contraseña'}
+        title={step === 1 ? t('Enviar código') : t('Guardar contraseña')}
         onPress={step === 1 ? sendCode : reset}
         loading={loading}
         style={styles.button}
       />
       {step === 2 && (
-        <ZButton title="Reenviar código" variant="ghost" onPress={sendCode} disabled={loading} style={styles.button} />
+        <ZButton title={t('Reenviar código')} variant="ghost" onPress={sendCode} disabled={loading} style={styles.button} />
       )}
     </Screen>
   );

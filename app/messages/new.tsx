@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState, Header, Screen, SearchBar, UserRow, ZText } from '@/components';
+import { useT } from '@/i18n/useT';
 import { useAuth } from '@/context/AuthContext';
 import { messageService } from '@/services/messageService';
 import { profileService, type PersonResult } from '@/services/profileService';
@@ -11,6 +12,7 @@ import { colors, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 
 export default function NewMessageScreen() {
+  const t = useT();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [users, setUsers] = useState<PersonResult[]>([]);
@@ -21,7 +23,7 @@ export default function NewMessageScreen() {
     if (!user) return;
     let cancelled = false;
     setLoading(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const list = query.trim() ? await profileService.search(query) : await profileService.contacts(user.id);
       if (cancelled) return;
       setUsers(list.filter((p) => p.id !== user.id));
@@ -29,7 +31,7 @@ export default function NewMessageScreen() {
     }, query.trim() ? 400 : 0);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [query, user]);
 
@@ -37,15 +39,15 @@ export default function NewMessageScreen() {
     setOpening(person.id);
     const r = await messageService.startDirect(person.id);
     setOpening(undefined);
-    if (!r.ok) return ZAlert.alert('No se pudo abrir el chat', r.error);
+    if (!r.ok) return ZAlert.alert(t('No se pudo abrir el chat'), r.error);
     router.replace(`/chat/${r.data}`);
   };
 
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
-        <Header title="Nuevo mensaje" />
-        <SearchBar placeholder="Buscar usuarios..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} autoFocus />
+        <Header title={t('Nuevo mensaje')} />
+        <SearchBar placeholder={t('Buscar usuarios...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} autoFocus />
       </View>
 
       <Pressable style={styles.groupRow} accessibilityRole="button" onPress={() => router.push('/messages/group')}>
@@ -53,13 +55,13 @@ export default function NewMessageScreen() {
           <Ionicons name="people-outline" size={24} color={colors.accent} />
         </View>
         <ZText variant="bodyStrong" style={styles.groupText}>
-          Crear grupo
+          {t('Crear grupo')}
         </ZText>
         <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
       </Pressable>
 
       <View style={styles.sectionHeader}>
-        <ZText variant="heading">{query ? 'Resultados' : 'Personas'}</ZText>
+        <ZText variant="heading">{query ? t('Resultados') : t('Personas')}</ZText>
       </View>
 
       {loading ? (
@@ -69,13 +71,13 @@ export default function NewMessageScreen() {
           data={users}
           keyExtractor={(u) => u.id}
           renderItem={({ item }) => (
-            <UserRow user={item} onPress={() => open(item)} actionLabel={opening === item.id ? '…' : 'Enviar'} onAction={() => open(item)} />
+            <UserRow user={item} onPress={() => open(item)} actionLabel={opening === item.id ? '…' : t('Enviar')} onAction={() => open(item)} />
           )}
           ListEmptyComponent={
             <EmptyState
               icon={query ? 'search-outline' : 'people-outline'}
-              title={query ? 'Sin resultados' : 'Todavía no hay sugerencias'}
-              message={query ? `No encontramos usuarios para "${query}".` : 'Busca por nombre o @usuario para escribirle a alguien.'}
+              title={query ? t('Sin resultados') : t('Todavía no hay sugerencias')}
+              message={query ? t('No encontramos usuarios para "{query}".', { query }) : t('Busca por nombre o @usuario para escribirle a alguien.')}
             />
           }
           keyboardShouldPersistTaps="handled"

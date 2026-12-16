@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Chip, EmptyState, FormNotice, Header, Screen, SearchBar, UserRow, ZButton, ZInput } from '@/components';
+import { useT } from '@/i18n/useT';
 import { useAuth } from '@/context/AuthContext';
 import { messageService } from '@/services/messageService';
 import { profileService, type PersonResult } from '@/services/profileService';
@@ -11,6 +12,7 @@ import { colors, spacing } from '@/theme';
 const MAX_MEMBERS = 49;
 
 export default function NewGroupScreen() {
+  const t = useT();
   const { user } = useAuth();
   const [name, setName] = useState('');
   const [query, setQuery] = useState('');
@@ -24,7 +26,7 @@ export default function NewGroupScreen() {
     if (!user) return;
     let cancelled = false;
     setLoading(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const list = query.trim() ? await profileService.search(query) : await profileService.contacts(user.id);
       if (cancelled) return;
       setUsers(list.filter((p) => p.id !== user.id));
@@ -32,7 +34,7 @@ export default function NewGroupScreen() {
     }, query.trim() ? 400 : 0);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [query, user]);
 
@@ -40,14 +42,14 @@ export default function NewGroupScreen() {
   const toggle = (p: PersonResult) => {
     setNotice(undefined);
     if (isSelected(p.id)) return setSelected((s) => s.filter((x) => x.id !== p.id));
-    if (selected.length >= MAX_MEMBERS) return setNotice('Un grupo admite como máximo 50 personas.');
+    if (selected.length >= MAX_MEMBERS) return setNotice(t('Un grupo admite como máximo 50 personas.'));
     setSelected((s) => [...s, p]);
   };
 
   const create = async () => {
     setNotice(undefined);
-    if (!name.trim()) return setNotice('Ponle un nombre al grupo.');
-    if (selected.length === 0) return setNotice('Añade al menos una persona.');
+    if (!name.trim()) return setNotice(t('Ponle un nombre al grupo.'));
+    if (selected.length === 0) return setNotice(t('Añade al menos una persona.'));
     setBusy(true);
     const r = await messageService.createGroup(name.trim(), selected.map((p) => p.id));
     setBusy(false);
@@ -58,8 +60,8 @@ export default function NewGroupScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
-        <Header title="Nuevo grupo" />
-        <ZInput icon="people-outline" placeholder="Nombre del grupo" value={name} onChangeText={setName} maxLength={50} />
+        <Header title={t('Nuevo grupo')} />
+        <ZInput icon="people-outline" placeholder={t('Nombre del grupo')} value={name} onChangeText={setName} maxLength={50} />
         {selected.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
             {selected.map((p) => (
@@ -67,7 +69,7 @@ export default function NewGroupScreen() {
             ))}
           </ScrollView>
         )}
-        <SearchBar placeholder="Buscar personas..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder={t('Buscar personas...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
 
       {loading ? (
@@ -81,19 +83,19 @@ export default function NewGroupScreen() {
             <UserRow
               user={item}
               onPress={() => toggle(item)}
-              actionLabel={isSelected(item.id) ? 'Quitar' : 'Añadir'}
+              actionLabel={isSelected(item.id) ? t('Quitar') : t('Añadir')}
               actionVariant={isSelected(item.id) ? 'outline' : 'primary'}
               onAction={() => toggle(item)}
             />
           )}
-          ListEmptyComponent={<EmptyState icon="search-outline" title="Sin resultados" message="Prueba con otro nombre." />}
+          ListEmptyComponent={<EmptyState icon="search-outline" title={t('Sin resultados')} message={t('Prueba con otro nombre.')} />}
         />
       )}
 
       <View style={styles.footer}>
         {!!notice && <FormNotice message={notice} />}
         <ZButton
-          title={selected.length ? `Crear grupo (${selected.length + 1})` : 'Crear grupo'}
+          title={selected.length ? t('Crear grupo ({n})', { n: selected.length + 1 }) : t('Crear grupo')}
           onPress={create}
           loading={busy}
         />

@@ -8,6 +8,7 @@ import { REPORT_REASONS, reportService, type ReportReason } from '@/services/rep
 import type { ReportTarget } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 const TITLES: Record<string, string> = {
   post: 'Reportar publicación',
@@ -18,6 +19,7 @@ const TITLES: Record<string, string> = {
 };
 
 export default function ReportScreen() {
+  const t = useT();
   const { type, id } = useLocalSearchParams<{ type: ReportTarget; id: string }>();
   const [reason, setReason] = useState<ReportReason>('spam');
   const [details, setDetails] = useState('');
@@ -31,25 +33,25 @@ export default function ReportScreen() {
     const r = await reportService.report(type, id, reason, details);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
-    ZAlert.alert('Gracias por avisarnos', 'Revisaremos tu reporte. La otra persona no sabrá que fuiste tú.', [
-      { text: 'Aceptar', onPress: () => router.back() },
+    ZAlert.alert(t('Gracias por avisarnos'), t('Revisaremos tu reporte. La otra persona no sabrá que fuiste tú.'), [
+      { text: t('Aceptar'), onPress: () => router.back() },
     ]);
   };
 
   return (
     <Screen scroll keyboard>
-      <Header title={TITLES[type ?? 'post'] ?? 'Reportar'} />
+      <Header title={t(TITLES[type ?? 'post'] ?? 'Reportar')} />
       <ZText color="textSecondary" style={styles.intro}>
-        ¿Por qué quieres reportarlo?
+        {t('¿Por qué quieres reportarlo?')}
       </ZText>
-      <RadioGroup options={REPORT_REASONS} value={reason} onChange={setReason} />
+      <RadioGroup options={REPORT_REASONS.map((o) => ({ ...o, label: t(o.label) }))} value={reason} onChange={setReason} />
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
-        Detalles (opcional)
+        {t('Detalles (opcional)')}
       </ZText>
       <TextInput
         style={styles.input}
-        placeholder="Cuéntanos qué pasó…"
+        placeholder={t('Cuéntanos qué pasó…')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}
         value={details}
@@ -60,7 +62,7 @@ export default function ReportScreen() {
       />
 
       {!!notice && <FormNotice message={notice} />}
-      <ZButton title="Enviar reporte" onPress={submit} loading={busy} style={styles.button} />
+      <ZButton title={t('Enviar reporte')} onPress={submit} loading={busy} style={styles.button} />
     </Screen>
   );
 }

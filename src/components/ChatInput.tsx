@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState,
 } from 'expo-audio';
+import { useT } from '@/i18n/useT';
 import { colors, fonts, spacing } from '@/theme';
 import { ZText } from './ZText';
 
@@ -25,6 +26,7 @@ type Props = {
 
 /** Barra para escribir: adjuntar · campo con emoji · enviar / mensaje de voz. */
 export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice, replyingTo, onCancelReply, onTyping, disabled }: Props) {
+  const t = useT();
   const [text, setText] = useState('');
   const hasText = text.trim().length > 0;
   const [recording, setRecording] = useState(false);
@@ -41,9 +43,9 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice,
         <View style={styles.reply}>
           <Ionicons name="return-up-forward-outline" size={16} color={colors.textSecondary} />
           <ZText variant="caption" color="textSecondary" numberOfLines={1} style={styles.replyText}>
-            Respondiendo: {replyingTo}
+            {t('Respondiendo:')} {replyingTo}
           </ZText>
-          <Pressable onPress={onCancelReply} hitSlop={10} accessibilityLabel="Cancelar respuesta">
+          <Pressable onPress={onCancelReply} hitSlop={10} accessibilityLabel={t('Cancelar respuesta')}>
             <Ionicons name="close" size={18} color={colors.textSecondary} />
           </Pressable>
         </View>
@@ -60,37 +62,37 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice,
       ) : (
       <View style={styles.row}>
         {!!onAttach && (
-          <Pressable onPress={onAttach} hitSlop={8} accessibilityLabel="Adjuntar" disabled={disabled}>
+          <Pressable onPress={onAttach} hitSlop={8} accessibilityLabel={t('Adjuntar')} disabled={disabled}>
             <Ionicons name="attach" size={26} color={colors.text} style={styles.attach} />
           </Pressable>
         )}
         <View style={styles.field}>
           <TextInput
             style={styles.input}
-            placeholder="Escribe un mensaje..."
+            placeholder={t('Escribe un mensaje...')}
             placeholderTextColor={colors.textSecondary}
             selectionColor={colors.text}
             multiline
             maxLength={2000}
             value={text}
             editable={!disabled}
-            onChangeText={(t) => {
-              setText(t);
+            onChangeText={(v) => {
+              setText(v);
               onTyping?.();
             }}
           />
           {!!onEmoji && (
-            <Pressable onPress={onEmoji} hitSlop={8} accessibilityLabel="Emojis">
+            <Pressable onPress={onEmoji} hitSlop={8} accessibilityLabel={t('Emojis')}>
               <Ionicons name="happy-outline" size={22} color={colors.text} />
             </Pressable>
           )}
         </View>
         {hasText ? (
-          <Pressable onPress={send} hitSlop={8} accessibilityLabel="Enviar" style={styles.sendBtn}>
+          <Pressable onPress={send} hitSlop={8} accessibilityLabel={t('Enviar')} style={styles.sendBtn}>
             <Ionicons name="send" size={22} color={colors.accent} />
           </Pressable>
         ) : onVoiceMessage ? (
-          <Pressable onPress={() => setRecording(true)} hitSlop={8} accessibilityLabel="Mensaje de voz" style={styles.sendBtn} disabled={disabled}>
+          <Pressable onPress={() => setRecording(true)} hitSlop={8} accessibilityLabel={t('Mensaje de voz')} style={styles.sendBtn} disabled={disabled}>
             <Ionicons name="mic-outline" size={24} color={colors.text} />
           </Pressable>
         ) : (
@@ -110,6 +112,7 @@ const MAX_VOICE_SECONDS = 180;
 function VoiceBar({
   onCancel, onDone, onNotice,
 }: { onCancel: () => void; onDone: (r: { uri: string; seconds: number }) => void; onNotice?: (m: string) => void }) {
+  const t = useT();
   const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
   const state = useAudioRecorderState(recorder, 250);
   const started = useRef(false);
@@ -121,7 +124,7 @@ function VoiceBar({
       try {
         const perm = await requestRecordingPermissionsAsync();
         if (!perm.granted) {
-          onNotice?.('Permite el acceso al micrófono en los ajustes del teléfono para enviar notas de voz.');
+          onNotice?.(t('Permite el acceso al micrófono en los ajustes del teléfono para enviar notas de voz.'));
           return onCancel();
         }
         await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -130,7 +133,7 @@ function VoiceBar({
         recorder.record();
         started.current = true;
       } catch {
-        onNotice?.('No se pudo iniciar la grabación.');
+        onNotice?.(t('No se pudo iniciar la grabación.'));
         onCancel();
       }
     })();
@@ -155,7 +158,7 @@ function VoiceBar({
     const uri = recorder.uri;
     if (!send) return onCancel();
     if (!uri || seconds < 1) {
-      onNotice?.('La nota de voz es muy corta. Mantén la grabación al menos un segundo.');
+      onNotice?.(t('La nota de voz es muy corta. Mantén la grabación al menos un segundo.'));
       return onCancel();
     }
     onDone({ uri, seconds });
@@ -168,7 +171,7 @@ function VoiceBar({
 
   return (
     <View style={styles.row}>
-      <Pressable onPress={() => void finish(false)} hitSlop={8} accessibilityLabel="Cancelar grabación" style={styles.voiceBtn}>
+      <Pressable onPress={() => void finish(false)} hitSlop={8} accessibilityLabel={t('Cancelar grabación')} style={styles.voiceBtn}>
         <Ionicons name="trash-outline" size={24} color={colors.danger} />
       </Pressable>
       <View style={[styles.field, styles.voiceField]}>
@@ -177,10 +180,10 @@ function VoiceBar({
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </ZText>
         <ZText variant="caption" color="textSecondary">
-          Grabando…
+          {t('Grabando…')}
         </ZText>
       </View>
-      <Pressable onPress={() => void finish(true)} hitSlop={8} accessibilityLabel="Enviar nota de voz" style={styles.voiceBtn}>
+      <Pressable onPress={() => void finish(true)} hitSlop={8} accessibilityLabel={t('Enviar nota de voz')} style={styles.voiceBtn}>
         <Ionicons name="send" size={22} color={colors.accent} />
       </Pressable>
     </View>

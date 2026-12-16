@@ -7,6 +7,7 @@ import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components
 import { useAuth } from '@/context/AuthContext';
 import { accountService } from '@/services/accountService';
 import { colors, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const CONFIRM_WORD = 'ELIMINAR';
 
@@ -19,6 +20,7 @@ const CONSEQUENCES = [
 ];
 
 export default function DeleteAccountScreen() {
+  const t = useT();
   const [word, setWord] = useState('');
   const [password, setPassword] = useState('');
   const [notice, setNotice] = useState<string>();
@@ -29,34 +31,34 @@ export default function DeleteAccountScreen() {
 
   return (
     <Screen scroll keyboard>
-      <Header title="Eliminar cuenta" />
+      <Header title={t('Eliminar cuenta')} />
 
       <View style={styles.warning}>
         <Ionicons name="warning-outline" size={34} color={colors.danger} />
         <ZText variant="title" center style={styles.title}>
-          Esta acción no se puede deshacer
+          {t('Esta acción no se puede deshacer')}
         </ZText>
         <ZText color="textSecondary" center>
-          Se eliminará de forma permanente:
+          {t('Se eliminará de forma permanente:')}
         </ZText>
       </View>
 
       {CONSEQUENCES.map((c) => (
         <View key={c} style={styles.item}>
           <Ionicons name="close" size={16} color={colors.danger} />
-          <ZText style={styles.itemText}>{c}</ZText>
+          <ZText style={styles.itemText}>{t(c)}</ZText>
         </View>
       ))}
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
-        Escribe {CONFIRM_WORD} para confirmar
+        {t('Escribe {word} para confirmar', { word: CONFIRM_WORD })}
       </ZText>
       <ZInput placeholder={CONFIRM_WORD} autoCapitalize="characters" value={word} onChangeText={setWord} />
-      <ZInput icon="lock-closed-outline" placeholder="Tu contraseña" password value={password} onChangeText={setPassword} />
+      <ZInput icon="lock-closed-outline" placeholder={t('Tu contraseña')} password value={password} onChangeText={setPassword} />
 
       {!!notice && <FormNotice message={notice} />}
       <ZButton
-        title="Eliminar mi cuenta definitivamente"
+        title={t('Eliminar mi cuenta definitivamente')}
         variant="danger"
         disabled={!ready || busy}
         loading={busy}
@@ -66,7 +68,7 @@ export default function DeleteAccountScreen() {
           setBusy(true);
           const r = await accountService.deleteAccount(user.email, password);
           setBusy(false);
-          if (!r.ok) setNotice(r.error);
+          if (!r.ok) setNotice(t(r.error));
           // Si salió bien, la sesión se cierra y la app vuelve sola a la pantalla de bienvenida.
         }}
         style={styles.button}

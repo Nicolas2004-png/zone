@@ -5,6 +5,7 @@ import { Header, RadioGroup, Screen, SettingsSection, ToggleRow, ZText } from '@
 import { useSettings } from '@/context/SettingsContext';
 import type { TextSize } from '@/types';
 import { colors, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const SIZES: { value: TextSize; label: string }[] = [
   { value: 'small', label: 'Pequeño' },
@@ -13,31 +14,32 @@ const SIZES: { value: TextSize; label: string }[] = [
 ];
 
 export default function AppearanceScreen() {
+  const t = useT();
   const { settings: s, update } = useSettings();
   return (
     <Screen scroll>
-      <Header title="Apariencia" />
+      <Header title={t('Apariencia')} />
 
-      <SettingsSection title="Tema">
+      <SettingsSection title={t('Tema')}>
         <View style={styles.theme}>
           <View style={styles.texts}>
-            <ZText>Oscuro ZONE</ZText>
+            <ZText>{t('Oscuro ZONE')}</ZText>
             <ZText variant="caption" color="textSecondary">
-              Negro y blanco, la identidad oficial de ZONE.
+              {t('Negro y blanco, la identidad oficial de ZONE.')}
             </ZText>
           </View>
           <Ionicons name="checkmark" size={22} color={colors.text} />
         </View>
       </SettingsSection>
 
-      <SettingsSection title="Tamaño del texto">
-        <RadioGroup options={SIZES} value={s.text_size} onChange={(v) => update('text_size', v)} />
+      <SettingsSection title={t('Tamaño del texto')}>
+        <RadioGroup options={SIZES.map((o) => ({ ...o, label: t(o.label) }))} value={s.text_size} onChange={(v) => update('text_size', v)} />
       </SettingsSection>
 
-      <SettingsSection title="Movimiento">
+      <SettingsSection title={t('Movimiento')}>
         <ToggleRow
-          label="Reducir animaciones"
-          description="Minimiza transiciones y efectos de movimiento."
+          label={t('Reducir animaciones')}
+          description={t('Minimiza transiciones y efectos de movimiento.')}
           value={s.reduce_motion}
           onChange={(v) => update('reduce_motion', v)}
         />

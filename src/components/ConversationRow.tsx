@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ConversationPreview } from '@/types';
 import { colors, fonts, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 import { formatMessageTime } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { ZText } from './ZText';
@@ -15,6 +16,7 @@ type Props = {
 
 /** Fila de la bandeja de mensajes (diseño: mensajes.png, pantalla izquierda). */
 function ConversationRowBase({ conversation: c, onPress, onLongPress }: Props) {
+  const t = useT();
   const unread = c.unread_count > 0;
   return (
     <Pressable
@@ -40,7 +42,7 @@ function ConversationRowBase({ conversation: c, onPress, onLongPress }: Props) {
           color={unread ? 'text' : 'textSecondary'}
           style={unread && { fontFamily: fonts.semibold }}
         >
-          {c.last_message ?? 'Nueva conversación'}
+          {c.last_message ?? t('Nueva conversación')}
         </ZText>
       </View>
       <View style={styles.meta}>

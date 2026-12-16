@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { postService, type FeedTab } from '@/services/postService';
 import type { Post } from '@/types';
+import { tr } from '@/i18n';
 
 export function useFeed(tab: FeedTab, userId: string | undefined) {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -51,7 +52,7 @@ export function useFeed(tab: FeedTab, userId: string | undefined) {
         setError(undefined);
       } catch {
         if (id !== requestId.current) return;
-        if (mode !== 'silent') setError('No se pudo cargar el feed. Revisa tu conexión.');
+        if (mode !== 'silent') setError(tr('No se pudo cargar el feed. Revisa tu conexión.'));
       } finally {
         if (id === requestId.current) {
           setLoading(false);

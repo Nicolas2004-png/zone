@@ -6,8 +6,10 @@ import { EmptyState, Header, Screen, UserRow } from '@/components';
 import { followService, type PersonItem } from '@/services/followService';
 import { colors, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 export default function BlockedScreen() {
+  const t = useT();
   const [blocked, setBlocked] = useState<PersonItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,13 +23,13 @@ export default function BlockedScreen() {
   }, [load]);
 
   const unblock = (person: PersonItem) =>
-    ZAlert.alert(`¿Desbloquear a @${person.username}?`, 'Podrá volver a ver tu perfil. Los seguimientos anteriores no se restauran.', [
-      { text: 'Cancelar', style: 'cancel' },
+    ZAlert.alert(t('¿Desbloquear a @{username}?', { username: person.username }), t('Podrá volver a ver tu perfil. Los seguimientos anteriores no se restauran.'), [
+      { text: t('Cancelar'), style: 'cancel' },
       {
-        text: 'Desbloquear',
+        text: t('Desbloquear'),
         onPress: async () => {
           const r = await followService.unblock(person.id);
-          if (!r.ok) return ZAlert.alert('No se pudo desbloquear', r.error);
+          if (!r.ok) return ZAlert.alert(t('No se pudo desbloquear'), t(r.error));
           setBlocked((list) => list.filter((p) => p.id !== person.id));
         },
       },
@@ -35,7 +37,7 @@ export default function BlockedScreen() {
 
   return (
     <Screen>
-      <Header title="Bloqueados" />
+      <Header title={t('Bloqueados')} />
       {loading ? (
         <ActivityIndicator color={colors.text} style={styles.loader} />
       ) : (
@@ -46,15 +48,15 @@ export default function BlockedScreen() {
             <UserRow
               user={item}
               onPress={() => router.push(`/user/${item.username}`)}
-              actionLabel="Desbloquear"
+              actionLabel={t('Desbloquear')}
               onAction={() => unblock(item)}
             />
           )}
           ListEmptyComponent={
             <EmptyState
               icon="ban-outline"
-              title="No has bloqueado a nadie"
-              message="Las personas bloqueadas no pueden ver tu perfil, seguirte ni enviarte mensajes."
+              title={t('No has bloqueado a nadie')}
+              message={t('Las personas bloqueadas no pueden ver tu perfil, seguirte ni enviarte mensajes.')}
             />
           }
         />

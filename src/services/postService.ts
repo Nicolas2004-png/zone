@@ -5,6 +5,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
 import type { Comment, Post } from '@/types';
+import { tr } from '@/i18n';
 
 export type FeedTab = 'for_you' | 'following' | 'trending';
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -38,9 +39,9 @@ async function hydrate(rows: PostRow[]): Promise<Post[]> {
 
 function fail(error: { message?: string } | null): ActionResult {
   const raw = error?.message ?? '';
-  if (/fetch|network/i.test(raw)) return { ok: false, error: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.' };
-  if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: 'No tienes permiso para hacer esto.' };
-  return { ok: false, error: 'Ocurrió un error inesperado. Inténtalo de nuevo.' };
+  if (/fetch|network/i.test(raw)) return { ok: false, error: tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.') };
+  if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: tr('No tienes permiso para hacer esto.') };
+  return { ok: false, error: tr('Ocurrió un error inesperado. Inténtalo de nuevo.') };
 }
 
 export const postService = {
@@ -122,7 +123,7 @@ export const postService = {
     description: string,
     visibility: 'public' | 'followers',
   ): Promise<ActionResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
     try {
       const small = await manipulateAsync(imageUri, [{ resize: { width: 1080 } }], {
@@ -132,7 +133,7 @@ export const postService = {
       });
       // Se sube desde base64 (más fiable en el teléfono que leer el archivo con fetch).
       const body = small.base64 ? base64ToBytes(small.base64) : new Uint8Array(0);
-      if (body.length === 0) return { ok: false, error: 'No se pudo leer la foto. Elige otra imagen.' };
+      if (body.length === 0) return { ok: false, error: tr('No se pudo leer la foto. Elige otra imagen.') };
       const up = await supabase.storage.from('posts').upload(path, body, { contentType: 'image/jpeg', upsert: false });
       if (up.error) return fail(up.error);
 
@@ -163,13 +164,13 @@ export const postService = {
     description: string,
     visibility: 'public' | 'followers',
   ): Promise<ActionResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const type = video.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
     const ext = type === 'video/quicktime' ? 'mov' : 'mp4';
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
     try {
       const problem = await uploadFile('posts', path, video.uri, type);
-      if (problem) return { ok: false, error: `No se pudo subir el video (${problem}).` };
+      if (problem) return { ok: false, error: tr('No se pudo subir el video ({problem}).', { problem }) };
 
       const { error } = await supabase.from('posts').insert({
         user_id: userId,

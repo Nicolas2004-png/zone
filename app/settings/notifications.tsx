@@ -2,6 +2,7 @@
 import { Header, Screen, SettingsSection, ToggleRow } from '@/components';
 import { useSettings } from '@/context/SettingsContext';
 import type { UserSettings } from '@/types';
+import { useT } from '@/i18n/useT';
 
 type NotifyKey = Extract<keyof UserSettings, `notify_${string}`>;
 
@@ -15,24 +16,25 @@ const ITEMS: { key: Exclude<NotifyKey, 'notify_paused'>; label: string }[] = [
 ];
 
 export default function NotificationSettingsScreen() {
+  const t = useT();
   const { settings: s, update } = useSettings();
 
   return (
     <Screen scroll>
-      <Header title="Notificaciones" />
+      <Header title={t('Notificaciones')} />
       <SettingsSection>
         <ToggleRow
-          label="Pausar todas"
-          description="No recibirás avisos nuevos hasta que lo desactives."
+          label={t('Pausar todas')}
+          description={t('No recibirás avisos nuevos hasta que lo desactives.')}
           value={s.notify_paused}
           onChange={(v) => update('notify_paused', v)}
         />
       </SettingsSection>
-      <SettingsSection title="Avisarme de">
+      <SettingsSection title={t('Avisarme de')}>
         {ITEMS.map((i) => (
           <ToggleRow
             key={i.key}
-            label={i.label}
+            label={t(i.label)}
             value={s[i.key]}
             onChange={(v) => update(i.key, v)}
             disabled={s.notify_paused}

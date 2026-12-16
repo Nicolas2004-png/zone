@@ -4,6 +4,7 @@
 // La seguridad (RLS) garantiza que cada persona solo toca los suyos.
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { UserSettings } from '@/types';
+import { tr } from '@/i18n';
 
 export type SettingsResult = { ok: true } | { ok: false; error: string };
 
@@ -24,7 +25,7 @@ export const settingsService = {
   },
 
   async save(userId: string, changes: Partial<UserSettings>): Promise<SettingsResult> {
-    if (!isSupabaseConfigured) return { ok: false, error: 'ZONE no está conectada a Supabase.' };
+    if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const { is_private, ...rest } = changes;
     try {
       if (Object.keys(rest).length) {
@@ -37,7 +38,7 @@ export const settingsService = {
       }
       return { ok: true };
     } catch {
-      return { ok: false, error: 'No se pudo guardar el cambio. Revisa tu conexión.' };
+      return { ok: false, error: tr('No se pudo guardar el cambio. Revisa tu conexión.') };
     }
   },
 };

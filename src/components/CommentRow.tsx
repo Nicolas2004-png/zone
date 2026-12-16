@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Comment, Profile } from '@/types';
+import { useT } from '@/i18n/useT';
 import { colors, fonts, spacing } from '@/theme';
 import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
@@ -19,6 +20,7 @@ type Props = {
 
 /** Un comentario: autor, texto, hora, me gusta y menú. */
 function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props) {
+  const t = useT();
   return (
     <View style={styles.row}>
       <Pressable onPress={onPressAuthor} accessibilityRole="button">
@@ -44,7 +46,7 @@ function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props
           {comment.likes_count > 0 ? formatCount(comment.likes_count) : ' '}
         </ZText>
       </View>
-      <IconButton name="ellipsis-vertical" size={16} label="Más opciones" onPress={onMore} />
+      <IconButton name="ellipsis-vertical" size={16} label={t('Más opciones')} onPress={onMore} />
     </View>
   );
 }

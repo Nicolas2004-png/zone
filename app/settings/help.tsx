@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Header, Screen, SettingsRow, SettingsSection, ZText } from '@/components';
 import { SUPPORT_EMAIL } from '@/constants/app';
 import { colors, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const FAQ = [
   {
@@ -31,37 +32,38 @@ const FAQ = [
 ];
 
 export default function HelpScreen() {
+  const t = useT();
   const [open, setOpen] = useState<number | null>(null);
 
   return (
     <Screen scroll>
-      <Header title="Ayuda" />
+      <Header title={t('Ayuda')} />
 
-      <SettingsSection title="Preguntas frecuentes">
+      <SettingsSection title={t('Preguntas frecuentes')}>
         {FAQ.map((f, i) => (
           <Pressable key={f.q} onPress={() => setOpen(open === i ? null : i)} style={styles.faq}>
             <View style={styles.faqRow}>
-              <ZText style={styles.q}>{f.q}</ZText>
+              <ZText style={styles.q}>{t(f.q)}</ZText>
               <Ionicons name={open === i ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSecondary} />
             </View>
             {open === i && (
               <ZText variant="caption" color="textSecondary" style={styles.a}>
-                {f.a}
+                {t(f.a)}
               </ZText>
             )}
           </Pressable>
         ))}
       </SettingsSection>
 
-      <SettingsSection title="Contacto">
+      <SettingsSection title={t('Contacto')}>
         <SettingsRow
           icon="mail-outline"
-          label="Escribir a soporte"
-          value={SUPPORT_EMAIL || 'Disponible pronto'}
+          label={t('Escribir a soporte')}
+          value={SUPPORT_EMAIL || t('Disponible pronto')}
           chevron={!!SUPPORT_EMAIL}
-          onPress={SUPPORT_EMAIL ? () => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Soporte%20ZONE`) : undefined}
+          onPress={SUPPORT_EMAIL ? () => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('Soporte ZONE'))}`) : undefined}
         />
-        <SettingsRow icon="alert-circle-outline" label="Reportar un problema" onPress={() => router.push('/settings/report-problem')} />
+        <SettingsRow icon="alert-circle-outline" label={t('Reportar un problema')} onPress={() => router.push('/settings/report-problem')} />
       </SettingsSection>
     </Screen>
   );

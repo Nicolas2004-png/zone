@@ -7,10 +7,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
 import { authService } from '@/services/authService';
 import { colors, fonts, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const RESEND_SECONDS = 60;
 
 export default function VerifyEmailScreen() {
+  const t = useT();
   const { email = '' } = useLocalSearchParams<{ email?: string }>();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
@@ -25,7 +27,7 @@ export default function VerifyEmailScreen() {
   }, [cooldown]);
 
   const verify = async () => {
-    if (!/^\d{6,8}$/.test(code.trim())) return setError('Escribe el código de 6 dígitos que te enviamos.');
+    if (!/^\d{6,8}$/.test(code.trim())) return setError(t('Escribe el código de 6 dígitos que te enviamos.'));
     setError(undefined);
     setLoading(true);
     const res = await authService.verifySignupCode(email, code);
@@ -39,7 +41,7 @@ export default function VerifyEmailScreen() {
     setInfo(undefined);
     const res = await authService.resendSignupCode(email);
     if (!res.ok) return setError(res.error);
-    setInfo('Te enviamos un código nuevo.');
+    setInfo(t('Te enviamos un código nuevo.'));
     setCooldown(RESEND_SECONDS);
   };
 
@@ -51,24 +53,24 @@ export default function VerifyEmailScreen() {
           <Ionicons name="mail-unread-outline" size={34} color={colors.text} />
         </View>
         <ZText variant="title" center>
-          Verifica tu correo
+          {t('Verifica tu correo')}
         </ZText>
         <ZText color="textSecondary" center style={styles.text}>
-          Escribe el código que enviamos a{'\n'}
-          <ZText style={styles.email}>{email || 'tu correo'}</ZText>
+          {t('Escribe el código que enviamos a')}{'\n'}
+          <ZText style={styles.email}>{email || t('tu correo')}</ZText>
         </ZText>
       </View>
 
       <ZInput
         icon="keypad-outline"
-        placeholder="Código"
+        placeholder={t('Código')}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
         maxLength={8}
         value={code}
-        onChangeText={(t) => {
-          setCode(t.replace(/\D/g, ''));
+        onChangeText={(v) => {
+          setCode(v.replace(/\D/g, ''));
           setError(undefined);
         }}
         onSubmitEditing={verify}
@@ -78,16 +80,16 @@ export default function VerifyEmailScreen() {
       {!!error && <FormNotice tone="error" message={error} />}
       {!!info && <FormNotice tone="success" message={info} />}
 
-      <ZButton title="Verificar" onPress={verify} loading={loading} style={styles.gap} />
+      <ZButton title={t('Verificar')} onPress={verify} loading={loading} style={styles.gap} />
       <ZButton
-        title={cooldown > 0 ? `Reenviar código (${cooldown}s)` : 'Reenviar código'}
+        title={cooldown > 0 ? t('Reenviar código ({s}s)', { s: cooldown }) : t('Reenviar código')}
         variant="outline"
         disabled={cooldown > 0 || !email}
         onPress={resend}
         style={styles.gap}
       />
       <ZText variant="caption" color="textSecondary" center style={styles.hint}>
-        Revisa también la carpeta de spam.
+        {t('Revisa también la carpeta de spam.')}
       </ZText>
     </Screen>
   );

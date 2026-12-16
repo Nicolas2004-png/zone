@@ -13,6 +13,7 @@ import { profileService } from '@/services/profileService';
 import type { Profile } from '@/types';
 import { colors, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 type Tab = 'posts' | 'photos' | 'videos';
 
@@ -23,6 +24,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export default function UserProfileScreen() {
+  const t = useT();
   const { username } = useLocalSearchParams<{ username: string }>();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>('posts');
@@ -70,9 +72,9 @@ export default function UserProfileScreen() {
       void load();
     };
     if (followState === 'requested') return void doUnfollow();
-    ZAlert.alert(`¿Dejar de seguir a @${profile.username}?`, undefined, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Dejar de seguir', style: 'destructive', onPress: doUnfollow },
+    ZAlert.alert(t('¿Dejar de seguir a @{username}?', { username: profile.username }), undefined, [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Dejar de seguir'), style: 'destructive', onPress: doUnfollow },
     ]);
   };
 
@@ -87,18 +89,18 @@ export default function UserProfileScreen() {
   const menu = () => {
     if (!profile || isMe) return;
     ZAlert.alert(`@${profile.username}`, undefined, [
-      { text: 'Reportar', onPress: () => router.push(`/report?type=user&id=${profile.id}`) },
+      { text: t('Reportar'), onPress: () => router.push(`/report?type=user&id=${profile.id}`) },
       {
-        text: 'Bloquear',
+        text: t('Bloquear'),
         style: 'destructive',
         onPress: () =>
           ZAlert.alert(
-            `¿Bloquear a @${profile.username}?`,
-            'No podrá ver tu perfil ni escribirte, y tú dejarás de ver el suyo. Se eliminarán los seguimientos entre ustedes.',
+            t('¿Bloquear a @{username}?', { username: profile.username }),
+            t('No podrá ver tu perfil ni escribirte, y tú dejarás de ver el suyo. Se eliminarán los seguimientos entre ustedes.'),
             [
-              { text: 'Cancelar', style: 'cancel' },
+              { text: t('Cancelar'), style: 'cancel' },
               {
-                text: 'Bloquear',
+                text: t('Bloquear'),
                 style: 'destructive',
                 onPress: async () => {
                   const r = await followService.block(profile.id);
@@ -109,7 +111,7 @@ export default function UserProfileScreen() {
             ],
           ),
       },
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
   };
 
@@ -118,7 +120,7 @@ export default function UserProfileScreen() {
       <View style={styles.pad}>
         <Header
           title={`@${username}`}
-          right={!isMe && profile ? <IconButton name="ellipsis-vertical" size={20} label="Más opciones (bloquear, reportar)" onPress={menu} /> : undefined}
+          right={!isMe && profile ? <IconButton name="ellipsis-vertical" size={20} label={t('Más opciones (bloquear, reportar)')} onPress={menu} /> : undefined}
         />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -126,9 +128,9 @@ export default function UserProfileScreen() {
         {status === 'missing' && (
           <EmptyState
             icon="person-outline"
-            title="Usuario no disponible"
-            message="Esta cuenta no existe o no puedes verla."
-            actionLabel="Volver"
+            title={t('Usuario no disponible')}
+            message={t('Esta cuenta no existe o no puedes verla.')}
+            actionLabel={t('Volver')}
             onAction={() => router.back()}
           />
         )}
@@ -153,26 +155,26 @@ export default function UserProfileScreen() {
 
             {canSee ? (
               <>
-                <SegmentedTabs tabs={TABS} active={tab} onChange={setTab} />
+                <SegmentedTabs tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
                 {postsLoading ? (
                   <ActivityIndicator color={colors.text} style={styles.loader} />
                 ) : posts.length > 0 ? (
                   <>
                     <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
-                    {hasMore && <ZButton title="Ver más" variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />}
+                    {hasMore && <ZButton title={t('Ver más')} variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />}
                   </>
                 ) : (
-                  <EmptyState icon="grid-outline" title="Sin publicaciones" />
+                  <EmptyState icon="grid-outline" title={t('Sin publicaciones')} />
                 )}
               </>
             ) : (
               <EmptyState
                 icon="lock-closed-outline"
-                title="Esta cuenta es privada"
+                title={t('Esta cuenta es privada')}
                 message={
                   followState === 'requested'
-                    ? 'Tu solicitud está pendiente. Verás sus publicaciones cuando la acepte.'
-                    : 'Sigue a esta cuenta para ver sus fotos y videos.'
+                    ? t('Tu solicitud está pendiente. Verás sus publicaciones cuando la acepte.')
+                    : t('Sigue a esta cuenta para ver sus fotos y videos.')
                 }
               />
             )}

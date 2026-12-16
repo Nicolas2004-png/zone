@@ -12,6 +12,7 @@ import type { NotificationItem } from '@/services/notificationService';
 import type { NotificationType } from '@/types';
 import { colors, spacing } from '@/theme';
 import { timeAgo } from '@/utils/format';
+import { useT } from '@/i18n/useT';
 
 type Row = { kind: 'title'; key: string; label: string } | { kind: 'item'; item: NotificationItem };
 
@@ -34,6 +35,7 @@ const ICON: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
 };
 
 export default function NotificationsScreen() {
+  const t = useT();
   const { user } = useAuth();
   const n = useNotifications(user?.id);
 
@@ -41,10 +43,10 @@ export default function NotificationsScreen() {
     const fresh = n.items.filter((x) => !x.is_read);
     const old = n.items.filter((x) => x.is_read);
     const out: Row[] = [];
-    if (fresh.length) out.push({ kind: 'title', key: 't-new', label: 'Nuevas' }, ...fresh.map((item) => ({ kind: 'item' as const, item })));
-    if (old.length) out.push({ kind: 'title', key: 't-old', label: 'Anteriores' }, ...old.map((item) => ({ kind: 'item' as const, item })));
+    if (fresh.length) out.push({ kind: 'title', key: 't-new', label: t('Nuevas') }, ...fresh.map((item) => ({ kind: 'item' as const, item })));
+    if (old.length) out.push({ kind: 'title', key: 't-old', label: t('Anteriores') }, ...old.map((item) => ({ kind: 'item' as const, item })));
     return out;
-  }, [n.items]);
+  }, [n.items, t]);
 
   const open = useCallback(
     (x: NotificationItem) => {
@@ -58,29 +60,29 @@ export default function NotificationsScreen() {
 
   const respond = async (x: NotificationItem, accept: boolean) => {
     const r = await followService.respondToRequest(x.sender_id, accept);
-    if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
+    if (!r.ok) return ZAlert.alert(t('No se pudo completar'), r.error);
     n.drop(x.id);
   };
 
   const menu = (x: NotificationItem) =>
-    ZAlert.alert('Notificación', undefined, [
-      { text: 'Eliminar', style: 'destructive', onPress: () => n.remove(x.id) },
-      { text: 'Cancelar', style: 'cancel' },
+    ZAlert.alert(t('Notificación'), undefined, [
+      { text: t('Eliminar'), style: 'destructive', onPress: () => n.remove(x.id) },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
 
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
         <Header
-          title="Notificaciones"
-          right={n.unread > 0 ? <IconButton name="checkmark-done" label="Marcar todo como leído" onPress={n.markAllRead} /> : undefined}
+          title={t('Notificaciones')}
+          right={n.unread > 0 ? <IconButton name="checkmark-done" label={t('Marcar todo como leído')} onPress={n.markAllRead} /> : undefined}
         />
       </View>
 
       {n.loading ? (
         <ActivityIndicator color={colors.text} style={styles.loader} />
       ) : n.error ? (
-        <EmptyState icon="alert-circle-outline" title="No se pudo cargar" message={n.error} actionLabel="Reintentar" onAction={() => void n.reload()} />
+        <EmptyState icon="alert-circle-outline" title={t('No se pudo cargar')} message={n.error} actionLabel={t('Reintentar')} onAction={() => void n.reload()} />
       ) : (
         <FlatList
           data={rows}
@@ -97,7 +99,7 @@ export default function NotificationsScreen() {
               );
             }
             const x = r.item;
-            const name = x.sender?.display_name || x.sender?.username || 'Alguien';
+            const name = x.sender?.display_name || x.sender?.username || t('Alguien');
             return (
               <Pressable
                 onPress={() => open(x)}
@@ -114,15 +116,15 @@ export default function NotificationsScreen() {
                 </View>
                 <View style={styles.body}>
                   <ZText numberOfLines={3}>
-                    <ZText variant="bodyStrong">{name}</ZText> {TEXT[x.type]}
+                    <ZText variant="bodyStrong">{name}</ZText> {t(TEXT[x.type])}
                   </ZText>
                   <ZText variant="caption" color="textSecondary">
                     {timeAgo(x.created_at)}
                   </ZText>
                   {x.type === 'follow_request' && (
                     <View style={styles.actions}>
-                      <ZButton title="Aceptar" small onPress={() => void respond(x, true)} />
-                      <ZButton title="Rechazar" small variant="outline" onPress={() => void respond(x, false)} />
+                      <ZButton title={t('Aceptar')} small onPress={() => void respond(x, true)} />
+                      <ZButton title={t('Rechazar')} small variant="outline" onPress={() => void respond(x, false)} />
                     </View>
                   )}
                 </View>
@@ -133,8 +135,8 @@ export default function NotificationsScreen() {
           ListEmptyComponent={
             <EmptyState
               icon="notifications-outline"
-              title="Todo al día"
-              message="Aquí verás cuando alguien te siga, le guste o comente tus publicaciones, o te escriba."
+              title={t('Todo al día')}
+              message={t('Aquí verás cuando alguien te siga, le guste o comente tus publicaciones, o te escriba.')}
             />
           }
         />

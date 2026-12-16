@@ -17,6 +17,7 @@ import {
 import { useProfilePosts, type ProfileTab } from '@/hooks/useProfilePosts';
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
+import { useT } from '@/i18n/useT';
 
 const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
   { key: 'posts', label: 'Publicaciones' },
@@ -33,6 +34,7 @@ const EMPTY: Record<ProfileTab, { icon: 'grid-outline' | 'image-outline' | 'vide
 };
 
 export default function MyProfileScreen() {
+  const t = useT();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { profile, refreshProfile } = useAuth();
   const { posts, loading, loadingMore, hasMore, error, reload, loadMore } = useProfilePosts(profile?.id, tab);
@@ -62,8 +64,8 @@ export default function MyProfileScreen() {
       <View style={styles.header}>
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.icons}>
-          <IconButton name="settings-outline" label="Configuración" onPress={() => router.push('/settings')} />
-          <IconButton name="share-outline" label="Compartir perfil" />
+          <IconButton name="settings-outline" label={t('Configuración')} onPress={() => router.push('/settings')} />
+          <IconButton name="share-outline" label={t('Compartir perfil')} />
         </View>
       </View>
 
@@ -81,32 +83,32 @@ export default function MyProfileScreen() {
           />
         ) : (
           <View style={styles.notice}>
-            <FormNotice tone="error" message="No se pudo cargar tu perfil." />
+            <FormNotice tone="error" message={t('No se pudo cargar tu perfil.')} />
           </View>
         )}
 
-        <SegmentedTabs tabs={PROFILE_TABS} active={tab} onChange={setTab} />
+        <SegmentedTabs tabs={PROFILE_TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
 
         {loading ? (
           <ActivityIndicator color={colors.text} style={styles.loader} />
         ) : error ? (
           <View style={styles.notice}>
-            <FormNotice tone="error" message="No se pudo cargar. Revisa tu conexión." />
-            <ZButton title="Reintentar" variant="outline" onPress={() => reload()} />
+            <FormNotice tone="error" message={t('No se pudo cargar. Revisa tu conexión.')} />
+            <ZButton title={t('Reintentar')} variant="outline" onPress={() => reload()} />
           </View>
         ) : posts.length > 0 ? (
           <>
             <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
             {hasMore && (
-              <ZButton title="Ver más" variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />
+              <ZButton title={t('Ver más')} variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />
             )}
           </>
         ) : (
           <EmptyState
             icon={EMPTY[tab].icon}
-            title={EMPTY[tab].title}
-            message={tab === 'saved' ? 'Toca el marcador de una publicación para guardarla aquí.' : undefined}
-            actionLabel={tab === 'saved' ? undefined : 'Crear publicación'}
+            title={t(EMPTY[tab].title)}
+            message={tab === 'saved' ? t('Toca el marcador de una publicación para guardarla aquí.') : undefined}
+            actionLabel={tab === 'saved' ? undefined : t('Crear publicación')}
             onAction={() => router.push('/create')}
           />
         )}

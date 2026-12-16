@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   Avatar, EmptyState, FormNotice, Header, IconButton, Screen, SettingsRow, SettingsSection, ToggleRow, UserRow, ZButton, ZInput, ZText,
 } from '@/components';
+import { useT } from '@/i18n/useT';
 import { useAuth } from '@/context/AuthContext';
 import { messageService, type ChatInfo } from '@/services/messageService';
 import { colors, spacing } from '@/theme';
@@ -13,6 +14,7 @@ import { liveOnline } from '@/utils/format';
 import { ZAlert } from '@/components/ZAlert';
 
 export default function ChatInfoScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const me = user?.id;
@@ -37,9 +39,9 @@ export default function ChatInfoScreen() {
   if (state !== 'ready' || !info || !me || !id) {
     return (
       <Screen>
-        <Header title="Información" />
+        <Header title={t('Información')} />
         {state === 'error' ? (
-          <EmptyState icon="alert-circle-outline" title="No se pudo cargar" message="Revisa tu conexión e inténtalo de nuevo." actionLabel="Volver" onAction={() => router.back()} />
+          <EmptyState icon="alert-circle-outline" title={t('No se pudo cargar')} message={t('Revisa tu conexión e inténtalo de nuevo.')} actionLabel={t('Volver')} onAction={() => router.back()} />
         ) : (
           <ActivityIndicator color={colors.text} style={styles.loader} />
         )}
@@ -68,7 +70,7 @@ export default function ChatInfoScreen() {
   };
 
   const saveName = async () => {
-    if (!name.trim()) return setNotice('El nombre no puede estar vacío.');
+    if (!name.trim()) return setNotice(t('El nombre no puede estar vacío.'));
     const ok = await run(() => messageService.renameGroup(id, name.trim()));
     if (ok) setEditing(false);
   };
@@ -77,29 +79,29 @@ export default function ChatInfoScreen() {
     if (!amAdmin || userId === me) return;
     ZAlert.alert(label, undefined, [
       isAdmin
-        ? { text: 'Quitar como administrador', onPress: () => void run(() => messageService.setAdmin(id, userId, false)) }
-        : { text: 'Hacer administrador', onPress: () => void run(() => messageService.setAdmin(id, userId, true)) },
+        ? { text: t('Quitar como administrador'), onPress: () => void run(() => messageService.setAdmin(id, userId, false)) }
+        : { text: t('Hacer administrador'), onPress: () => void run(() => messageService.setAdmin(id, userId, true)) },
       ...(!isAdmin
         ? [{
-            text: 'Quitar del grupo',
+            text: t('Quitar del grupo'),
             style: 'destructive' as const,
             onPress: () =>
-              ZAlert.alert(`¿Quitar a ${label}?`, undefined, [
-                { text: 'Cancelar', style: 'cancel' },
-                { text: 'Quitar', style: 'destructive', onPress: () => void run(() => messageService.removeMember(id, userId)) },
+              ZAlert.alert(t('¿Quitar a {name}?', { name: label }), undefined, [
+                { text: t('Cancelar'), style: 'cancel' },
+                { text: t('Quitar'), style: 'destructive', onPress: () => void run(() => messageService.removeMember(id, userId)) },
               ]),
           }]
         : []),
-      { text: 'Ver perfil', onPress: () => { const m = info.members.find((x) => x.user_id === userId); if (m?.profile) router.push(`/user/${m.profile.username}`); } },
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Ver perfil'), onPress: () => { const m = info.members.find((x) => x.user_id === userId); if (m?.profile) router.push(`/user/${m.profile.username}`); } },
+      { text: t('Cancelar'), style: 'cancel' },
     ]);
   };
 
   const leave = () =>
-    ZAlert.alert(isGroup ? '¿Salir del grupo?' : '¿Eliminar este chat?', isGroup ? undefined : 'Dejarás de ver esta conversación.', [
-      { text: 'Cancelar', style: 'cancel' },
+    ZAlert.alert(isGroup ? t('¿Salir del grupo?') : t('¿Eliminar este chat?'), isGroup ? undefined : t('Dejarás de ver esta conversación.'), [
+      { text: t('Cancelar'), style: 'cancel' },
       {
-        text: isGroup ? 'Salir' : 'Eliminar',
+        text: isGroup ? t('Salir') : t('Eliminar'),
         style: 'destructive',
         onPress: async () => {
           const r = await messageService.leave(id);
@@ -113,7 +115,7 @@ export default function ChatInfoScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
-        <Header title={isGroup ? 'Información del grupo' : 'Información del chat'} />
+        <Header title={isGroup ? t('Información del grupo') : t('Información del chat')} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
         <View style={styles.top}>
@@ -126,10 +128,10 @@ export default function ChatInfoScreen() {
           )}
           {editing ? (
             <View style={styles.edit}>
-              <ZInput icon="people-outline" value={name} onChangeText={setName} maxLength={50} placeholder="Nombre del grupo" />
+              <ZInput icon="people-outline" value={name} onChangeText={setName} maxLength={50} placeholder={t('Nombre del grupo')} />
               <View style={styles.editButtons}>
-                <ZButton title="Cancelar" variant="outline" small onPress={() => setEditing(false)} />
-                <ZButton title="Guardar" small loading={busy} onPress={saveName} />
+                <ZButton title={t('Cancelar')} variant="outline" small onPress={() => setEditing(false)} />
+                <ZButton title={t('Guardar')} small loading={busy} onPress={saveName} />
               </View>
             </View>
           ) : (
@@ -138,14 +140,14 @@ export default function ChatInfoScreen() {
                 {isGroup ? info.name : other?.profile?.display_name || other?.profile?.username}
               </ZText>
               {isGroup && amAdmin && (
-                <IconButton name="create-outline" size={20} label="Cambiar nombre" onPress={() => { setName(info.name ?? ''); setEditing(true); }} />
+                <IconButton name="create-outline" size={20} label={t('Cambiar nombre')} onPress={() => { setName(info.name ?? ''); setEditing(true); }} />
               )}
             </View>
           )}
           {!isGroup && !!other?.profile && (
             <ZText color="textSecondary">@{other.profile.username}</ZText>
           )}
-          {isGroup && <ZText color="textSecondary">{info.members.length} miembros</ZText>}
+          {isGroup && <ZText color="textSecondary">{t('{n} miembros', { n: info.members.length })}</ZText>}
         </View>
 
         {!!notice && <View style={styles.pad}><FormNotice message={notice} /></View>}
@@ -153,24 +155,24 @@ export default function ChatInfoScreen() {
         <View style={styles.pad}>
           <SettingsSection>
             <ToggleRow
-              label="Silenciar notificaciones"
-              description="No recibirás avisos de este chat. Los mensajes siguen llegando."
+              label={t('Silenciar notificaciones')}
+              description={t('No recibirás avisos de este chat. Los mensajes siguen llegando.')}
               value={!!mine?.muted}
               onChange={toggleMute}
             />
             {!isGroup && !!other?.profile && (
-              <SettingsRow icon="person-outline" label="Ver perfil" onPress={() => router.push(`/user/${other.profile!.username}`)} />
+              <SettingsRow icon="person-outline" label={t('Ver perfil')} onPress={() => router.push(`/user/${other.profile!.username}`)} />
             )}
-            <SettingsRow icon="flag-outline" label="Reportar" onPress={() => router.push(`/report?type=conversation&id=${id}`)} />
+            <SettingsRow icon="flag-outline" label={t('Reportar')} onPress={() => router.push(`/report?type=conversation&id=${id}`)} />
           </SettingsSection>
         </View>
 
         {isGroup && (
           <>
             <View style={styles.pad}>
-              <SettingsSection title={`Miembros (${info.members.length})`}>
+              <SettingsSection title={t('Miembros ({n})', { n: info.members.length })}>
                 {amAdmin && (
-                  <SettingsRow icon="person-add-outline" label="Añadir personas" onPress={() => router.push(`/messages/add?id=${id}`)} />
+                  <SettingsRow icon="person-add-outline" label={t('Añadir personas')} onPress={() => router.push(`/messages/add?id=${id}`)} />
                 )}
               </SettingsSection>
             </View>
@@ -182,13 +184,13 @@ export default function ChatInfoScreen() {
                   key={m.user_id}
                   user={m.profile!}
                   onPress={() => (m.user_id === me ? undefined : memberMenu(m.user_id, m.profile!.display_name || m.profile!.username, m.role === 'admin'))}
-                  actionLabel={m.role === 'admin' ? 'Admin' : m.user_id === me ? 'Tú' : undefined}
+                  actionLabel={m.role === 'admin' ? t('Admin') : m.user_id === me ? t('Tú') : undefined}
                   actionVariant="outline"
                 />
               ))}
             {amAdmin && (
               <ZText variant="caption" color="textMuted" center style={styles.hint}>
-                Toca a un miembro para hacerlo administrador o quitarlo del grupo.
+                {t('Toca a un miembro para hacerlo administrador o quitarlo del grupo.')}
               </ZText>
             )}
           </>
@@ -196,7 +198,7 @@ export default function ChatInfoScreen() {
 
         <View style={styles.pad}>
           <SettingsSection>
-            <SettingsRow icon="exit-outline" label={isGroup ? 'Salir del grupo' : 'Eliminar chat'} danger chevron={false} onPress={leave} />
+            <SettingsRow icon="exit-outline" label={isGroup ? t('Salir del grupo') : t('Eliminar chat')} danger chevron={false} onPress={leave} />
           </SettingsSection>
         </View>
       </ScrollView>

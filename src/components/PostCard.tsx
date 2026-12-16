@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Post } from '@/types';
+import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
@@ -38,6 +39,7 @@ function PostCardBase({
   onPressMedia,
   onMore,
 }: Props) {
+  const t = useT();
   const author = post.author;
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
@@ -75,7 +77,7 @@ function PostCardBase({
             </ZText>
           </View>
         </Pressable>
-        <IconButton name="ellipsis-vertical" size={18} label="Más opciones" onPress={onMore} />
+        <IconButton name="ellipsis-vertical" size={18} label={t('Más opciones')} onPress={onMore} />
       </View>
 
       {!!post.description && <ZText style={styles.description}>{post.description}</ZText>}
@@ -96,14 +98,14 @@ function PostCardBase({
           </ZText>
         </View>
         <View style={styles.action}>
-          <IconButton name="chatbubble-outline" label="Comentar" onPress={onComment} />
+          <IconButton name="chatbubble-outline" label={t('Comentar')} onPress={onComment} />
           <ZText variant="caption" style={styles.count}>
             {formatCount(post.comments_count)}
           </ZText>
         </View>
-        <IconButton name="arrow-redo-outline" label="Compartir" onPress={onShare} />
+        <IconButton name="arrow-redo-outline" label={t('Compartir')} onPress={onShare} />
         <View style={styles.spacer} />
-        <IconButton name={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? colors.accent : colors.text} label={saved ? 'Quitar de guardados' : 'Guardar'} onPress={onSave} />
+        <IconButton name={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? colors.accent : colors.text} label={saved ? t('Quitar de guardados') : t('Guardar')} onPress={onSave} />
       </View>
     </View>
   );

@@ -5,10 +5,12 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 import { router, useFocusEffect } from 'expo-router';
 import { ConversationRow, EmptyState, FormNotice, IconButton, Screen, SearchBar, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
+import { useT } from '@/i18n/useT';
 import { useInbox } from '@/hooks/useInbox';
 import { colors, spacing } from '@/theme';
 
 export default function MessagesScreen() {
+  const t = useT();
   const [query, setQuery] = useState('');
   const { user } = useAuth();
   const { conversations, loading, error, reload } = useInbox(user?.id);
@@ -37,14 +39,14 @@ export default function MessagesScreen() {
       <View style={styles.header}>
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.icons}>
-          <IconButton name="create-outline" label="Nuevo mensaje" onPress={() => router.push('/messages/new')} />
+          <IconButton name="create-outline" label={t('Nuevo mensaje')} onPress={() => router.push('/messages/new')} />
         </View>
       </View>
       <ZText variant="display" style={styles.title}>
-        Mensajes
+        {t('Mensajes')}
       </ZText>
       <View style={styles.search}>
-        <SearchBar placeholder="Buscar conversaciones..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder={t('Buscar conversaciones...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
 
       <FlatList
@@ -68,16 +70,16 @@ export default function MessagesScreen() {
           ) : error ? (
             <View style={styles.errorBox}>
               <FormNotice message={error} />
-              <ZButton title="Reintentar" variant="outline" onPress={() => reload()} />
+              <ZButton title={t('Reintentar')} variant="outline" onPress={() => reload()} />
             </View>
           ) : query ? (
-            <EmptyState icon="search-outline" title="Sin resultados" message={`Ninguna conversación coincide con "${query}".`} />
+            <EmptyState icon="search-outline" title={t('Sin resultados')} message={t('Ninguna conversación coincide con "{query}".', { query })} />
           ) : (
             <EmptyState
               icon="chatbubbles-outline"
-              title="Aún no tienes mensajes"
-              message="Escríbele a alguien para empezar una conversación."
-              actionLabel="Nuevo mensaje"
+              title={t('Aún no tienes mensajes')}
+              message={t('Escríbele a alguien para empezar una conversación.')}
+              actionLabel={t('Nuevo mensaje')}
               onAction={() => router.push('/messages/new')}
             />
           )

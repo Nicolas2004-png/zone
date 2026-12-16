@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Chip, EmptyState, FormNotice, Header, Screen, SearchBar, UserRow, ZButton } from '@/components';
+import { useT } from '@/i18n/useT';
 import { useAuth } from '@/context/AuthContext';
 import { messageService } from '@/services/messageService';
 import { profileService, type PersonResult } from '@/services/profileService';
 import { colors, spacing } from '@/theme';
 
 export default function AddMembersScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
@@ -30,13 +32,13 @@ export default function AddMembersScreen() {
     if (!user) return;
     let cancelled = false;
     setLoading(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const list = query.trim() ? await profileService.search(query) : await profileService.contacts(user.id);
       if (cancelled) return;
       setUsers(list.filter((p) => p.id !== user.id && !existing.has(p.id)));
       setLoading(false);
     }, query.trim() ? 400 : 0);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [query, user, existing]);
 
   const isSelected = (pid: string) => selected.some((p) => p.id === pid);
@@ -56,7 +58,7 @@ export default function AddMembersScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.pad}>
-        <Header title="Añadir personas" />
+        <Header title={t('Añadir personas')} />
         {selected.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
             {selected.map((p) => (
@@ -64,7 +66,7 @@ export default function AddMembersScreen() {
             ))}
           </ScrollView>
         )}
-        <SearchBar placeholder="Buscar personas..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder={t('Buscar personas...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
       {loading ? (
         <ActivityIndicator color={colors.text} style={styles.loader} />
@@ -77,17 +79,17 @@ export default function AddMembersScreen() {
             <UserRow
               user={item}
               onPress={() => toggle(item)}
-              actionLabel={isSelected(item.id) ? 'Quitar' : 'Añadir'}
+              actionLabel={isSelected(item.id) ? t('Quitar') : t('Añadir')}
               actionVariant={isSelected(item.id) ? 'outline' : 'primary'}
               onAction={() => toggle(item)}
             />
           )}
-          ListEmptyComponent={<EmptyState icon="search-outline" title="Sin resultados" message="Prueba con otro nombre." />}
+          ListEmptyComponent={<EmptyState icon="search-outline" title={t('Sin resultados')} message={t('Prueba con otro nombre.')} />}
         />
       )}
       <View style={styles.footer}>
         {!!notice && <FormNotice message={notice} />}
-        <ZButton title={selected.length ? `Añadir (${selected.length})` : 'Añadir'} onPress={add} loading={busy} disabled={selected.length === 0} />
+        <ZButton title={selected.length ? t('Añadir ({n})', { n: selected.length }) : t('Añadir')} onPress={add} loading={busy} disabled={selected.length === 0} />
       </View>
     </Screen>
   );

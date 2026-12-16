@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { settingsService } from '@/services/settingsService';
 import type { UserSettings } from '@/types';
 import { ZAlert } from '@/components/ZAlert';
+import { setLanguage, tr } from '@/i18n';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   is_private: false,
@@ -44,6 +45,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const current = useRef(settings);
   current.current = settings;
+  setLanguage(settings.language); // antes de pintar los hijos, para que todos usen el idioma actual
 
   // Cargar al iniciar sesión; volver a valores por defecto al cerrarla.
   useEffect(() => {
@@ -68,7 +70,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     settingsService.save(userId, { [key]: value }).then((r) => {
       if (r.ok) return;
       setSettings((s) => ({ ...s, [key]: previous }));
-      ZAlert.alert('No se guardó', r.error);
+      ZAlert.alert(tr('No se guardó'), r.error);
     });
   }, [userId]);
 

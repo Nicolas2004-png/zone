@@ -8,6 +8,7 @@ import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href };
 
@@ -29,6 +30,7 @@ const SUPPORT: Item[] = [
 ];
 
 export default function SettingsScreen() {
+  const t = useT();
   const { profile } = useAuth();
   const [notice, setNotice] = useState<string>();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -38,25 +40,25 @@ export default function SettingsScreen() {
       setLoggingOut(true);
       const res = await authService.signOut();
       setLoggingOut(false);
-      if (!res.ok) setNotice(res.error);
+      if (!res.ok) setNotice(t(res.error));
       // Al cerrar sesión, ZONE vuelve sola a la pantalla de bienvenida.
     };
     if (Platform.OS === 'web') return doLogout();
-    ZAlert.alert('Cerrar sesión', '¿Seguro que quieres cerrar sesión?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Cerrar sesión', style: 'destructive', onPress: doLogout },
+    ZAlert.alert(t('Cerrar sesión'), t('¿Seguro que quieres cerrar sesión?'), [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Cerrar sesión'), style: 'destructive', onPress: doLogout },
     ]);
   };
 
   return (
     <Screen scroll>
-      <Header title="Configuración" />
+      <Header title={t('Configuración')} />
 
       <Pressable style={styles.me} onPress={() => router.push('/settings/edit-profile')} accessibilityRole="button">
         <Avatar uri={profile?.photo_url} size={72} bordered />
         <View style={styles.meText}>
           <ZText variant="heading" numberOfLines={1}>
-            {profile?.display_name || 'Tu perfil'}
+            {profile?.display_name || t('Tu perfil')}
           </ZText>
           <ZText variant="caption" color="textSecondary" numberOfLines={1}>
             @{profile?.username}
@@ -67,22 +69,22 @@ export default function SettingsScreen() {
 
       <SettingsSection>
         {MAIN.map((i) => (
-          <SettingsRow key={i.label} icon={i.icon} label={i.label} onPress={() => router.push(i.href)} />
+          <SettingsRow key={i.label} icon={i.icon} label={t(i.label)} onPress={() => router.push(i.href)} />
         ))}
       </SettingsSection>
 
       <SettingsSection>
         {SUPPORT.map((i) => (
-          <SettingsRow key={i.label} icon={i.icon} label={i.label} onPress={() => router.push(i.href)} />
+          <SettingsRow key={i.label} icon={i.icon} label={t(i.label)} onPress={() => router.push(i.href)} />
         ))}
       </SettingsSection>
 
       {!!notice && <FormNotice tone="error" message={notice} />}
 
-      <ZButton title="Cerrar sesión" variant="outline" onPress={confirmLogout} loading={loggingOut} style={styles.logout} />
+      <ZButton title={t('Cerrar sesión')} variant="outline" onPress={confirmLogout} loading={loggingOut} style={styles.logout} />
       <Pressable onPress={() => router.push('/settings/delete-account')} style={styles.delete} hitSlop={8}>
         <ZText variant="caption" color="danger">
-          Eliminar cuenta
+          {t('Eliminar cuenta')}
         </ZText>
       </Pressable>
     </Screen>

@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const MAX_LENGTH = 2200;
 const MAX_VIDEO_SECONDS = 30;
@@ -20,6 +21,7 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 type VideoPick = { uri: string; mimeType?: string };
 
 export default function CreateScreen() {
+  const t = useT();
   const [text, setText] = useState('');
   const [visibility, setVisibility] = useState<PostVisibility>('public');
   const [notice, setNotice] = useState<string>();
@@ -45,10 +47,10 @@ export default function CreateScreen() {
     if (res.canceled || !res.assets[0]) return;
     const a = res.assets[0];
     if (a.duration && a.duration > MAX_VIDEO_SECONDS * 1000 + 500) {
-      return setNotice(`El video dura más de ${MAX_VIDEO_SECONDS} segundos. Elige uno más corto.`);
+      return setNotice(t('El video dura más de {n} segundos. Elige uno más corto.', { n: MAX_VIDEO_SECONDS }));
     }
     if (a.fileSize && a.fileSize > MAX_VIDEO_BYTES) {
-      return setNotice('El video pesa más de 50 MB. Elige uno más corto o de menor calidad.');
+      return setNotice(t('El video pesa más de 50 MB. Elige uno más corto o de menor calidad.'));
     }
     setVideo({ uri: a.uri, mimeType: a.mimeType });
     setImage(undefined);
@@ -74,9 +76,9 @@ export default function CreateScreen() {
   return (
     <Screen keyboard>
       <View style={styles.header}>
-        <ZText variant="title">Nueva publicación</ZText>
+        <ZText variant="title">{t('Nueva publicación')}</ZText>
         <ZButton
-          title="Publicar"
+          title={t('Publicar')}
           small
           disabled={!canPublish}
           loading={busy}
@@ -88,7 +90,7 @@ export default function CreateScreen() {
         <Avatar uri={profile?.photo_url} size={40} />
         <TextInput
           style={styles.input}
-          placeholder="¿Qué estás pensando?"
+          placeholder={t('¿Qué estás pensando?')}
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.text}
           multiline
@@ -105,7 +107,7 @@ export default function CreateScreen() {
       {!!image && (
         <View style={styles.preview}>
           <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <Pressable style={styles.remove} onPress={() => setImage(undefined)} accessibilityRole="button" accessibilityLabel="Quitar foto">
+          <Pressable style={styles.remove} onPress={() => setImage(undefined)} accessibilityRole="button" accessibilityLabel={t('Quitar foto')}>
             <Ionicons name="close" size={18} color={colors.text} />
           </Pressable>
         </View>
@@ -114,23 +116,23 @@ export default function CreateScreen() {
       {!!video && (
         <View style={styles.preview}>
           <VideoPreview uri={video.uri} />
-          <Pressable style={styles.remove} onPress={() => setVideo(undefined)} accessibilityRole="button" accessibilityLabel="Quitar video">
+          <Pressable style={styles.remove} onPress={() => setVideo(undefined)} accessibilityRole="button" accessibilityLabel={t('Quitar video')}>
             <Ionicons name="close" size={18} color={colors.text} />
           </Pressable>
         </View>
       )}
 
       <View style={styles.mediaRow}>
-        <MediaButton icon="image-outline" label={image ? 'Cambiar foto' : 'Foto'} onPress={pickImage} />
-        <MediaButton icon="videocam-outline" label={video ? 'Cambiar video' : 'Video'} onPress={pickVideo} />
+        <MediaButton icon="image-outline" label={image ? t('Cambiar foto') : t('Foto')} onPress={pickImage} />
+        <MediaButton icon="videocam-outline" label={video ? t('Cambiar video') : t('Video')} onPress={pickVideo} />
       </View>
 
       <ZText variant="caption" color="textSecondary" style={styles.label}>
-        ¿Quién puede verla?
+        {t('¿Quién puede verla?')}
       </ZText>
       <View style={styles.row}>
-        <Chip label="Todos" selected={visibility === 'public'} onPress={() => setVisibility('public')} />
-        <Chip label="Solo seguidores" selected={visibility === 'followers'} onPress={() => setVisibility('followers')} />
+        <Chip label={t('Todos')} selected={visibility === 'public'} onPress={() => setVisibility('public')} />
+        <Chip label={t('Solo seguidores')} selected={visibility === 'followers'} onPress={() => setVisibility('followers')} />
       </View>
 
       {!!notice && <FormNotice message={notice} />}

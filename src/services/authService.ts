@@ -3,16 +3,17 @@
 // de 6 dígitos enviado por correo (funciona en Expo Go sin enlaces especiales).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { authErrorMessage } from './authErrors';
+import { tr } from '@/i18n';
 
 export type Result = { ok: true } | { ok: false; error: string; code?: string };
 
-const NOT_CONFIGURED: Result = {
+const notConfigured = (): Result => ({
   ok: false,
-  error: 'ZONE todavía no está conectada a Supabase. Falta poner la URL y la clave del proyecto.',
-};
+  error: tr('ZONE todavía no está conectada a Supabase. Falta poner la URL y la clave del proyecto.'),
+});
 
 async function run(fn: () => Promise<{ error: unknown }>): Promise<Result> {
-  if (!isSupabaseConfigured) return NOT_CONFIGURED;
+  if (!isSupabaseConfigured) return notConfigured();
   try {
     const { error } = await fn();
     if (error) {
@@ -30,7 +31,7 @@ const clean = (email: string) => email.trim().toLowerCase();
 export const authService = {
   /** Crea la cuenta y envía el código de verificación al correo. */
   async signUp(params: { email: string; password: string; username: string; displayName: string }): Promise<Result> {
-    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    if (!isSupabaseConfigured) return notConfigured();
     try {
       const { data, error } = await supabase.auth.signUp({
         email: clean(params.email),
@@ -42,7 +43,7 @@ export const authService = {
       if (error) return { ok: false, error: authErrorMessage(error), code: error.code };
       // Si el correo ya estaba registrado, Supabase responde sin "identities" (por privacidad).
       if (data.user && data.user.identities?.length === 0) {
-        return { ok: false, error: 'Ya existe una cuenta con este correo.', code: 'user_already_exists' };
+        return { ok: false, error: tr('Ya existe una cuenta con este correo.'), code: 'user_already_exists' };
       }
       return { ok: true };
     } catch (e) {
@@ -83,7 +84,7 @@ export const authService = {
   async changePassword(email: string, currentPassword: string, newPassword: string): Promise<Result> {
     const check = await run(() => supabase.auth.signInWithPassword({ email: clean(email), password: currentPassword }));
     if (!check.ok) {
-      return check.code === 'invalid_credentials' ? { ok: false, error: 'La contraseña actual no es correcta.' } : check;
+      return check.code === 'invalid_credentials' ? { ok: false, error: tr('La contraseña actual no es correcta.') } : check;
     }
     return run(() => supabase.auth.updateUser({ password: newPassword }));
   },

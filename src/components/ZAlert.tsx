@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import type { AlertButton } from 'react-native';
+import { tr } from '@/i18n';
 import { colors, spacing } from '@/theme';
 import { ZText } from './ZText';
 
@@ -11,7 +12,7 @@ let show: ((p: Payload | null) => void) | null = null;
 
 export const ZAlert = {
   alert(title: string, message?: string, buttons?: AlertButton[]) {
-    const list = buttons && buttons.length ? buttons : [{ text: 'Entendido' }];
+    const list = buttons && buttons.length ? buttons : [{ text: tr('Entendido') }];
     if (show) show({ title, message, buttons: list });
   },
 };

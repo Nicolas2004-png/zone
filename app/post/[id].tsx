@@ -10,10 +10,12 @@ import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 type CommentItem = Comment & { author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'> };
 
 export default function PostScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const userId = user?.id;
@@ -117,14 +119,14 @@ export default function PostScreen() {
   };
 
   const removeComment = (c: CommentItem) =>
-    ZAlert.alert('¿Eliminar comentario?', undefined, [
-      { text: 'Cancelar', style: 'cancel' },
+    ZAlert.alert(t('¿Eliminar comentario?'), undefined, [
+      { text: t('Cancelar'), style: 'cancel' },
       {
-        text: 'Eliminar',
+        text: t('Eliminar'),
         style: 'destructive',
         onPress: async () => {
           const r = await postService.deleteComment(c.id);
-          if (!r.ok) return ZAlert.alert('No se pudo eliminar', r.error);
+          if (!r.ok) return ZAlert.alert(t('No se pudo eliminar'), r.error);
           setComments((list) => list.filter((x) => x.id !== c.id));
           bump('comments_count', -1);
         },
@@ -134,40 +136,40 @@ export default function PostScreen() {
   const commentMenu = (c: CommentItem) => {
     const mine = c.user_id === userId;
     const canDelete = mine || post?.user_id === userId;
-    ZAlert.alert('Comentario', undefined, [
-      ...(canDelete ? [{ text: 'Eliminar', style: 'destructive' as const, onPress: () => removeComment(c) }] : []),
-      ...(!mine ? [{ text: 'Reportar', onPress: () => router.push(`/report?type=comment&id=${c.id}`) }] : []),
-      { text: 'Cancelar', style: 'cancel' as const },
+    ZAlert.alert(t('Comentario'), undefined, [
+      ...(canDelete ? [{ text: t('Eliminar'), style: 'destructive' as const, onPress: () => removeComment(c) }] : []),
+      ...(!mine ? [{ text: t('Reportar'), onPress: () => router.push(`/report?type=comment&id=${c.id}`) }] : []),
+      { text: t('Cancelar'), style: 'cancel' as const },
     ]);
   };
 
   const postMenu = () => {
     if (!post) return;
     if (post.user_id === userId) {
-      ZAlert.alert('Tu publicación', undefined, [
+      ZAlert.alert(t('Tu publicación'), undefined, [
         {
-          text: 'Eliminar',
+          text: t('Eliminar'),
           style: 'destructive',
           onPress: () =>
-            ZAlert.alert('¿Eliminar publicación?', 'Esta acción no se puede deshacer.', [
-              { text: 'Cancelar', style: 'cancel' },
+            ZAlert.alert(t('¿Eliminar publicación?'), t('Esta acción no se puede deshacer.'), [
+              { text: t('Cancelar'), style: 'cancel' },
               {
-                text: 'Eliminar',
+                text: t('Eliminar'),
                 style: 'destructive',
                 onPress: async () => {
                   const r = await postService.deletePost(post.id);
                   if (r.ok) router.back();
-                  else ZAlert.alert('No se pudo eliminar', r.error);
+                  else ZAlert.alert(t('No se pudo eliminar'), r.error);
                 },
               },
             ]),
         },
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('Cancelar'), style: 'cancel' },
       ]);
     } else {
-      ZAlert.alert('Publicación', undefined, [
-        { text: 'Reportar', onPress: () => router.push(`/report?type=post&id=${post.id}`) },
-        { text: 'Cancelar', style: 'cancel' },
+      ZAlert.alert(t('Publicación'), undefined, [
+        { text: t('Reportar'), onPress: () => router.push(`/report?type=post&id=${post.id}`) },
+        { text: t('Cancelar'), style: 'cancel' },
       ]);
     }
   };
@@ -182,15 +184,15 @@ export default function PostScreen() {
   if (state !== 'ready' || !post) {
     return (
       <SafeAreaView style={styles.root} edges={['top']}>
-        <Header title="Publicación" />
+        <Header title={t('Publicación')} />
         {state === 'loading' ? (
           <ActivityIndicator color={colors.text} style={styles.center} />
         ) : (
           <EmptyState
             icon="alert-circle-outline"
-            title={state === 'missing' ? 'Publicación no disponible' : 'No se pudo cargar'}
-            message={state === 'missing' ? 'Puede que se haya eliminado o que no tengas permiso para verla.' : 'Revisa tu conexión e inténtalo de nuevo.'}
-            actionLabel="Volver"
+            title={state === 'missing' ? t('Publicación no disponible') : t('No se pudo cargar')}
+            message={state === 'missing' ? t('Puede que se haya eliminado o que no tengas permiso para verla.') : t('Revisa tu conexión e inténtalo de nuevo.')}
+            actionLabel={t('Volver')}
             onAction={() => router.back()}
           />
         )}
@@ -200,7 +202,7 @@ export default function PostScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <Header title="Publicación" />
+      <Header title={t('Publicación')} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
           data={comments}
@@ -229,7 +231,7 @@ export default function PostScreen() {
             />
           )}
           ListEmptyComponent={
-            <EmptyState icon="chatbubble-outline" title="Sin comentarios" message="Sé la primera persona en comentar." />
+            <EmptyState icon="chatbubble-outline" title={t('Sin comentarios')} message={t('Sé la primera persona en comentar.')} />
           }
         />
         {!!notice && (
@@ -240,7 +242,7 @@ export default function PostScreen() {
         <View style={styles.inputBar}>
           <TextInput
             style={styles.input}
-            placeholder="Escribe un comentario…"
+            placeholder={t('Escribe un comentario…')}
             placeholderTextColor={colors.textSecondary}
             selectionColor={colors.text}
             value={text}
@@ -253,7 +255,7 @@ export default function PostScreen() {
             disabled={!text.trim() || sending}
             style={[styles.send, (!text.trim() || sending) && styles.sendOff]}
             accessibilityRole="button"
-            accessibilityLabel="Enviar comentario"
+            accessibilityLabel={t('Enviar comentario')}
           >
             {sending ? <ActivityIndicator color={colors.onAccent} /> : <Ionicons name="arrow-up" size={20} color={colors.onAccent} />}
           </Pressable>

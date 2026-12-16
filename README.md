@@ -17,7 +17,7 @@ Construida con **React Native + Expo + TypeScript** y **Supabase** (plan gratuit
 | 8 | Perfiles y seguidores | ✅ |
 | 9 | Mensajería | ✅ |
 | 10 | Notificaciones | ✅ (avisos con la app cerrada: Fase 13) |
-| 11 | Seguridad y privacidad | 🟡 11.1 presencia y confirmaciones de lectura en prueba |
+| 11 | Seguridad y privacidad | 🟡 11.1 ✅ · 11.2 idiomas (es · en · pt) en prueba |
 | 12 | Pruebas y corrección de errores | ⏳ |
 | 13 | Preparación para publicar | ⏳ |
 

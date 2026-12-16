@@ -5,6 +5,7 @@ import { TOPICS } from '@/constants/topics';
 import { useSettings } from '@/context/SettingsContext';
 import type { AutoplayMode } from '@/types';
 import { spacing } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 const AUTOPLAY: { value: AutoplayMode; label: string }[] = [
   { value: 'always', label: 'Siempre' },
@@ -13,36 +14,37 @@ const AUTOPLAY: { value: AutoplayMode; label: string }[] = [
 ];
 
 export default function ContentScreen() {
+  const t = useT();
   const { settings: s, update } = useSettings();
 
-  const toggleInterest = (t: string) =>
-    update('interests', s.interests.includes(t) ? s.interests.filter((i) => i !== t) : [...s.interests, t]);
+  const toggleInterest = (topic: string) =>
+    update('interests', s.interests.includes(topic) ? s.interests.filter((i) => i !== topic) : [...s.interests, topic]);
 
   return (
     <Screen scroll>
-      <Header title="Contenido" />
+      <Header title={t('Contenido')} />
 
-      <SettingsSection title="Seguridad">
+      <SettingsSection title={t('Seguridad')}>
         <ToggleRow
-          label="Filtrar contenido sensible"
-          description="Oculta fotos y videos que puedan resultar ofensivos."
+          label={t('Filtrar contenido sensible')}
+          description={t('Oculta fotos y videos que puedan resultar ofensivos.')}
           value={s.sensitive_content_filter}
           onChange={(v) => update('sensitive_content_filter', v)}
         />
       </SettingsSection>
 
-      <SettingsSection title="Reproducir videos automáticamente">
-        <RadioGroup options={AUTOPLAY} value={s.autoplay_videos} onChange={(v) => update('autoplay_videos', v)} />
+      <SettingsSection title={t('Reproducir videos automáticamente')}>
+        <RadioGroup options={AUTOPLAY.map((o) => ({ ...o, label: t(o.label) }))} value={s.autoplay_videos} onChange={(v) => update('autoplay_videos', v)} />
       </SettingsSection>
 
-      <SettingsSection title="Temas de interés">
+      <SettingsSection title={t('Temas de interés')}>
         <ZText variant="caption" color="textSecondary" style={styles.help}>
-          Elige temas para personalizar Explorar y tu feed "Para ti".
+          {t('Elige temas para personalizar Explorar y tu feed "Para ti".')}
         </ZText>
         <View style={styles.topics}>
-          {TOPICS.map((t) => (
-            <View key={t} style={styles.topic}>
-              <Chip label={t} selected={s.interests.includes(t)} onPress={() => toggleInterest(t)} />
+          {TOPICS.map((topic) => (
+            <View key={topic} style={styles.topic}>
+              <Chip label={t(topic)} selected={s.interests.includes(topic)} onPress={() => toggleInterest(topic)} />
             </View>
           ))}
         </View>

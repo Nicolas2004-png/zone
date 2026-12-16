@@ -2,6 +2,7 @@
 // la app solo puede leerlas, marcarlas como leídas y borrarlas.
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { AppNotification, Profile } from '@/types';
+import { tr } from '@/i18n';
 
 export type NotificationSender = Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'>;
 export type NotificationItem = AppNotification & { sender: NotificationSender | null };
@@ -9,17 +10,17 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 const PAGE_SIZE = 30;
 const FIELDS = 'id, recipient_id, sender_id, type, reference_id, is_read, created_at';
-const NOT_CONFIGURED = { ok: false, error: 'ZONE no está conectada a Supabase.' } as const;
+const notConfigured = () => ({ ok: false, error: tr('ZONE no está conectada a Supabase.') }) as const;
 const GENERIC = 'No se pudieron cargar las notificaciones. Inténtalo de nuevo.';
 
 export const notificationService = {
   /** Más recientes primero; pasa `before` (created_at de la última cargada) para paginar. */
   async list(before?: string): Promise<Result<NotificationItem[]>> {
-    if (!isSupabaseConfigured) return NOT_CONFIGURED;
+    if (!isSupabaseConfigured) return notConfigured();
     let q = supabase.from('notifications').select(FIELDS).order('created_at', { ascending: false }).limit(PAGE_SIZE);
     if (before) q = q.lt('created_at', before);
     const { data, error } = await q;
-    if (error) return { ok: false, error: GENERIC };
+    if (error) return { ok: false, error: tr(GENERIC) };
     const rows = (data ?? []) as AppNotification[];
 
     const ids = [...new Set(rows.map((r) => r.sender_id))];

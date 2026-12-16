@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useT } from '@/i18n/useT';
 import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
 
 type Props = TextInputProps & {
@@ -8,6 +9,7 @@ type Props = TextInputProps & {
 
 /** Buscador con lupa y botón para borrar. */
 export function SearchBar({ value, onClear, style, ...rest }: Props) {
+  const t = useT();
   return (
     <View style={styles.box}>
       <Ionicons name="search" size={18} color={colors.textSecondary} />
@@ -22,7 +24,7 @@ export function SearchBar({ value, onClear, style, ...rest }: Props) {
         {...rest}
       />
       {!!value && onClear && (
-        <Pressable onPress={onClear} hitSlop={10} accessibilityLabel="Borrar búsqueda">
+        <Pressable onPress={onClear} hitSlop={10} accessibilityLabel={t('Borrar búsqueda')}>
           <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
         </Pressable>
       )}

@@ -2,6 +2,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Profile } from '@/types';
+import { useT } from '@/i18n/useT';
 import { colors, spacing } from '@/theme';
 import { formatCount } from '@/utils/format';
 import { Avatar } from './Avatar';
@@ -32,7 +33,8 @@ export function ProfileHeader({
   onPressFollowers,
   onPressFollowing,
 }: Props) {
-  const followLabel = followState === 'following' ? 'Siguiendo' : followState === 'requested' ? 'Solicitado' : 'Seguir';
+  const t = useT();
+  const followLabel = followState === 'following' ? t('Siguiendo') : followState === 'requested' ? t('Solicitado') : t('Seguir');
 
   return (
     <View style={styles.container}>
@@ -51,7 +53,7 @@ export function ProfileHeader({
             </ZText>
             {p.is_private && <Ionicons name="lock-closed" size={12} color={colors.textSecondary} style={styles.badge} />}
           </View>
-          {isMe && <ZButton title="Editar perfil" variant="outline" small onPress={onEdit} style={styles.edit} />}
+          {isMe && <ZButton title={t('Editar perfil')} variant="outline" small onPress={onEdit} style={styles.edit} />}
         </View>
       </View>
 
@@ -66,16 +68,16 @@ export function ProfileHeader({
             onPress={onFollow}
             style={styles.flex}
           />
-          <ZButton title="Mensaje" small variant="outline" onPress={onMessage} style={styles.flex} />
+          <ZButton title={t('Mensaje')} small variant="outline" onPress={onMessage} style={styles.flex} />
         </View>
       )}
 
       <View style={styles.stats}>
-        <Stat value={p.posts_count} label="Publicaciones" />
+        <Stat value={p.posts_count} label={t('Publicaciones')} />
         <View style={styles.sep} />
-        <Stat value={p.followers_count} label="Seguidores" onPress={onPressFollowers} />
+        <Stat value={p.followers_count} label={t('Seguidores')} onPress={onPressFollowers} />
         <View style={styles.sep} />
-        <Stat value={p.following_count} label="Siguiendo" onPress={onPressFollowing} />
+        <Stat value={p.following_count} label={t('Siguiendo')} onPress={onPressFollowing} />
       </View>
     </View>
   );

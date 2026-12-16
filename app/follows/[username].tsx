@@ -8,10 +8,12 @@ import { followService, type PersonItem } from '@/services/followService';
 import { profileService } from '@/services/profileService';
 import { colors, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { useT } from '@/i18n/useT';
 
 type Tab = 'followers' | 'following';
 
 export default function FollowsScreen() {
+  const t = useT();
   const params = useLocalSearchParams<{ username: string; tab?: Tab }>();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>(params.tab === 'following' ? 'following' : 'followers');
@@ -90,18 +92,18 @@ export default function FollowsScreen() {
       });
     const run = async () => {
       const r = following ? await followService.unfollow(person.id) : await followService.follow(person.id);
-      if (!r.ok) return ZAlert.alert('No se pudo completar', r.error);
+      if (!r.ok) return ZAlert.alert(t('No se pudo completar'), r.error);
       // Cuenta privada: queda "solicitado", no "siguiendo"
       if (!following && 'state' in r && r.state === 'requested') {
-        ZAlert.alert('Solicitud enviada', `@${person.username} debe aceptar tu solicitud.`);
+        ZAlert.alert(t('Solicitud enviada'), t('@{username} debe aceptar tu solicitud.', { username: person.username }));
         return;
       }
       apply(!following);
     };
     if (following) {
-      ZAlert.alert(`¿Dejar de seguir a @${person.username}?`, undefined, [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Dejar de seguir', style: 'destructive', onPress: run },
+      ZAlert.alert(t('¿Dejar de seguir a @{username}?', { username: person.username }), undefined, [
+        { text: t('Cancelar'), style: 'cancel' },
+        { text: t('Dejar de seguir'), style: 'destructive', onPress: run },
       ]);
     } else void run();
   };
@@ -119,14 +121,14 @@ export default function FollowsScreen() {
       </View>
       <SegmentedTabs
         tabs={[
-          { key: 'followers', label: 'Seguidores' },
-          { key: 'following', label: 'Siguiendo' },
+          { key: 'followers', label: t('Seguidores') },
+          { key: 'following', label: t('Siguiendo') },
         ]}
         active={tab}
         onChange={setTab}
       />
       <View style={[styles.pad, styles.search]}>
-        <SearchBar placeholder="Buscar en esta lista..." value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar placeholder={t('Buscar en esta lista...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
       </View>
       {loading && !denied ? (
         <ActivityIndicator color={colors.text} style={styles.loader} />
@@ -141,21 +143,21 @@ export default function FollowsScreen() {
             <UserRow
               user={item}
               onPress={() => router.push(`/user/${item.username}`)}
-              actionLabel={item.id === user?.id ? undefined : mine.has(item.id) ? 'Siguiendo' : 'Seguir'}
+              actionLabel={item.id === user?.id ? undefined : mine.has(item.id) ? t('Siguiendo') : t('Seguir')}
               actionVariant={mine.has(item.id) ? 'outline' : 'primary'}
               onAction={() => toggle(item)}
             />
           )}
           ListEmptyComponent={
             denied ? (
-              <EmptyState icon="person-outline" title="Usuario no disponible" />
+              <EmptyState icon="person-outline" title={t('Usuario no disponible')} />
             ) : query ? (
-              <EmptyState icon="search-outline" title="Sin resultados" message="Prueba con otro nombre." />
+              <EmptyState icon="search-outline" title={t('Sin resultados')} message={t('Prueba con otro nombre.')} />
             ) : (
               <EmptyState
                 icon="people-outline"
-                title={tab === 'followers' ? 'Sin seguidores todavía' : 'No sigue a nadie todavía'}
-                message="Si la cuenta es privada, solo la ven quienes la siguen."
+                title={tab === 'followers' ? t('Sin seguidores todavía') : t('No sigue a nadie todavía')}
+                message={t('Si la cuenta es privada, solo la ven quienes la siguen.')}
               />
             )
           }

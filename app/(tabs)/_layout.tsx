@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSettings } from '@/context/SettingsContext';
 import { colors, fonts } from '@/theme';
+import { useT } from '@/i18n/useT';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -15,6 +16,7 @@ const tabIcon =
 
 export default function TabsLayout() {
   const { settings } = useSettings();
+  const t = useT();
   return (
     <Tabs
       screenOptions={{
@@ -31,14 +33,14 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: 'Inicio', tabBarIcon: tabIcon('home', 'home-outline') }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explorar', tabBarIcon: tabIcon('compass', 'compass-outline') }} />
-      <Tabs.Screen name="create" options={{ title: 'Crear', tabBarIcon: tabIcon('add-circle', 'add-circle-outline') }} />
+      <Tabs.Screen name="home" options={{ title: t('Inicio'), tabBarIcon: tabIcon('home', 'home-outline') }} />
+      <Tabs.Screen name="explore" options={{ title: t('Explorar'), tabBarIcon: tabIcon('compass', 'compass-outline') }} />
+      <Tabs.Screen name="create" options={{ title: t('Crear'), tabBarIcon: tabIcon('add-circle', 'add-circle-outline') }} />
       <Tabs.Screen
         name="messages"
-        options={{ title: 'Mensajes', tabBarIcon: tabIcon('chatbubble-ellipses', 'chatbubble-ellipses-outline') }}
+        options={{ title: t('Mensajes'), tabBarIcon: tabIcon('chatbubble-ellipses', 'chatbubble-ellipses-outline') }}
       />
-      <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: t('Perfil'), tabBarIcon: tabIcon('person', 'person-outline') }} />
     </Tabs>
   );
 }
