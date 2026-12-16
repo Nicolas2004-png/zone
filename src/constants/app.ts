@@ -1,3 +1,3 @@
 // Datos generales de ZONE.
-// TODO (Fase 13): escribe aquí el correo real de soporte de ZONE.
-export const SUPPORT_EMAIL = '';
+// Correo de soporte que se muestra en Configuración → Ayuda.
+export const SUPPORT_EMAIL = 'mcnicolas2004@gmail.com';
