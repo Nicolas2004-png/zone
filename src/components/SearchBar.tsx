@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
 import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
+import { scaleText } from '@/theme/textScale';
 
 type Props = TextInputProps & {
   onClear?: () => void;
@@ -20,7 +21,7 @@ export function SearchBar({ value, onClear, style, ...rest }: Props) {
         autoCapitalize="none"
         autoCorrect={false}
         value={value}
-        style={[styles.input, style]}
+        style={scaleText([styles.input, style])}
         {...rest}
       />
       {!!value && onClear && (

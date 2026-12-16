@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSettings } from '@/context/SettingsContext';
 import { colors, fonts } from '@/theme';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -29,7 +30,7 @@ export default function TabsLayout() {
           borderTopColor: colors.divider,
           borderTopWidth: 1,
         },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
+        tabBarLabelStyle: scaleText({ fontFamily: fonts.medium, fontSize: 11 }),
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

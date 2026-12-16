@@ -11,6 +11,7 @@ import type { Comment, Post, Profile } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 type CommentItem = Comment & { author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'> };
 
@@ -241,7 +242,7 @@ export default function PostScreen() {
         )}
         <View style={styles.inputBar}>
           <TextInput
-            style={styles.input}
+            style={scaleText(styles.input)}
             placeholder={t('Escribe un comentario…')}
             placeholderTextColor={colors.textSecondary}
             selectionColor={colors.text}

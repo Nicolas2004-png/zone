@@ -7,6 +7,7 @@ import {
 import { useT } from '@/i18n/useT';
 import { colors, fonts, spacing } from '@/theme';
 import { ZText } from './ZText';
+import { scaleText } from '@/theme/textScale';
 
 type Props = {
   onSend: (text: string) => void;
@@ -68,7 +69,7 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice,
         )}
         <View style={styles.field}>
           <TextInput
-            style={styles.input}
+            style={scaleText(styles.input)}
             placeholder={t('Escribe un mensaje...')}
             placeholderTextColor={colors.textSecondary}
             selectionColor={colors.text}

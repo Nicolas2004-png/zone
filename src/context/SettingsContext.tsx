@@ -8,6 +8,7 @@ import { settingsService } from '@/services/settingsService';
 import type { UserSettings } from '@/types';
 import { ZAlert } from '@/components/ZAlert';
 import { setLanguage, tr } from '@/i18n';
+import { setTextScale } from '@/theme/textScale';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   is_private: false,
@@ -45,6 +46,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const current = useRef(settings);
   current.current = settings;
+  setTextScale(settings.text_size);
   setLanguage(settings.language); // antes de pintar los hijos, para que todos usen el idioma actual
 
   // Cargar al iniciar sesión; volver a valores por defecto al cerrarla.

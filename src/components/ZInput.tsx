@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
 import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
 import { ZText } from './ZText';
+import { scaleText } from '@/theme/textScale';
 
 type Props = TextInputProps & {
   icon?: keyof typeof Ionicons.glyphMap;
@@ -43,7 +44,7 @@ export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest 
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, style]}
+          style={scaleText([styles.input, style])}
         />
         {password && (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={t('Mostrar contraseña')}>

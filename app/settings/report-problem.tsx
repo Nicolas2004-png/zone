@@ -4,6 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Chip, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 const CATEGORIES = ['Error de la app', 'Cuenta', 'Mensajes', 'Publicaciones', 'Seguridad', 'Otro'];
 const MAX = 1000;
@@ -44,7 +45,7 @@ export default function ReportProblemScreen() {
         {t('DESCRIPCIÓN')}
       </ZText>
       <TextInput
-        style={styles.input}
+        style={scaleText(styles.input)}
         placeholder={t('¿Qué estabas haciendo cuando ocurrió?')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}

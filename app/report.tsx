@@ -9,6 +9,7 @@ import type { ReportTarget } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 const TITLES: Record<string, string> = {
   post: 'Reportar publicación',
@@ -50,7 +51,7 @@ export default function ReportScreen() {
         {t('Detalles (opcional)')}
       </ZText>
       <TextInput
-        style={styles.input}
+        style={scaleText(styles.input)}
         placeholder={t('Cuéntanos qué pasó…')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}

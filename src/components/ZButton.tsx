@@ -1,4 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { scaleText } from '@/theme/textScale';
+import { useSettings } from '@/context/SettingsContext';
 import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'danger';
@@ -21,6 +23,7 @@ type Props = {
  * - danger: borde rojo (eliminar cuenta)
  */
 export function ZButton({ title, onPress, variant = 'primary', loading, disabled, small, style }: Props) {
+  useSettings();
   const isDisabled = disabled || loading;
   const textColor = variant === 'primary' ? colors.buttonPrimaryText : variant === 'danger' ? colors.danger : colors.text;
 
@@ -40,7 +43,7 @@ export function ZButton({ title, onPress, variant = 'primary', loading, disabled
       {loading ? (
         <ActivityIndicator color={textColor} />
       ) : (
-        <Text style={[styles.text, small && styles.smallText, { color: textColor }]}>{title}</Text>
+        <Text style={scaleText([styles.text, small && styles.smallText, { color: textColor }])}>{title}</Text>
       )}
     </Pressable>
   );

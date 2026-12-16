@@ -9,6 +9,7 @@ import { profileService } from '@/services/profileService';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { normalizeUsername, validateDisplayName, validateUsername } from '@/utils/validation';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 const BIO_MAX = 150;
 
@@ -111,7 +112,7 @@ export default function EditProfileScreen() {
       />
       <Label text={t('Biografía')} />
       <TextInput
-        style={styles.bio}
+        style={scaleText(styles.bio)}
         placeholder={t('Cuéntale al mundo sobre ti')}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}

@@ -13,6 +13,7 @@ import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
+import { scaleText } from '@/theme/textScale';
 
 const MAX_LENGTH = 2200;
 const MAX_VIDEO_SECONDS = 30;
@@ -89,7 +90,7 @@ export default function CreateScreen() {
       <View style={styles.editor}>
         <Avatar uri={profile?.photo_url} size={40} />
         <TextInput
-          style={styles.input}
+          style={scaleText(styles.input)}
           placeholder={t('¿Qué estás pensando?')}
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.text}
