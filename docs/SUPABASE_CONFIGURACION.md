@@ -37,10 +37,10 @@ Ve a **Authentication → Emails → Templates**.
 
 ```html
 <div style="background:#000;padding:40px 24px;font-family:Arial,Helvetica,sans-serif;text-align:center">
-  <div style="font-family:Georgia,'Times New Roman',serif;color:#fff;font-size:64px;line-height:1">Z</div>
-  <div style="font-family:Georgia,'Times New Roman',serif;color:#fff;font-size:12px;letter-spacing:8px;margin-top:4px">ZONE</div>
+  <div style="font-family:Arial,Helvetica,sans-serif;color:#39FF88;font-size:64px;font-weight:800;line-height:1">Z</div>
+  <div style="font-family:Arial,Helvetica,sans-serif;color:#fff;font-size:12px;font-weight:bold;letter-spacing:8px;margin-top:4px">ZONE</div>
   <p style="color:#fff;font-size:16px;margin-top:32px">Tu código de verificación es:</p>
-  <p style="color:#fff;font-size:36px;letter-spacing:10px;font-weight:bold;margin:16px 0">{{ .Token }}</p>
+  <p style="color:#39FF88;font-size:36px;letter-spacing:10px;font-weight:bold;margin:16px 0">{{ .Token }}</p>
   <p style="color:#8E8E93;font-size:13px">Escríbelo en la app para activar tu cuenta.<br>Si no creaste una cuenta en ZONE, ignora este correo.</p>
 </div>
 ```
@@ -53,15 +53,19 @@ Ve a **Authentication → Emails → Templates**.
 
 ```html
 <div style="background:#000;padding:40px 24px;font-family:Arial,Helvetica,sans-serif;text-align:center">
-  <div style="font-family:Georgia,'Times New Roman',serif;color:#fff;font-size:64px;line-height:1">Z</div>
-  <div style="font-family:Georgia,'Times New Roman',serif;color:#fff;font-size:12px;letter-spacing:8px;margin-top:4px">ZONE</div>
+  <div style="font-family:Arial,Helvetica,sans-serif;color:#39FF88;font-size:64px;font-weight:800;line-height:1">Z</div>
+  <div style="font-family:Arial,Helvetica,sans-serif;color:#fff;font-size:12px;font-weight:bold;letter-spacing:8px;margin-top:4px">ZONE</div>
   <p style="color:#fff;font-size:16px;margin-top:32px">Tu código para crear una contraseña nueva es:</p>
-  <p style="color:#fff;font-size:36px;letter-spacing:10px;font-weight:bold;margin:16px 0">{{ .Token }}</p>
+  <p style="color:#39FF88;font-size:36px;letter-spacing:10px;font-weight:bold;margin:16px 0">{{ .Token }}</p>
   <p style="color:#8E8E93;font-size:13px">Si no lo pediste, ignora este correo: tu contraseña no cambiará.</p>
 </div>
 ```
 
 Pulsa **Save** en cada plantilla.
+
+> Si al crear un proyecto nuevo (o si lo restauras) los correos llegan con el remitente
+> **"Supabase Auth"** y el diseño básico, es porque estas plantillas y el SMTP no se copian
+> entre proyectos: hay que volver a pegarlas y a configurar el SMTP (secciones 3 y 5).
 
 ## 4. Límite de correos del plan gratuito
 
@@ -74,3 +78,20 @@ conectaremos un servicio SMTP gratuito (por ejemplo Brevo, 300 correos/día grat
 en **Authentication → Emails → SMTP Settings**.
 
 Para invitar a alguien a probar mientras tanto: **Organization → Team → Invite** con su correo.
+
+## 5. Remitente "ZONE" con Gmail (SMTP propio)
+
+El nombre del remitente solo se puede cambiar con SMTP propio. En **Authentication → Emails → SMTP Settings**:
+
+| Campo | Valor |
+|---|---|
+| Enable custom SMTP | Activado |
+| Sender email | tu Gmail (el mismo del usuario SMTP) |
+| Sender name | `ZONE` |
+| Host | `smtp.gmail.com` |
+| Port number | `465` |
+| Username | tu Gmail completo |
+| Password | la **contraseña de aplicación** de Google (16 letras, sin espacios) |
+
+La contraseña de aplicación se crea en tu cuenta de Google → Seguridad → Verificación en 2 pasos → Contraseñas de aplicaciones.
+**Nunca la compartas con nadie ni la guardes en GitHub.**
