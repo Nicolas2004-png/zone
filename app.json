@@ -43,6 +43,12 @@
           "microphonePermission": "ZONE necesita el micrófono para grabar notas de voz."
         }
       ]
-    ]
+    ],
+    "owner": "nicolas200423",
+    "extra": {
+      "eas": {
+        "projectId": "791c8105-8547-4870-920d-56915cce8a7a"
+      }
+    }
   }
 }
