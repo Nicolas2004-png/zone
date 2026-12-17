@@ -11,13 +11,16 @@ La web está en la carpeta `web/` (HTML + CSS, sin instalar nada).
 
 Desde entonces, cada `git push` a `main` actualiza la web sola.
 
-## Cuando compiles una versión nueva del APK
-1. Copia el enlace que muestra `npx eas-cli build`.
-2. Pégalo en `web/config.js` (`apkUrl`), haz commit y push.
+## Cuando compiles una versión nueva del APK (descarga directa)
+El botón «Descargar para Android» baja el archivo directo desde **GitHub Releases**.
+1. Compila: `npx eas-cli build -p android --profile preview`.
+2. Abre el enlace de la compilación en tu PC y descarga el `.apk`. Renómbralo **`zone.apk`**.
+3. En https://github.com/Nicolas2004-png/zone/releases → **Draft a new release**.
+4. Pon una etiqueta (ej. `v1.0.1`), un título, arrastra `zone.apk` a «Attach binaries» y pulsa **Publish release**.
+5. Listo: la web ya entrega esa versión (`releases/latest/download/zone.apk`). No hay que cambiar nada en `web/`.
 
 ## Si cambias los textos legales de la app
 Desde la carpeta `zone`: `node web/generar-legal.mjs` y haz commit de los dos HTML generados.
 
 ## Pendiente antes de promocionar en serio
 - Revisión legal de los textos (hoy son borrador).
-- Enlace de descarga directo al `.apk` (el actual abre la página de la compilación en Expo).

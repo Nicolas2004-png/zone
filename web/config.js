@@ -1,6 +1,7 @@
-// Único lugar que cambias cuando compilas una versión nueva de la app.
-// apkUrl: enlace de descarga de la compilación (lo muestra `npx eas-cli build` al terminar).
+// Configuración de la web.
+// apkUrl apunta SIEMPRE a la última versión publicada en GitHub (Releases), siempre que el archivo se llame zone.apk.
+// Así no hay que tocar este archivo al sacar versiones nuevas.
 var ZONE_CONFIG = {
-  apkUrl: 'https://expo.dev/accounts/nicolas200423/projects/zone/builds/98f928c1-5a74-495e-9a7f-70668911083b',
+  apkUrl: 'https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk',
   email: 'mcnicolas2004@gmail.com'
 };
