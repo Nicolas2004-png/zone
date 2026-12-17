@@ -1,4 +1,4 @@
-# Zona de confort — diseño (borrador para aprobar)
+# Zona de confort — diseño (aprobado)
 
 ## Idea
 Una pestaña nueva de ZONE para compartir ideas y arte de todo tipo. Lo que se publica ahí **también aparece en el feed normal** (es la misma publicación, solo que "etiquetada" con una categoría).
@@ -38,7 +38,13 @@ Dibujo y pintura · Fotografía · Escritura · Música · Manualidades · Ideas
 - Z.6 Aviso de versión nueva dentro de la app
 - Luego: compilar APK nuevo, subir release, promoción.
 
-## Decisiones pendientes
-1. ¿Seis pestañas en la barra o reemplazar/mover alguna?
-2. ¿Música en esta actualización (Z.5) o después?
-3. Nombre de la pestaña (propuesta: "Zona").
+## Decisiones aprobadas
+1. **Menú lateral (hamburguesa)** para no apretar la barra inferior. Barra: Inicio · Zona · Crear · Mensajes · Perfil. Menú lateral: Explorar, Guardados, Configuración, Ayuda (Explorar no se elimina: solo cambia de lugar).
+2. **Música** queda para una actualización posterior.
+3. La pestaña se llama **Zona**.
+
+## Reglas de contenido (derechos de autor y arte explícito)
+- **Originalidad:** para publicar en Zona hay que marcar «Esta obra es mía o tengo permiso para compartirla». La base de datos rechaza la publicación si no se marca (`comfort_original`).
+- **Motivo de reporte nuevo:** «Contenido robado / sin permiso» (`copyright`). Ya existía «Contenido sexual» (`nudity`) para arte explícito.
+- **Términos:** se agregarán reglas específicas de Zona (solo obras propias o con permiso; prohibido el contenido sexual explícito).
+- **Límite honesto:** con el plan gratuito no hay detección automática de plagio ni de imágenes explícitas. La moderación se hace con reportes, y quien administra revisa y elimina desde Supabase (tabla `reports`). Mejora futura posible: ocultar automáticamente una obra al recibir varios reportes.
