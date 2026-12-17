@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZONE — Descarga la app para Android</title>
+<meta name="description" content="ZONE es una red social minimalista para compartir fotos, videos y mensajes. Descarga gratis el APK para Android.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="ZONE — Tu espacio, a tu manera">
+<meta property="og:description" content="Red social minimalista. Descarga gratis para Android.">
+<meta property="og:image" content="og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="#"><img src="icon.png" alt="">ZONE</a></header>
+
+  <main>
+    <div class="hero">
+      <img class="logo" src="icon.png" alt="Icono de ZONE">
+      <h1>Tu espacio,<br><em>a tu manera.</em></h1>
+      <p class="lead">Una red social minimalista y oscura para compartir fotos, videos y mensajes con quien tú quieras.</p>
+      <a class="btn" id="download" href="#">Descargar para Android</a>
+      <p class="note">Gratis · Sin anuncios · Android 7 o superior</p>
+    </div>
+
+    <section id="instalar">
+      <h2>Cómo instalarla <span>en 1 minuto</span></h2>
+      <div class="steps">
+        <div class="step"><b>Descarga el archivo</b><p>Toca el botón verde desde tu teléfono Android y descarga el archivo APK.</p></div>
+        <div class="step"><b>Permite la instalación</b><p>Android te pedirá permiso para instalar desde tu navegador. Actívalo solo para ese navegador.</p></div>
+        <div class="step"><b>Instala y abre ZONE</b><p>Si Play Protect avisa de una app no verificada, elige «Instalar de todos modos». Es normal: ZONE aún no está en Google Play.</p></div>
+        <div class="step"><b>Crea tu cuenta</b><p>Te enviamos un código de 6 dígitos a tu correo y listo.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Qué puedes <span>hacer</span></h2>
+      <div class="grid">
+        <div class="card"><b>Publicar</b><p>Comparte fotos, videos y textos con público o solo con tus seguidores.</p></div>
+        <div class="card"><b>Conversar</b><p>Mensajes, grupos, fotos, videos y notas de voz.</p></div>
+        <div class="card"><b>Tu privacidad</b><p>Cuenta privada, bloqueos, y tú decides si se ve tu estado en línea.</p></div>
+        <div class="card"><b>A tu medida</b><p>Español o inglés, y tamaño de letra ajustable.</p></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Preguntas <span>frecuentes</span></h2>
+      <details><summary>¿Es segura?</summary><p>Tus datos viajan cifrados y cada cuenta solo accede a lo suyo. Puedes eliminar tu cuenta y todos tus datos desde Configuración. Lee la <a href="privacidad.html">política de privacidad</a>.</p></details>
+      <details><summary>¿Por qué no está en Google Play?</summary><p>ZONE está en etapa temprana y se distribuye directamente. Más adelante podría llegar a la tienda.</p></details>
+      <details><summary>¿Cuesta algo?</summary><p>No. ZONE es gratis y no muestra anuncios.</p></details>
+      <details><summary>¿Y en iPhone?</summary><p>Todavía no. La versión para iOS llegará después.</p></details>
+      <details><summary>Algo no funciona</summary><p>Escríbenos a <a id="mail" href="#"></a> y te ayudamos.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a id="mail2" href="#">Contacto</a>
+    <p style="margin-top:14px">© 2026 ZONE</p>
+  </footer>
+</div>
+<script src="config.js"></script>
+<script>
+  document.getElementById('download').href = ZONE_CONFIG.apkUrl;
+  ['mail','mail2'].forEach(function(id){var a=document.getElementById(id);a.href='mailto:'+ZONE_CONFIG.email;if(id==='mail')a.textContent=ZONE_CONFIG.email;});
+</script>
+</body>
+</html>
