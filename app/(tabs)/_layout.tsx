@@ -1,4 +1,4 @@
-// Barra inferior: Inicio · Explorar · Crear · Mensajes · Perfil (como en los diseños).
+// Barra inferior: Inicio · Zona · Crear · Mensajes · Perfil. Explorar sigue disponible desde la lupa del Inicio y el menú lateral.
 import { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,7 +35,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="home" options={{ title: t('Inicio'), tabBarIcon: tabIcon('home', 'home-outline') }} />
-      <Tabs.Screen name="explore" options={{ title: t('Explorar'), tabBarIcon: tabIcon('compass', 'compass-outline') }} />
+      <Tabs.Screen name="comfort" options={{ title: t('Zona'), tabBarIcon: tabIcon('sparkles', 'sparkles-outline') }} />
+      <Tabs.Screen name="explore" options={{ href: null }} />
       <Tabs.Screen name="create" options={{ title: t('Crear'), tabBarIcon: tabIcon('add-circle', 'add-circle-outline') }} />
       <Tabs.Screen
         name="messages"

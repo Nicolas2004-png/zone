@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, ZButton, ZoneLogo, ZText } from '@/components';
+import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useUnreadCount } from '@/hooks/useNotifications';
 import { useFeed } from '@/hooks/useFeed';
@@ -30,6 +30,7 @@ const EMPTY: Record<FeedTab, { title: string; message: string }> = {
 export default function HomeScreen() {
   const t = useT();
   const [tab, setTab] = useState<FeedTab>('for_you');
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, profile } = useAuth();
   const feed = useFeed(tab, user?.id);
   const unread = useUnreadCount(user?.id);
@@ -77,7 +78,10 @@ export default function HomeScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.header}>
-        <ZoneLogo wordmarkOnly size={34} />
+        <View style={styles.headerLeft}>
+          <IconButton name="menu-outline" label={t('Menú')} onPress={() => setMenuOpen(true)} />
+          <ZoneLogo wordmarkOnly size={34} />
+        </View>
         <View style={styles.headerIcons}>
           <IconButton name="search-outline" label={t('Buscar')} onPress={() => router.push('/explore')} />
           <IconButton name="notifications-outline" label={t('Notificaciones')} badge={unread.count} onPress={() => router.push('/notifications')} />
@@ -134,6 +138,7 @@ export default function HomeScreen() {
         }
         showsVerticalScrollIndicator={false}
       />
+      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </Screen>
   );
 }
@@ -146,6 +151,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
   },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headerIcons: { flexDirection: 'row', gap: spacing.lg },
   composer: {
     flexDirection: 'row',

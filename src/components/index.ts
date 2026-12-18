@@ -32,3 +32,5 @@ export * from './PostGrid';
 export * from './PhasePlaceholder';
 export * from './ZAlert';
 export * from './LegalDocument';
+export * from './ComfortCard';
+export * from './SideMenu';

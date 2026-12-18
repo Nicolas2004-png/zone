@@ -18,11 +18,12 @@ Dibujo y pintura · Fotografía · Escritura · Música · Manualidades · Ideas
 - Música: necesita publicaciones de **audio** (nuevo tipo de archivo). Se puede dejar para una 2.ª etapa.
 
 ## Lo que verá el usuario
-1. **Pestaña "Zona"** en la barra inferior (queda: Inicio · Explorar · Crear · Zona · Mensajes · Perfil).
-2. Arriba, chips de categorías para filtrar ("Todo", "Dibujo", "Música"...).
-3. Lista de publicaciones de esa categoría, de lo más reciente a lo más nuevo, respetando privacidad (públicas, o de seguidores si los sigues).
-4. En **Crear**: un interruptor "Compartir también en Zona de confort" que, al activarlo, pide elegir la categoría.
-5. Las categorías aparecen como etiqueta en la tarjeta de la publicación.
+1. **Pestaña "Zona"** en la barra inferior: Inicio · Zona · Crear · Mensajes · Perfil. Explorar sigue disponible desde la lupa del Inicio y desde el menú lateral.
+2. **Feed propio, con color:** cada categoría tiene su color (Dibujo rosa, Fotografía azul, Escritura ámbar, Manualidades violeta, Ideas turquesa, Otro verde). Las tarjetas son más grandes, redondeadas y teñidas con el color de su categoría. En escritura e ideas el texto es la obra, en letra grande.
+3. **Chips de categoría** arriba para filtrar ("Todo", "Dibujo y pintura"...).
+4. **Botón "+ Compartir"** abre una pantalla aparte, "Nueva obra": se elige la categoría en tarjetas de color, se agrega texto/foto/video, se elige quién la ve y se declara que la obra es propia o con permiso. La obra también aparece en el feed de Inicio con una etiqueta de su color.
+5. **Crear** (publicación normal) no cambia.
+6. **Menú lateral** (icono de hamburguesa en el Inicio): Explorar, Notificaciones, Configuración, Ayuda y soporte, Acerca de ZONE, y acceso al perfil.
 
 ## Cambios técnicos
 - **Base de datos (migración 012):** columna `comfort_category` en `posts` (valores permitidos con `check`), índice por categoría y fecha. Se actualizan las funciones que crean y listan publicaciones. Sin dato falso: todo lo existente queda como "sin categoría".
@@ -30,10 +31,10 @@ Dibujo y pintura · Fotografía · Escritura · Música · Manualidades · Ideas
 - **Seguridad:** la categoría pasa por las mismas reglas (RLS) que la publicación; la validación de valores se hace en la base de datos, no solo en la app.
 
 ## Fases
-- Z.1 Base de datos + pruebas SQL
-- Z.2 Selector en Crear + etiqueta en tarjetas
-- Z.3 Pestaña Zona con filtros
-- Z.4 Idiomas y pruebas automáticas
+- Z.1 Base de datos + pruebas SQL ✅
+- Z.2 Compartir en Zona + etiqueta en tarjetas ✅
+- Z.3 Pestaña Zona (feed con color), pantalla Nueva obra y menú lateral ✅
+- Z.4 Idiomas y pruebas automáticas ✅ (incluidos en cada fase)
 - Z.5 (opcional) Publicaciones de audio para la categoría Música
 - Z.6 Aviso de versión nueva dentro de la app
 - Luego: compilar APK nuevo, subir release, promoción.

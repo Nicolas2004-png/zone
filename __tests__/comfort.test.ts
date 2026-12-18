@@ -1,4 +1,4 @@
-import { COMFORT_CATEGORIES, canShareInZone, comfortInfo } from '@/constants/comfort';
+import { COMFORT_CATEGORIES, canShareInZone, comfortInfo, tint } from '@/constants/comfort';
 import { en, pt } from '@/i18n/dict/comfort';
 import { setLanguage, tr } from '@/i18n';
 
@@ -9,6 +9,17 @@ describe('Zona de confort', () => {
     expect(COMFORT_CATEGORIES.map((c) => c.value).sort()).toEqual(
       ['crafts', 'drawing', 'ideas', 'other', 'photography', 'writing'],
     );
+  });
+
+  test('cada categoría tiene un color propio y válido', () => {
+    const colors = COMFORT_CATEGORIES.map((c) => c.color);
+    for (const c of colors) expect(c).toMatch(/^#[0-9A-F]{6}$/i);
+    expect(new Set(colors).size).toBe(colors.length);
+  });
+
+  test('tint convierte un color hex en rgba', () => {
+    expect(tint('#FF6B9D', 0.12)).toBe('rgba(255,107,157,0.12)');
+    expect(tint('#000000', 1)).toBe('rgba(0,0,0,1)');
   });
 
   test('comfortInfo', () => {

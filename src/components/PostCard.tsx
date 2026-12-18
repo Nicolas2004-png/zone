@@ -2,7 +2,7 @@ import { memo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { comfortInfo } from '@/constants/comfort';
+import { comfortInfo, tint } from '@/constants/comfort';
 import type { Post } from '@/types';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -83,9 +83,9 @@ function PostCardBase({
       </View>
 
       {!!comfort && (
-        <View style={styles.zoneTag}>
-          <Ionicons name={comfort.icon} size={13} color={colors.accent} />
-          <ZText variant="small" style={styles.zoneTagText}>
+        <View style={[styles.zoneTag, { backgroundColor: tint(comfort.color, 0.14) }]}>
+          <Ionicons name={comfort.icon} size={13} color={comfort.color} />
+          <ZText variant="small" style={[styles.zoneTagText, { color: comfort.color }]}>
             {t('Zona')} · {t(comfort.label)}
           </ZText>
         </View>
