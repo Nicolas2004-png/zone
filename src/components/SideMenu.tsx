@@ -1,6 +1,7 @@
 // Menú lateral (hamburguesa): accesos secundarios para que la barra inferior no quede apretada.
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Modal, Pressable, StyleSheet, View } from 'react-native';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -87,7 +88,7 @@ export function SideMenu({ visible, onClose }: { visible: boolean; onClose: () =
           </View>
 
           <ZText variant="small" color="textMuted" style={styles.version}>
-            ZONE
+            ZONE · v{Constants.expoConfig?.version ?? ''}
           </ZText>
         </Animated.View>
       </View>
@@ -112,5 +113,5 @@ const styles = StyleSheet.create({
   list: { flex: 1, marginTop: spacing.lg },
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: spacing.md, borderRadius: radius.md },
   itemText: { marginLeft: spacing.lg, fontFamily: fonts.medium },
-  version: { textAlign: 'center', letterSpacing: 3 },
+  version: { textAlign: 'center', letterSpacing: 2 },
 });
