@@ -7,6 +7,7 @@ import { useT } from '@/i18n/useT';
 import { formatMessageTime } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { ZText } from './ZText';
+import { VerifiedBadge } from './VerifiedBadge';
 
 type Props = {
   conversation: ConversationPreview;
@@ -31,7 +32,7 @@ function ConversationRowBase({ conversation: c, onPress, onLongPress }: Props) {
           <ZText variant="heading" numberOfLines={1} style={styles.title}>
             {c.title}
           </ZText>
-          {c.is_verified && <Ionicons name="checkmark-circle" size={15} color={colors.text} style={styles.badge} />}
+          {c.is_verified && <VerifiedBadge size={15} style={styles.badge} />}
           {c.muted && <Ionicons name="notifications-off-outline" size={15} color={colors.textSecondary} style={styles.badge} />}
           {c.type === 'group' && (
             <Ionicons name="people-outline" size={15} color={colors.textSecondary} style={styles.badge} />

@@ -17,6 +17,7 @@ export const colors = {
   buttonPrimary: '#39FF88',
   buttonPrimaryText: '#02150A',
   online: '#39FF88',
+  verified: '#3D9BFF', // Z azul de las cuentas verificadas
   danger: '#FF453A', // solo para acciones destructivas (eliminar cuenta)
 } as const;
 

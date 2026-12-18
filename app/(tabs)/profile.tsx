@@ -64,7 +64,6 @@ export default function MyProfileScreen() {
       <View style={styles.header}>
         <ZoneLogo wordmarkOnly size={34} />
         <View style={styles.icons}>
-          <IconButton name="settings-outline" label={t('Configuración')} onPress={() => router.push('/settings')} />
           <IconButton name="share-outline" label={t('Compartir perfil')} />
         </View>
       </View>

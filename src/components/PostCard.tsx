@@ -13,6 +13,7 @@ import { IconButton } from './IconButton';
 import { InlineVideo } from './InlineVideo';
 import { LikeButton } from './LikeButton';
 import { ZText } from './ZText';
+import { VerifiedBadge } from './VerifiedBadge';
 
 type Props = {
   post: Post;
@@ -71,7 +72,7 @@ function PostCardBase({
                 {author?.username ?? ''}
               </ZText>
               {author?.is_verified && (
-                <Ionicons name="checkmark-circle" size={14} color={colors.text} style={styles.verified} />
+                <VerifiedBadge size={14} style={styles.verified} />
               )}
             </View>
             <ZText variant="caption" color="textSecondary">

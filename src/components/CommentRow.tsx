@@ -9,6 +9,7 @@ import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
 import { LikeButton } from './LikeButton';
 import { ZText } from './ZText';
+import { VerifiedBadge } from './VerifiedBadge';
 
 type Props = {
   comment: Comment & { author?: Pick<Profile, 'username' | 'photo_url' | 'is_verified'> };
@@ -32,7 +33,7 @@ function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props
             {comment.author?.username ?? ''}
           </ZText>
           {comment.author?.is_verified && (
-            <Ionicons name="checkmark-circle" size={13} color={colors.text} style={styles.verified} />
+            <VerifiedBadge size={13} style={styles.verified} />
           )}
           <ZText variant="caption" color="textSecondary" style={styles.time}>
             {timeAgo(comment.created_at)}

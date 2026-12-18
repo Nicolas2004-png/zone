@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 import { colors } from '@/theme';
 import { ZAlertHost } from '@/components/ZAlert';
+import { UpdateGate } from '@/components/UpdateGate';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { usePresence } from '@/hooks/usePresence';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
@@ -53,6 +54,8 @@ function RootNavigator() {
   if (initializing) return null;
 
   return (
+    <>
+      <UpdateGate enabled={signedIn} />
     <Stack
       screenOptions={{
         headerShown: false,
@@ -81,5 +84,6 @@ function RootNavigator() {
         <Stack.Screen name="report" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }

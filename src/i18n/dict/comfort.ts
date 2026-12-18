@@ -27,6 +27,12 @@ export const en: Record<string, string> = {
   'Tu obra': 'Your work',
   'Tu obra también aparecerá en el feed de Inicio.': 'Your work will also appear in the Home feed.',
   '¿Qué vas a compartir?': 'What will you share?',
+  'Actualizar ahora': 'Update now',
+  'Cuenta verificada': 'Verified account',
+  'Esta actualización es necesaria para seguir usando ZONE.': 'This update is required to keep using ZONE.',
+  'Hay una versión nueva de ZONE': 'A new version of ZONE is available',
+  'Más tarde': 'Later',
+  'Versión {v}': 'Version {v}',
 };
 
 export const pt: Record<string, string> = {
@@ -57,4 +63,10 @@ export const pt: Record<string, string> = {
   'Tu obra': 'Sua obra',
   'Tu obra también aparecerá en el feed de Inicio.': 'Sua obra também aparecerá no feed do Início.',
   '¿Qué vas a compartir?': 'O que você vai compartilhar?',
+  'Actualizar ahora': 'Atualizar agora',
+  'Cuenta verificada': 'Conta verificada',
+  'Esta actualización es necesaria para seguir usando ZONE.': 'Esta atualização é necessária para continuar usando o ZONE.',
+  'Hay una versión nueva de ZONE': 'Há uma nova versão do ZONE',
+  'Más tarde': 'Mais tarde',
+  'Versión {v}': 'Versão {v}',
 };

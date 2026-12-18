@@ -6,6 +6,7 @@ import { colors, spacing } from '@/theme';
 import { Avatar } from './Avatar';
 import { ZButton } from './ZButton';
 import { ZText } from './ZText';
+import { VerifiedBadge } from './VerifiedBadge';
 
 type Props = {
   user: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'> & { is_online?: boolean };
@@ -30,7 +31,7 @@ function UserRowBase({ user, onPress, actionLabel, actionVariant = 'outline', on
           <ZText variant="bodyStrong" numberOfLines={1} style={styles.name}>
             {user.display_name}
           </ZText>
-          {user.is_verified && <Ionicons name="checkmark-circle" size={14} color={colors.text} style={styles.badge} />}
+          {user.is_verified && <VerifiedBadge size={14} style={styles.badge} />}
         </View>
         <ZText variant="caption" color="textSecondary" numberOfLines={1}>
           @{user.username}

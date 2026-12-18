@@ -19,6 +19,18 @@ El botón «Descargar para Android» baja el archivo directo desde **GitHub Rele
 4. Pon una etiqueta (ej. `v1.0.1`), un título, arrastra `zone.apk` a «Attach binaries» y pulsa **Publish release**.
 5. Listo: la web ya entrega esa versión (`releases/latest/download/zone.apk`). No hay que cambiar nada en `web/`.
 
+## Aviso de versión nueva dentro de la app
+La app (desde la versión 1.1.0) lee `web/version.json` al abrirse. Si hay una versión más nueva muestra el aviso «Actualizar ahora / Más tarde». Si la versión instalada es menor que `minimum`, la actualización es obligatoria (sin «Más tarde»). Si no hay internet o el archivo falla, no pasa nada. En desarrollo (Expo Go) no se muestra.
+
+**Orden correcto para sacar una versión nueva (ej. 1.2.0):**
+1. Sube `version` en `app.json` a `1.2.0` y compila el APK.
+2. Publica el release en GitHub con `zone.apk` (pasos de arriba).
+3. **Solo después**, edita `web/version.json`: `latest` → `1.2.0`, y las novedades en `notes` (es / en / pt). Haz commit y push; Netlify lo publica en un minuto.
+4. Si una versión vieja tiene un fallo grave, sube también `minimum` para forzar la actualización.
+
+Si pones `latest` antes de publicar el release, la gente vería el aviso y bajaría la versión anterior.
+Las personas que instalaron la 1.0.0 no reciben avisos (esa versión no tenía el aviso): solo desde la 1.1.0.
+
 ## Si cambias los textos legales de la app
 Desde la carpeta `zone`: `node web/generar-legal.mjs` y haz commit de los dos HTML generados.
 

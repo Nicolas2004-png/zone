@@ -34,3 +34,5 @@ export * from './ZAlert';
 export * from './LegalDocument';
 export * from './ComfortCard';
 export * from './SideMenu';
+export * from './VerifiedBadge';
+export * from './UpdateGate';

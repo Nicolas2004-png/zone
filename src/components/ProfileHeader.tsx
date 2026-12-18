@@ -8,6 +8,7 @@ import { formatCount } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { ZButton } from './ZButton';
 import { ZText } from './ZText';
+import { VerifiedBadge } from './VerifiedBadge';
 
 export type FollowState = 'none' | 'following' | 'requested';
 
@@ -45,7 +46,7 @@ export function ProfileHeader({
             <ZText variant="title" numberOfLines={1} style={styles.name}>
               {p.display_name}
             </ZText>
-            {p.is_verified && <Ionicons name="checkmark-circle" size={18} color={colors.text} style={styles.badge} />}
+            {p.is_verified && <VerifiedBadge size={18} style={styles.badge} />}
           </View>
           <View style={styles.nameRow}>
             <ZText color="textSecondary" numberOfLines={1}>
