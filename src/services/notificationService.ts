@@ -23,14 +23,14 @@ export const notificationService = {
     if (error) return { ok: false, error: tr(GENERIC) };
     const rows = (data ?? []) as AppNotification[];
 
-    const ids = [...new Set(rows.map((r) => r.sender_id))];
+    const ids = [...new Set(rows.flatMap((r) => (r.sender_id ? [r.sender_id] : [])))];
     const senders = new Map<string, NotificationSender>();
     if (ids.length) {
       const { data: people } = await supabase
         .from('profiles').select('id, username, display_name, photo_url, is_verified').in('id', ids);
       (people ?? []).forEach((p) => senders.set(p.id, p as NotificationSender));
     }
-    return { ok: true, data: rows.map((r) => ({ ...r, sender: senders.get(r.sender_id) ?? null })) };
+    return { ok: true, data: rows.map((r) => ({ ...r, sender: (r.sender_id && senders.get(r.sender_id)) || null })) };
   },
 
   async unreadCount(): Promise<number> {

@@ -81,12 +81,14 @@ export interface Message {
   deleted_at: ISODate | null;
 }
 
-export type NotificationType = 'follow' | 'follow_request' | 'like' | 'comment' | 'message' | 'mention';
+export type NotificationType =
+  | 'follow' | 'follow_request' | 'like' | 'comment' | 'message' | 'mention'
+  | 'verified' | 'verification_rejected'; // avisos del sistema (sin remitente)
 
 export interface AppNotification {
   id: UUID;
   recipient_id: UUID;
-  sender_id: UUID;
+  sender_id: UUID | null; // null en los avisos del sistema (verificación)
   type: NotificationType;
   reference_id: UUID | null;
   is_read: boolean;
@@ -143,4 +145,17 @@ export interface UserSettings {
   language: AppLanguage;
   text_size: TextSize;
   reduce_motion: boolean;
+}
+
+export type VerificationCategory = 'creator' | 'actor' | 'artist' | 'athlete' | 'journalist' | 'other';
+export type VerificationStatus = 'pending' | 'approved' | 'rejected';
+export interface VerificationRequest {
+  id: UUID;
+  category: VerificationCategory;
+  links: string[];
+  reason: string;
+  status: VerificationStatus;
+  review_note: string | null;
+  created_at: ISODate;
+  reviewed_at: ISODate | null;
 }

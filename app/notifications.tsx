@@ -10,7 +10,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { followService } from '@/services/followService';
 import type { NotificationItem } from '@/services/notificationService';
 import type { NotificationType } from '@/types';
-import { colors, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
 
@@ -23,6 +23,8 @@ const TEXT: Record<NotificationType, string> = {
   comment: 'comentó tu publicación.',
   message: 'te envió un mensaje.',
   mention: 'te mencionó.',
+  verified: 'verificó tu cuenta. ¡Ahora tienes la Z azul!',
+  verification_rejected: 'revisó tu solicitud de verificación y no pudo aprobarla.',
 };
 
 const ICON: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
@@ -32,7 +34,11 @@ const ICON: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
   comment: 'chatbubble',
   message: 'paper-plane',
   mention: 'at',
+  verified: 'checkmark',
+  verification_rejected: 'close',
 };
+
+const isSystem = (type: NotificationType) => type === 'verified' || type === 'verification_rejected';
 
 export default function NotificationsScreen() {
   const t = useT();
@@ -51,7 +57,8 @@ export default function NotificationsScreen() {
   const open = useCallback(
     (x: NotificationItem) => {
       if (!x.is_read) n.markRead(x.id);
-      if ((x.type === 'like' || x.type === 'comment' || x.type === 'mention') && x.reference_id) router.push(`/post/${x.reference_id}`);
+      if (isSystem(x.type)) router.push('/settings/verification');
+      else if ((x.type === 'like' || x.type === 'comment' || x.type === 'mention') && x.reference_id) router.push(`/post/${x.reference_id}`);
       else if (x.type === 'message' && x.reference_id) router.push(`/chat/${x.reference_id}`);
       else if (x.sender) router.push(`/user/${x.sender.username}`);
     },
@@ -59,6 +66,7 @@ export default function NotificationsScreen() {
   );
 
   const respond = async (x: NotificationItem, accept: boolean) => {
+    if (!x.sender_id) return;
     const r = await followService.respondToRequest(x.sender_id, accept);
     if (!r.ok) return ZAlert.alert(t('No se pudo completar'), r.error);
     n.drop(x.id);
@@ -99,7 +107,8 @@ export default function NotificationsScreen() {
               );
             }
             const x = r.item;
-            const name = x.sender?.display_name || x.sender?.username || t('Alguien');
+            const system = isSystem(x.type);
+            const name = system ? 'ZONE' : x.sender?.display_name || x.sender?.username || t('Alguien');
             return (
               <Pressable
                 onPress={() => open(x)}
@@ -109,7 +118,13 @@ export default function NotificationsScreen() {
                 accessibilityRole="button"
               >
                 <View>
-                  <Avatar uri={x.sender?.photo_url} size={48} />
+                  {system ? (
+                    <View style={styles.systemAvatar}>
+                      <ZText style={[styles.systemZ, { color: x.type === 'verified' ? colors.verified : colors.textSecondary }]}>Z</ZText>
+                    </View>
+                  ) : (
+                    <Avatar uri={x.sender?.photo_url} size={48} />
+                  )}
                   <View style={styles.kind}>
                     <Ionicons name={ICON[x.type]} size={11} color={colors.onAccent} />
                   </View>
@@ -154,6 +169,17 @@ const styles = StyleSheet.create({
   body: { flex: 1, marginLeft: spacing.md, gap: 2 },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, marginLeft: spacing.sm, marginTop: spacing.sm },
+  systemAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  systemZ: { fontFamily: fonts.serifBold, fontSize: 24, lineHeight: 30, includeFontPadding: false },
   kind: {
     position: 'absolute',
     right: -4,

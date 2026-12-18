@@ -15,6 +15,7 @@ type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href };
 const MAIN: Item[] = [
   { icon: 'person-outline', label: 'Editar perfil', href: '/settings/edit-profile' },
   { icon: 'shield-checkmark-outline', label: 'Cuenta', href: '/settings/account' },
+  { icon: 'ribbon-outline', label: 'Verificación', href: '/settings/verification' },
   { icon: 'lock-closed-outline', label: 'Privacidad y seguridad', href: '/settings/privacy' },
   { icon: 'notifications-outline', label: 'Notificaciones', href: '/settings/notifications' },
   { icon: 'options-outline', label: 'Preferencias de contenido', href: '/settings/content' },
