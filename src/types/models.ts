@@ -23,6 +23,7 @@ export interface Profile {
 
 export type MediaType = 'text' | 'image' | 'video';
 export type PostVisibility = 'public' | 'followers';
+export type ComfortCategory = 'drawing' | 'photography' | 'writing' | 'crafts' | 'ideas' | 'other';
 
 export interface Post {
   id: UUID;
@@ -32,6 +33,7 @@ export interface Post {
   media_url: string | null;
   thumbnail_url: string | null;
   visibility: PostVisibility;
+  comfort_category?: ComfortCategory | null; // categoría de la Zona de confort (si se compartió allí)
   likes_count: number;
   comments_count: number;
   created_at: ISODate;

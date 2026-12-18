@@ -4,7 +4,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
-import type { Comment, Post } from '@/types';
+import type { Comment, ComfortCategory, Post } from '@/types';
 import { tr } from '@/i18n';
 
 export type FeedTab = 'for_you' | 'following' | 'trending';
@@ -35,6 +35,11 @@ async function hydrate(rows: PostRow[]): Promise<Post[]> {
     thumbnail_url: publicUrl(thumbnail_path),
     author: authors.get(rest.user_id),
   }));
+}
+
+/** Campos extra al compartir en la Zona de confort (la obra se declara propia o con permiso). */
+function comfortFields(comfort?: ComfortCategory) {
+  return comfort ? { comfort_category: comfort, comfort_original: true } : {};
 }
 
 function fail(error: { message?: string } | null): ActionResult {
@@ -99,6 +104,22 @@ export const postService = {
     return hydrate(data as PostRow[]);
   },
 
+  /** Zona de confort: obras compartidas allí (más recientes primero). `category` filtra por categoría. */
+  async getComfort(opts: { category?: ComfortCategory; cursor?: string } = {}): Promise<Post[]> {
+    if (!isSupabaseConfigured) return [];
+    let q = supabase
+      .from('posts')
+      .select('*')
+      .not('comfort_category', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE);
+    if (opts.category) q = q.eq('comfort_category', opts.category);
+    if (opts.cursor) q = q.lt('created_at', opts.cursor);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    return hydrate(data as PostRow[]);
+  },
+
   async getById(id: string): Promise<Post | null> {
     const { data, error } = await supabase.from('posts').select('*').eq('id', id).maybeSingle();
     if (error || !data) return null;
@@ -106,10 +127,15 @@ export const postService = {
   },
 
   /** Publicación de solo texto. (Fotos y videos: Fase 7.) */
-  async createText(userId: string, description: string, visibility: 'public' | 'followers'): Promise<ActionResult> {
+  async createText(
+    userId: string,
+    description: string,
+    visibility: 'public' | 'followers',
+    comfort?: ComfortCategory,
+  ): Promise<ActionResult> {
     const { error } = await supabase
       .from('posts')
-      .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility });
+      .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility, ...comfortFields(comfort) });
     return error ? fail(error) : { ok: true };
   },
 
@@ -122,6 +148,7 @@ export const postService = {
     imageUri: string,
     description: string,
     visibility: 'public' | 'followers',
+    comfort?: ComfortCategory,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
@@ -143,6 +170,7 @@ export const postService = {
         media_type: 'image',
         media_path: path,
         visibility,
+        ...comfortFields(comfort),
       });
       if (error) {
         await supabase.storage.from('posts').remove([path]); // no dejar archivos huérfanos
@@ -163,6 +191,7 @@ export const postService = {
     video: { uri: string; mimeType?: string },
     description: string,
     visibility: 'public' | 'followers',
+    comfort?: ComfortCategory,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const type = video.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
@@ -178,6 +207,7 @@ export const postService = {
         media_type: 'video',
         media_path: path,
         visibility,
+        ...comfortFields(comfort),
       });
       if (error) {
         await supabase.storage.from('posts').remove([path]);

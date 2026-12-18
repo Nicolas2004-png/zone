@@ -4,7 +4,7 @@ import type { ReportTarget } from '@/types';
 import { tr } from '@/i18n';
 
 export type ReportReason =
-  | 'spam' | 'harassment' | 'hate' | 'violence' | 'nudity' | 'self_harm' | 'scam' | 'impersonation' | 'other';
+  | 'spam' | 'harassment' | 'hate' | 'violence' | 'nudity' | 'self_harm' | 'scam' | 'impersonation' | 'copyright' | 'other';
 export type ReportResult = { ok: true } | { ok: false; error: string };
 
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
@@ -16,6 +16,7 @@ export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: 'self_harm', label: 'Autolesiones' },
   { value: 'scam', label: 'Estafa o fraude' },
   { value: 'impersonation', label: 'Suplantación de identidad' },
+  { value: 'copyright', label: 'Contenido robado o sin permiso' },
   { value: 'other', label: 'Otro motivo' },
 ];
 

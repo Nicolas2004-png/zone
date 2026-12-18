@@ -7,10 +7,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Chip, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { Avatar, Checkbox, Chip, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { COMFORT_CATEGORIES, canShareInZone, comfortInfo } from '@/constants/comfort';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
-import type { PostVisibility } from '@/types';
+import type { ComfortCategory, PostVisibility } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
@@ -29,9 +30,15 @@ export default function CreateScreen() {
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<string>();
   const [video, setVideo] = useState<VideoPick>();
+  const [inZone, setInZone] = useState(false);
+  const [category, setCategory] = useState<ComfortCategory>();
+  const [original, setOriginal] = useState(false);
   const { user, profile } = useAuth();
 
-  const canPublish = (text.trim().length > 0 || !!image || !!video) && !busy;
+  const hasMedia = !!image || !!video;
+  const zoneReady = !inZone || canShareInZone(category, original, hasMedia);
+  const needsMediaHint = inZone && !!comfortInfo(category)?.needsMedia && !hasMedia;
+  const canPublish = (text.trim().length > 0 || hasMedia) && zoneReady && !busy;
 
   const pickImage = async () => {
     setNotice(undefined);
@@ -61,16 +68,20 @@ export default function CreateScreen() {
     if (!user) return;
     setBusy(true);
     setNotice(undefined);
+    const comfort = inZone ? category : undefined;
     const r = video
-      ? await postService.createVideo(user.id, video, text, visibility)
+      ? await postService.createVideo(user.id, video, text, visibility, comfort)
       : image
-        ? await postService.createImage(user.id, image, text, visibility)
-        : await postService.createText(user.id, text.trim(), visibility);
+        ? await postService.createImage(user.id, image, text, visibility, comfort)
+        : await postService.createText(user.id, text.trim(), visibility, comfort);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
     setText('');
     setImage(undefined);
     setVideo(undefined);
+    setInZone(false);
+    setCategory(undefined);
+    setOriginal(false);
     router.navigate('/home');
   };
 
@@ -135,6 +146,38 @@ export default function CreateScreen() {
         <Chip label={t('Todos')} selected={visibility === 'public'} onPress={() => setVisibility('public')} />
         <Chip label={t('Solo seguidores')} selected={visibility === 'followers'} onPress={() => setVisibility('followers')} />
       </View>
+
+      <ZText variant="caption" color="textSecondary" style={styles.zoneLabel}>
+        {t('Zona de confort')}
+      </ZText>
+      <Checkbox checked={inZone} onChange={setInZone}>
+        {t('Compartir también en Zona de confort')}
+      </Checkbox>
+      {inZone && (
+        <View style={styles.zoneBox}>
+          <ZText variant="caption" color="textSecondary" style={styles.label}>
+            {t('Elige una categoría')}
+          </ZText>
+          <View style={styles.chips}>
+            {COMFORT_CATEGORIES.map((c) => (
+              <Chip key={c.value} label={t(c.label)} selected={category === c.value} onPress={() => setCategory(c.value)} />
+            ))}
+          </View>
+          {needsMediaHint && (
+            <ZText variant="caption" color="danger" style={styles.hint}>
+              {t('Para esta categoría agrega una foto o un video.')}
+            </ZText>
+          )}
+          <View style={styles.original}>
+            <Checkbox checked={original} onChange={setOriginal}>
+              {t('Esta obra es mía o tengo permiso para compartirla')}
+            </Checkbox>
+          </View>
+          <ZText variant="small" color="textMuted" style={styles.hint}>
+            {t('En Zona solo se comparten obras propias o con permiso. No se permite contenido sexual explícito. Si ves contenido robado, puedes reportarlo.')}
+          </ZText>
+        </View>
+      )}
 
       {!!notice && <FormNotice message={notice} />}
     </Screen>
@@ -216,4 +259,9 @@ const styles = StyleSheet.create({
   mediaLabel: { marginLeft: spacing.sm, fontFamily: fonts.medium },
   label: { marginBottom: spacing.sm },
   row: { flexDirection: 'row' },
+  zoneLabel: { marginTop: spacing.xl, marginBottom: spacing.sm },
+  zoneBox: { marginTop: spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm },
+  original: { marginTop: spacing.lg },
+  hint: { marginTop: spacing.md },
 });

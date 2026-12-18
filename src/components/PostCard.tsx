@@ -2,6 +2,7 @@ import { memo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
+import { comfortInfo } from '@/constants/comfort';
 import type { Post } from '@/types';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -41,6 +42,7 @@ function PostCardBase({
 }: Props) {
   const t = useT();
   const author = post.author;
+  const comfort = comfortInfo(post.comfort_category);
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
 
@@ -79,6 +81,15 @@ function PostCardBase({
         </Pressable>
         <IconButton name="ellipsis-vertical" size={18} label={t('Más opciones')} onPress={onMore} />
       </View>
+
+      {!!comfort && (
+        <View style={styles.zoneTag}>
+          <Ionicons name={comfort.icon} size={13} color={colors.accent} />
+          <ZText variant="small" style={styles.zoneTagText}>
+            {t('Zona')} · {t(comfort.label)}
+          </ZText>
+        </View>
+      )}
 
       {!!post.description && <ZText style={styles.description}>{post.description}</ZText>}
 
@@ -124,6 +135,18 @@ const styles = StyleSheet.create({
   authorText: { marginLeft: spacing.md, flexShrink: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center' },
   verified: { marginLeft: 4 },
+  zoneTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginLeft: spacing.lg,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accentSoft,
+  },
+  zoneTagText: { marginLeft: 4, color: colors.accent },
   description: { paddingHorizontal: spacing.lg, marginTop: spacing.md },
   media: {
     marginTop: spacing.md,

@@ -2,12 +2,13 @@ import { getLanguage, setLanguage, tr } from '@/i18n';
 import * as account from '@/i18n/dict/account';
 import * as chat from '@/i18n/dict/chat';
 import * as common from '@/i18n/dict/common';
+import * as comfort from '@/i18n/dict/comfort';
 import * as legal from '@/i18n/dict/legal';
 import { PRIVACY, TERMS } from '@/legal/content';
 import * as main from '@/i18n/dict/main';
 import * as settings from '@/i18n/dict/settings';
 
-const dicts = { account, chat, common, legal, main, settings };
+const dicts = { account, chat, comfort, common, legal, main, settings };
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort().join(',');
 
 describe('tr', () => {

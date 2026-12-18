@@ -8,11 +8,12 @@ import * as chat from './dict/chat';
 import * as main from './dict/main';
 import * as settings from './dict/settings';
 import * as common from './dict/common';
+import * as comfort from './dict/comfort';
 import * as legal from './dict/legal';
 
 const dicts: Record<'en' | 'pt', Record<string, string>> = {
-  en: { ...common.en, ...account.en, ...settings.en, ...main.en, ...chat.en, ...legal.en },
-  pt: { ...common.pt, ...account.pt, ...settings.pt, ...main.pt, ...chat.pt, ...legal.pt },
+  en: { ...common.en, ...account.en, ...settings.en, ...main.en, ...chat.en, ...legal.en, ...comfort.en },
+  pt: { ...common.pt, ...account.pt, ...settings.pt, ...main.pt, ...chat.pt, ...legal.pt, ...comfort.pt },
 };
 
 let current: AppLanguage = 'es';
