@@ -27,9 +27,10 @@ Sirve para todo lo que sea código de la app (pantallas, textos, lógica, estilo
 2. Tú, en cmd dentro de `zone`:
    ```
    git pull
-   npx eas-cli update --channel preview --message "Qué cambió"
+   npx eas-cli update --channel preview --platform android --message "Qué cambió"
    ```
 3. Las personas que ya tienen la app instalada la reciben solas: al abrir ZONE (o al volver a ella) la descarga y muestra **«Actualización lista · Reiniciar ahora / Más tarde»**.
+Cuando pregunte por el entorno (environment), elige **preview**. Importante: lleva siempre `--platform android` (sin eso intenta preparar la web y falla).
 Solo llega a quienes tienen la **misma versión de app** (`version` de `app.json`) que la del update.
 
 ### B) Cambios grandes: APK nuevo + aviso de versión
