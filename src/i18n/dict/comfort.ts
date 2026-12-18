@@ -62,6 +62,9 @@ export const en: Record<string, string> = {
   'verificó tu cuenta. ¡Ahora tienes la Z azul!': 'verified your account. You now have the blue Z!',
   '¿A qué te dedicas?': 'What do you do?',
   '¿Por qué deberías estar verificado?': 'Why should you be verified?',
+  'Actualización lista': 'Update ready',
+  'Descargamos mejoras y correcciones. Reinicia ZONE para aplicarlas.': 'We downloaded improvements and fixes. Restart ZONE to apply them.',
+  'Reiniciar ahora': 'Restart now',
 };
 
 export const pt: Record<string, string> = {
@@ -127,4 +130,7 @@ export const pt: Record<string, string> = {
   'verificó tu cuenta. ¡Ahora tienes la Z azul!': 'verificou sua conta. Agora você tem o Z azul!',
   '¿A qué te dedicas?': 'O que você faz?',
   '¿Por qué deberías estar verificado?': 'Por que você deveria ser verificado?',
+  'Actualización lista': 'Atualização pronta',
+  'Descargamos mejoras y correcciones. Reinicia ZONE para aplicarlas.': 'Baixamos melhorias e correções. Reinicie o ZONE para aplicá-las.',
+  'Reiniciar ahora': 'Reiniciar agora',
 };

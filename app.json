@@ -3,7 +3,7 @@
     "name": "ZONE",
     "slug": "zone",
     "scheme": "zone",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -42,13 +42,22 @@
         {
           "microphonePermission": "ZONE necesita el micrófono para grabar notas de voz."
         }
-      ]
+      ],
+      "expo-updates"
     ],
     "owner": "nicolas200423",
     "extra": {
       "eas": {
         "projectId": "791c8105-8547-4870-920d-56915cce8a7a"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/791c8105-8547-4870-920d-56915cce8a7a",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
