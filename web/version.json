@@ -1,10 +1,22 @@
 {
-  "latest": "1.1.0",
+  "latest": "1.2.0",
   "minimum": "1.0.0",
   "apkUrl": "https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk",
   "notes": {
-    "es": ["Nueva pestaña Zona para compartir arte e ideas", "Menú lateral con tus accesos", "Nuevo icono y mejoras generales"],
-    "en": ["New Zone tab to share art and ideas", "Side menu with your shortcuts", "New icon and general improvements"],
-    "pt": ["Nova aba Zona para compartilhar arte e ideias", "Menu lateral com seus atalhos", "Novo ícone e melhorias gerais"]
+    "es": [
+      "Actualizaciones automáticas dentro de la app",
+      "Verificación de cuentas con la Z azul",
+      "Mejoras generales"
+    ],
+    "en": [
+      "Automatic updates inside the app",
+      "Account verification with the blue Z",
+      "General improvements"
+    ],
+    "pt": [
+      "Atualizações automáticas dentro do app",
+      "Verificação de contas com o Z azul",
+      "Melhorias gerais"
+    ]
   }
 }
