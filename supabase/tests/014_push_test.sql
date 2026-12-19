@@ -23,11 +23,13 @@ begin
 
   -- 2) Token válido
   perform public.register_push_token('ExponentPushToken[abcdefghij1234567890]');
-  if (select count(*) from public.push_tokens where user_id = a) <> 1 then raise exception 'FALLO: no guardó el token'; end if;
   -- (la tabla no se lee directamente: una consulta directa debe estar denegada)
   begin perform count(*) from public.push_tokens; r := null;
   exception when insufficient_privilege then r := 'denegado'; end;
   if r is distinct from 'denegado' then raise exception 'FALLO: pude leer la tabla de tokens directamente'; end if;
+  reset role;
+  if (select count(*) from public.push_tokens where user_id = a) <> 1 then raise exception 'FALLO: no guardó el token'; end if;
+  set local role authenticated;
 
   -- 3) El mismo celular pasa a otra cuenta
   perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
