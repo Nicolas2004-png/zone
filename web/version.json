@@ -1,21 +1,21 @@
 {
-  "latest": "1.2.0",
+  "latest": "1.3.0",
   "minimum": "1.0.0",
   "apkUrl": "https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk",
   "notes": {
     "es": [
-      "Actualizaciones automáticas dentro de la app",
-      "Verificación de cuentas con la Z azul",
+      "Notificaciones: recibe avisos de mensajes y novedades fuera de la app",
+      "Nuevo inicio de sesión y acceso público a Términos y Privacidad",
       "Mejoras generales"
     ],
     "en": [
-      "Automatic updates inside the app",
-      "Account verification with the blue Z",
+      "Notifications: get alerts for messages and news outside the app",
+      "New sign-in screen and public access to Terms and Privacy",
       "General improvements"
     ],
     "pt": [
-      "Atualizações automáticas dentro do app",
-      "Verificação de contas com o Z azul",
+      "Notificações: receba avisos de mensagens e novidades fora do app",
+      "Nova tela de entrada e acesso público aos Termos e à Privacidade",
       "Melhorias gerais"
     ]
   }
