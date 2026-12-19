@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "927339347518",
+    "project_id": "zone-social-6fd4e",
+    "storage_bucket": "zone-social-6fd4e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:927339347518:android:41f5f9e86ba714018c1b6f",
+        "android_client_info": {
+          "package_name": "com.nicolas2004.zone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5UmpfMoX5k6K_Gp27OFY-ISXouM6FQ5U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
