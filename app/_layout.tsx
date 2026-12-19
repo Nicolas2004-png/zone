@@ -13,6 +13,7 @@ import { ZAlertHost } from '@/components/ZAlert';
 import { UpdateGate } from '@/components/UpdateGate';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { usePresence } from '@/hooks/usePresence';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 
 SplashScreen.preventAutoHideAsync();
@@ -46,6 +47,7 @@ function RootNavigator() {
   const reduce = settings.reduce_motion;
   const signedIn = !!session;
   usePresence(signedIn);
+  usePushNotifications(signedIn);
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();

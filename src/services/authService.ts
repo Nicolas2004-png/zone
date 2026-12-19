@@ -3,6 +3,7 @@
 // de 6 dígitos enviado por correo (funciona en Expo Go sin enlaces especiales).
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { authErrorMessage } from './authErrors';
+import { pushService } from './pushService';
 import { tr } from '@/i18n';
 
 export type Result = { ok: true } | { ok: false; error: string; code?: string };
@@ -64,7 +65,8 @@ export const authService = {
     return run(() => supabase.auth.signInWithPassword({ email: clean(email), password }));
   },
 
-  signOut() {
+  async signOut() {
+    await pushService.unregister(); // antes de cerrar sesión, mientras aún hay permiso
     return run(() => supabase.auth.signOut());
   },
 
