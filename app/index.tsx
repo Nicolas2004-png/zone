@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { ZoneLogo } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { colors } from '@/theme';
+import { startup } from '@/utils/pendingRoute';
 
 export default function SplashRoute() {
   const { session } = useAuth();
@@ -18,7 +19,12 @@ export default function SplashRoute() {
       Animated.timing(scale, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
 
-    const timer = setTimeout(() => router.replace(session ? '/home' : '/welcome'), 1400);
+    const timer = setTimeout(() => {
+      router.replace(session ? '/home' : '/welcome');
+      // Si se tocó un aviso push durante el arranque, se abre ahora (encima de Inicio).
+      const pending = startup.finish();
+      if (pending && session) setTimeout(() => router.push(pending as never), 50);
+    }, 1400);
     return () => clearTimeout(timer);
   }, [opacity, scale, session]);
 
