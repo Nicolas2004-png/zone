@@ -19,7 +19,7 @@ function page(file, title, items) {
 <body><div class="wrap legal">
 <header><a class="brand" href="index.html"><img src="icon.png" alt="">ZONE</a></header>
 <h1>${title}</h1><p class="upd">Última actualización: ${esc(update)}</p>
-<p class="draft">Este texto es un borrador y puede cambiar antes del lanzamiento público.</p>
+<p class="draft">Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.</p>
 ${body}
 <footer><a href="index.html">Inicio</a><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a></footer>
 </div></body></html>`);

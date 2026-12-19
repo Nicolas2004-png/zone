@@ -15,6 +15,9 @@ export function LegalDocument({ title, sections }: { title: string; sections: Le
       <ZText variant="caption" color="textMuted" style={styles.date}>
         {t('Última actualización: {date}', { date: t(LAST_UPDATE) })}
       </ZText>
+      <ZText variant="caption" color="textSecondary" style={styles.draft}>
+        {t('Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.')}
+      </ZText>
       {sections.map((s) => (
         <View key={s.title} style={styles.section}>
           <ZText variant="heading" style={styles.title}>
@@ -28,6 +31,7 @@ export function LegalDocument({ title, sections }: { title: string; sections: Le
 }
 
 const styles = StyleSheet.create({
+  draft: { marginBottom: spacing.md },
   date: { marginBottom: spacing.lg },
   section: { marginBottom: spacing.xl },
   title: { marginBottom: spacing.sm },

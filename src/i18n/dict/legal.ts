@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   'Puedes ver y editar tus datos en tu perfil, descargar tu información pidiéndola al correo de soporte y eliminar tu cuenta y todos tus datos desde Configuración.': 'You can view and edit your data in your profile, get a copy of your information by asking the support email, and delete your account and all your data from Settings.',
   '8. Menores y cambios': '8. Minors and changes',
   'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.': 'ZONE is not intended for children under 13. If we change this policy, we\'ll let you know in the app. For any questions, write to the support email on the Help screen.',
+  'Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.': 'This is an initial version of this text. It may change as ZONE grows; we will tell you about important changes.',
 };
 export const pt: Record<string, string> = {
   'Última actualización: {date}': 'Última atualização: {date}',
@@ -70,4 +71,5 @@ export const pt: Record<string, string> = {
   'Puedes ver y editar tus datos en tu perfil, descargar tu información pidiéndola al correo de soporte y eliminar tu cuenta y todos tus datos desde Configuración.': 'Você pode ver e editar seus dados no perfil, obter uma cópia pedindo ao e-mail de suporte e excluir sua conta e todos os seus dados em Configurações.',
   '8. Menores y cambios': '8. Menores e alterações',
   'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.': 'O ZONE não é destinado a menores de 13 anos. Se alterarmos esta política, avisaremos no app. Para qualquer dúvida, escreva para o e-mail de suporte da tela de Ajuda.',
+  'Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.': 'Esta é uma versão inicial deste texto. Pode mudar à medida que o ZONE cresce; avisaremos sobre mudanças importantes.',
 };
