@@ -152,7 +152,15 @@ export default function RegisterScreen() {
         }}
         error={!!errors.terms}
       >
-        {t('Tengo 13 años o más y acepto las Condiciones de uso y la Política de privacidad de ZONE.')}
+        {t('Tengo 13 años o más y acepto las')}{' '}
+        <ZText variant="caption" color="accent" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/terms')}>
+          {t('Condiciones de uso')}
+        </ZText>{' '}
+        {t('y la')}{' '}
+        <ZText variant="caption" color="accent" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/privacy')}>
+          {t('Política de privacidad')}
+        </ZText>
+        .
       </Checkbox>
 
       {!!serverError && <FormNotice tone="error" message={serverError} />}

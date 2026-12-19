@@ -1,6 +1,6 @@
 // Datos generales de ZONE.
 // Correo de soporte que se muestra en Configuración → Ayuda.
-export const SUPPORT_EMAIL = 'mcnicolas2004@gmail.com';
+export const SUPPORT_EMAIL = 'zonesocial2026@gmail.com';
 
 // Aviso de versión nueva: la app lee este archivo de la web (web/version.json).
 export const VERSION_URL = 'https://zone-social.netlify.app/version.json';

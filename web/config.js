@@ -3,5 +3,5 @@
 // Así no hay que tocar este archivo al sacar versiones nuevas.
 var ZONE_CONFIG = {
   apkUrl: 'https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk',
-  email: 'mcnicolas2004@gmail.com'
+  email: 'zonesocial2026@gmail.com'
 };
