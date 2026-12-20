@@ -1,11 +1,13 @@
 // Fila de Momentos Únicos en Inicio: tarjetas verticales pequeñas con borde verde si hay algo sin ver.
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar } from './Avatar';
 import { ZText } from './ZText';
 import type { MomentAuthor } from '@/services/momentService';
 import { useT } from '@/i18n/useT';
+import { useSettings } from '@/context/SettingsContext';
 import { colors, radius, spacing } from '@/theme';
 
 type Props = {
@@ -17,6 +19,46 @@ type Props = {
 
 const W = 68;
 const H = 96;
+
+
+/** Aro verde que "respira" alrededor de las tarjetas con Momentos sin ver (se quieta con "reducir movimiento"). */
+function PulseRing({ active }: { active: boolean }) {
+  const { settings } = useSettings();
+  const p = useRef(new Animated.Value(0)).current;
+  const animate = active && !settings.reduce_motion;
+
+  useEffect(() => {
+    if (!animate) {
+      p.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(p, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(p, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [animate, p]);
+
+  if (!active) return null;
+  return (
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.glow,
+          { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.5] }), transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }] },
+        ]}
+      />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.ring, { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }]}
+      />
+    </>
+  );
+}
 
 export function MomentsRow({ mine, others, myPhoto, myId }: Props) {
   const t = useT();
@@ -42,6 +84,7 @@ export function MomentsRow({ mine, others, myPhoto, myId }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel={t('Tu Momento Único')}
                 >
+                  <PulseRing active={has} />
                   <Avatar uri={myPhoto} size={36} />
                   <Pressable
                     style={styles.plus}
@@ -69,6 +112,7 @@ export function MomentsRow({ mine, others, myPhoto, myId }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={a.display_name || a.username}
               >
+                <PulseRing active={unseen} />
                 <Avatar uri={a.photo_url} size={36} />
                 {a.moment_count > 1 && (
                   <View style={styles.count}>
@@ -107,6 +151,8 @@ const styles = StyleSheet.create({
   cardMine: { borderColor: colors.accent },
   cardUnseen: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   cardSeen: { borderColor: colors.border },
+  glow: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderRadius: radius.lg + 4, borderWidth: 5, borderColor: colors.accent },
+  ring: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: radius.lg + 2, borderWidth: 2.5, borderColor: colors.accent },
   plus: {
     position: 'absolute',
     bottom: 8,

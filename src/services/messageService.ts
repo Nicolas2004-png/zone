@@ -33,6 +33,7 @@ const ERRORS: Record<string, string> = {
   zone_messages_disabled: 'Esta persona no recibe mensajes.',
   zone_messages_followers_only: 'Esta persona solo recibe mensajes de quienes la siguen.',
   zone_invalid_name: 'El nombre del grupo debe tener entre 1 y 50 caracteres.',
+  zone_group_not_connected: 'Solo puedes añadir a personas que sigues o que te siguen.',
   zone_group_too_large: 'Un grupo admite como máximo 50 personas.',
   zone_forbidden: 'No tienes permiso para hacer esto.',
   zone_target_is_admin: 'Primero quítale el rol de administrador.',

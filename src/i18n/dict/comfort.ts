@@ -114,6 +114,7 @@ export const en: Record<string, string> = {
   'Responde a este Momento...': 'Reply to this Moment...',
   'Quién lo vio': 'Who saw it',
   'Todavía nadie lo ha visto.': 'Nobody has seen it yet.',
+  'Solo puedes añadir a personas que sigues o que te siguen.': 'You can only add people you follow or who follow you.',
 };
 
 export const pt: Record<string, string> = {
@@ -231,4 +232,5 @@ export const pt: Record<string, string> = {
   'Responde a este Momento...': 'Responda a este Momento...',
   'Quién lo vio': 'Quem viu',
   'Todavía nadie lo ha visto.': 'Ninguém viu ainda.',
+  'Solo puedes añadir a personas que sigues o que te siguen.': 'Você só pode adicionar pessoas que você segue ou que seguem você.',
 };
