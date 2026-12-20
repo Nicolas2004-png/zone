@@ -93,6 +93,8 @@ function RootNavigator() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="comfort/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
         <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="moments/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
+        <Stack.Screen name="moments/[userId]" options={{ animation: reduce ? 'none' : 'fade' }} />
         <Stack.Screen name="messages/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
         <Stack.Screen name="messages/group" />
         <Stack.Screen name="user/[username]" />

@@ -4,10 +4,11 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, EmptyState, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
+import { Avatar, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useUnreadCount } from '@/hooks/useNotifications';
 import { useFeed } from '@/hooks/useFeed';
+import { useMoments } from '@/hooks/useMoments';
 import type { Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
@@ -34,6 +35,7 @@ export default function HomeScreen() {
   const { user, profile } = useAuth();
   const feed = useFeed(tab, user?.id);
   const unread = useUnreadCount(user?.id);
+  const moments = useMoments(user?.id);
 
   // Al volver a esta pestaña (p. ej. tras publicar) se actualiza el feed sin mostrar la rueda.
   const firstFocus = useRef(true);
@@ -42,6 +44,7 @@ export default function HomeScreen() {
       if (firstFocus.current) firstFocus.current = false;
       else void feed.reload('silent');
       unread.refresh(); // el contador de la campana se actualiza al volver
+      void moments.reload();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tab]),
   );
@@ -109,13 +112,16 @@ export default function HomeScreen() {
         onEndReachedThreshold={0.6}
         refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={() => feed.reload('refresh')} tintColor={colors.text} />}
         ListHeaderComponent={
-          <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
-            <Avatar uri={profile?.photo_url} size={36} />
-            <ZText color="textSecondary" style={styles.composerText}>
-              {t('¿Qué estás pensando?')}
-            </ZText>
-            <Ionicons name="image-outline" size={22} color={colors.text} />
-          </Pressable>
+          <View>
+            <MomentsRow mine={moments.mine} others={moments.others} myPhoto={profile?.photo_url} myId={user?.id} />
+            <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
+              <Avatar uri={profile?.photo_url} size={36} />
+              <ZText color="textSecondary" style={styles.composerText}>
+                {t('¿Qué estás pensando?')}
+              </ZText>
+              <Ionicons name="image-outline" size={22} color={colors.text} />
+            </Pressable>
+          </View>
         }
         ListFooterComponent={feed.loadingMore ? <ActivityIndicator color={colors.text} style={styles.footer} /> : undefined}
         ListEmptyComponent={
