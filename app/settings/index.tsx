@@ -1,5 +1,5 @@
 // Configuración (diseño: perfil.png, pantalla derecha). 12 apartados, cada uno con su pantalla.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { Avatar, FormNotice, Header, Screen, SettingsRow, SettingsSection, ZButt
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
+import { moderationService } from '@/services/moderationService';
 import { ZAlert } from '@/components/ZAlert';
 import { useT } from '@/i18n/useT';
 
@@ -35,6 +36,10 @@ export default function SettingsScreen() {
   const { profile } = useAuth();
   const [notice, setNotice] = useState<string>();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    void moderationService.amIAdmin().then(setIsAdmin);
+  }, []);
 
   const confirmLogout = () => {
     const doLogout = async () => {
@@ -72,6 +77,7 @@ export default function SettingsScreen() {
         {MAIN.map((i) => (
           <SettingsRow key={i.label} icon={i.icon} label={t(i.label)} onPress={() => router.push(i.href)} />
         ))}
+        {isAdmin && <SettingsRow icon="construct-outline" label={t('Moderación')} onPress={() => router.push('/settings/moderation')} />}
       </SettingsSection>
 
       <SettingsSection>
