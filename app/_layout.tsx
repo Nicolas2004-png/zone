@@ -1,7 +1,7 @@
 // Layout raíz: carga fuentes, sesión y preferencias, y protege las rutas:
 // - Sin sesión: solo bienvenida, login, registro, recuperar y verificar.
 // - Con sesión: el resto de la app.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,6 +11,8 @@ import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800Ext
 import { colors } from '@/theme';
 import { ZAlertHost } from '@/components/ZAlert';
 import { UpdateGate } from '@/components/UpdateGate';
+import { ConsentGate } from '@/components/ConsentGate';
+import { consent } from '@/utils/consent';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { usePresence } from '@/hooks/usePresence';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -48,12 +50,25 @@ function RootNavigator() {
   const signedIn = !!session;
   usePresence(signedIn);
   usePushNotifications(signedIn);
+  const [accepted, setAccepted] = useState(() => consent.isAccepted());
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();
   }, [initializing]);
 
   if (initializing) return null;
+
+  // Sin aceptar las condiciones y el tratamiento de datos no se entra a ZONE.
+  if (!accepted) {
+    return (
+      <ConsentGate
+        onAccept={() => {
+          consent.accept();
+          setAccepted(true);
+        }}
+      />
+    );
+  }
 
   return (
     <>

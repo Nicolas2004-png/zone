@@ -78,6 +78,13 @@ export const en: Record<string, string> = {
   'Al continuar aceptas las': 'By continuing you accept the',
   'y la': 'and the',
   'Tengo 13 años o más y acepto las': 'I am 13 or older and I accept the',
+  'Antes de entrar': 'Before you enter',
+  'Para usar ZONE necesitas aceptar nuestras condiciones y el tratamiento de tus datos.': 'To use ZONE you need to accept our terms and how we handle your data.',
+  'Tus datos, tu cuenta de correo y tu contraseña están protegidos. La contraseña se guarda cifrada: ni nosotros podemos verla. Nunca vendemos tus datos ni mostramos anuncios.': 'Your data, your email account and your password are protected. The password is stored encrypted: not even we can see it. We never sell your data or show ads.',
+  'Política de privacidad y tratamiento de datos': 'Privacy policy and data processing',
+  'He leído y acepto las Condiciones de uso y la Política de privacidad y tratamiento de datos de ZONE.': "I have read and accept ZONE's Terms of use and Privacy policy and data processing.",
+  'Primero acepta los términos y condiciones, tratamiento de datos para continuar': 'First accept the terms and conditions and data processing to continue',
+  'Aceptar y continuar': 'Accept and continue',
 };
 
 export const pt: Record<string, string> = {
@@ -159,4 +166,11 @@ export const pt: Record<string, string> = {
   'Al continuar aceptas las': 'Ao continuar você aceita os',
   'y la': 'e a',
   'Tengo 13 años o más y acepto las': 'Tenho 13 anos ou mais e aceito os',
+  'Antes de entrar': 'Antes de entrar',
+  'Para usar ZONE necesitas aceptar nuestras condiciones y el tratamiento de tus datos.': 'Para usar o ZONE você precisa aceitar nossas condições e o tratamento dos seus dados.',
+  'Tus datos, tu cuenta de correo y tu contraseña están protegidos. La contraseña se guarda cifrada: ni nosotros podemos verla. Nunca vendemos tus datos ni mostramos anuncios.': 'Seus dados, sua conta de e-mail e sua senha estão protegidos. A senha é guardada criptografada: nem nós podemos vê-la. Nunca vendemos seus dados nem mostramos anúncios.',
+  'Política de privacidad y tratamiento de datos': 'Política de privacidade e tratamento de dados',
+  'He leído y acepto las Condiciones de uso y la Política de privacidad y tratamiento de datos de ZONE.': 'Li e aceito os Termos de uso e a Política de privacidade e tratamento de dados do ZONE.',
+  'Primero acepta los términos y condiciones, tratamiento de datos para continuar': 'Primeiro aceite os termos e condições e o tratamento de dados para continuar',
+  'Aceptar y continuar': 'Aceitar e continuar',
 };

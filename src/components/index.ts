@@ -36,3 +36,4 @@ export * from './ComfortCard';
 export * from './SideMenu';
 export * from './VerifiedBadge';
 export * from './UpdateGate';
+export * from './ConsentGate';
