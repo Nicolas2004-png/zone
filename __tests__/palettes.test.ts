@@ -1,3 +1,5 @@
+jest.mock('expo-sqlite/localStorage/install', () => ({}), { virtual: true });
+
 import { isPaletteKey, mixWithBlack, PALETTES, paletteColors, withAlpha } from '../src/theme/palettes';
 
 describe('paletas', () => {
