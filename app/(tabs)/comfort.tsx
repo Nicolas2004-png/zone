@@ -3,12 +3,13 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ComfortCard, EmptyState, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { ChallengeBanner, ComfortCard, EmptyState, FormNotice, Screen, ZButton, ZText } from '@/components';
 import { ZAlert } from '@/components/ZAlert';
 import { COMFORT_CATEGORIES, tint } from '@/constants/comfort';
 import { useAuth } from '@/context/AuthContext';
 import { useComfort } from '@/hooks/useComfort';
-import type { ComfortCategory, Post } from '@/types';
+import { challengeService } from '@/services/challengeService';
+import type { Challenge, ComfortCategory, Post } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
 
@@ -17,6 +18,7 @@ export default function ComfortScreen() {
   const { user } = useAuth();
   const [category, setCategory] = useState<ComfortCategory>();
   const feed = useComfort(category, user?.id);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   // Al volver a la pestaña (p. ej. tras compartir una obra) se actualiza sin mostrar la rueda.
   const firstFocus = useRef(true);
@@ -24,6 +26,7 @@ export default function ComfortScreen() {
     useCallback(() => {
       if (firstFocus.current) firstFocus.current = false;
       else void feed.reload('silent');
+      void challengeService.active().then(setChallenge);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [category]),
   );
@@ -75,6 +78,8 @@ export default function ComfortScreen() {
           </ZText>
         </Pressable>
       </View>
+
+      {challenge && <ChallengeBanner challenge={challenge} />}
 
       <View style={styles.chipsWrap}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>

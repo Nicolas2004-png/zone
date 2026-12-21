@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Checkbox, Chip, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
@@ -21,7 +21,11 @@ export default function NewWorkScreen() {
   const t = useT();
   const { user } = useAuth();
   const media = useMediaPick();
-  const [category, setCategory] = useState<ComfortCategory>();
+  const params = useLocalSearchParams<{ challenge?: string; category?: string }>();
+  const challengeId = typeof params.challenge === 'string' ? params.challenge : undefined;
+  const [category, setCategory] = useState<ComfortCategory | undefined>(() =>
+    COMFORT_CATEGORIES.some((c) => c.value === params.category) ? (params.category as ComfortCategory) : undefined,
+  );
   const [text, setText] = useState('');
   const [visibility, setVisibility] = useState<PostVisibility>('public');
   const [original, setOriginal] = useState(false);
@@ -38,14 +42,15 @@ export default function NewWorkScreen() {
     if (!user || !category) return;
     setBusy(true);
     setNotice(undefined);
+    const target = challengeId ? { category, challengeId } : category;
     const r = media.video
-      ? await postService.createVideo(user.id, media.video, text, visibility, category)
+      ? await postService.createVideo(user.id, media.video, text, visibility, target)
       : media.image
-        ? await postService.createImage(user.id, media.image, text, visibility, category)
-        : await postService.createText(user.id, text.trim(), visibility, category);
+        ? await postService.createImage(user.id, media.image, text, visibility, target)
+        : await postService.createText(user.id, text.trim(), visibility, target);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
-    router.replace('/comfort');
+    router.replace(challengeId ? `/challenge/${challengeId}` : '/comfort');
   };
 
   return (

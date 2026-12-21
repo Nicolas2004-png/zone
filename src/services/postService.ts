@@ -38,13 +38,22 @@ async function hydrate(rows: PostRow[]): Promise<Post[]> {
 }
 
 /** Campos extra al compartir en la Zona de confort (la obra se declara propia o con permiso). */
-function comfortFields(comfort?: ComfortCategory) {
-  return comfort ? { comfort_category: comfort, comfort_original: true } : {};
+export type ComfortInput = ComfortCategory | { category: ComfortCategory; challengeId?: string };
+function comfortFields(comfort?: ComfortInput) {
+  if (!comfort) return {};
+  const c = typeof comfort === 'string' ? { category: comfort, challengeId: undefined } : comfort;
+  return {
+    comfort_category: c.category,
+    comfort_original: true,
+    ...(c.challengeId ? { challenge_id: c.challengeId } : {}),
+  };
 }
 
 function fail(error: { message?: string } | null): ActionResult {
   const raw = error?.message ?? '';
   if (/fetch|network/i.test(raw)) return { ok: false, error: tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.') };
+  if (/zone_challenge_closed/.test(raw)) return { ok: false, error: tr('Este reto ya terminó.') };
+  if (/zone_challenge_category/.test(raw)) return { ok: false, error: tr('Este reto pide otra categoría.') };
   if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: tr('No tienes permiso para hacer esto.') };
   return { ok: false, error: tr('Ocurrió un error inesperado. Inténtalo de nuevo.') };
 }
@@ -105,16 +114,18 @@ export const postService = {
   },
 
   /** Zona de confort: obras compartidas allí (más recientes primero). `category` filtra por categoría. */
-  async getComfort(opts: { category?: ComfortCategory; cursor?: string } = {}): Promise<Post[]> {
+  async getComfort(
+    opts: { category?: ComfortCategory; cursor?: string; challengeId?: string; top?: boolean } = {},
+  ): Promise<Post[]> {
     if (!isSupabaseConfigured) return [];
-    let q = supabase
-      .from('posts')
-      .select('*')
-      .not('comfort_category', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(PAGE_SIZE);
+    let q = supabase.from('posts').select('*').not('comfort_category', 'is', null);
+    if (opts.challengeId) q = q.eq('challenge_id', opts.challengeId);
+    // "Más votadas" no se pagina (hasta 50 obras); "Recientes" sí.
+    q = opts.top
+      ? q.order('likes_count', { ascending: false }).order('created_at', { ascending: false }).limit(50)
+      : q.order('created_at', { ascending: false }).limit(PAGE_SIZE);
     if (opts.category) q = q.eq('comfort_category', opts.category);
-    if (opts.cursor) q = q.lt('created_at', opts.cursor);
+    if (opts.cursor && !opts.top) q = q.lt('created_at', opts.cursor);
     const { data, error } = await q;
     if (error || !data) return [];
     return hydrate(data as PostRow[]);
@@ -131,7 +142,7 @@ export const postService = {
     userId: string,
     description: string,
     visibility: 'public' | 'followers',
-    comfort?: ComfortCategory,
+    comfort?: ComfortInput,
   ): Promise<ActionResult> {
     const { error } = await supabase
       .from('posts')
@@ -148,7 +159,7 @@ export const postService = {
     imageUri: string,
     description: string,
     visibility: 'public' | 'followers',
-    comfort?: ComfortCategory,
+    comfort?: ComfortInput,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
@@ -191,7 +202,7 @@ export const postService = {
     video: { uri: string; mimeType?: string },
     description: string,
     visibility: 'public' | 'followers',
-    comfort?: ComfortCategory,
+    comfort?: ComfortInput,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const type = video.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';

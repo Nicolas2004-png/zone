@@ -4,7 +4,12 @@ import { postService } from '@/services/postService';
 import type { ComfortCategory, Post } from '@/types';
 import { tr } from '@/i18n';
 
-export function useComfort(category: ComfortCategory | undefined, userId: string | undefined) {
+export function useComfort(
+  category: ComfortCategory | undefined,
+  userId: string | undefined,
+  opts: { challengeId?: string; top?: boolean } = {},
+) {
+  const { challengeId, top } = opts;
   const [posts, setPosts] = useState<Post[]>([]);
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState<Set<string>>(new Set());
@@ -18,7 +23,7 @@ export function useComfort(category: ComfortCategory | undefined, userId: string
 
   const fetchPage = useCallback(
     async (current: Post[]) => {
-      const page = await postService.getComfort({ category, cursor: current[current.length - 1]?.created_at });
+      const page = await postService.getComfort({ category, challengeId, top, cursor: current[current.length - 1]?.created_at });
       let likedIds = new Set<string>();
       let savedIds = new Set<string>();
       if (userId && page.length) {
@@ -27,7 +32,7 @@ export function useComfort(category: ComfortCategory | undefined, userId: string
       }
       return { page, likedIds, savedIds };
     },
-    [category, userId],
+    [category, userId, challengeId, top],
   );
 
   const reload = useCallback(
@@ -42,7 +47,7 @@ export function useComfort(category: ComfortCategory | undefined, userId: string
         setPosts(page);
         setLiked(likedIds);
         setSaved(savedIds);
-        setEnded(page.length === 0);
+        setEnded(page.length === 0 || !!top);
         setError(undefined);
       } catch {
         if (id !== requestId.current) return;

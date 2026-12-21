@@ -41,6 +41,17 @@ export interface Post {
   author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'>;
 }
 
+export interface Challenge {
+  id: UUID;
+  title: string;
+  description: string;
+  category: ComfortCategory | null;
+  starts_at: ISODate;
+  ends_at: ISODate;
+  entries: number;
+  joined: boolean;
+}
+
 export interface Comment {
   id: UUID;
   post_id: UUID;

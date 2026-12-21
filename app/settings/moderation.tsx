@@ -1,18 +1,21 @@
 // Panel de moderación (solo administradores): reportes pendientes y solicitudes de verificación.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { EmptyState, FormNotice, Header, Screen, SegmentedTabs, ZButton, ZText } from '@/components';
 import { ZAlert } from '@/components/ZAlert';
 import { VERIFICATION_CATEGORIES } from '@/constants/verification';
+import { COMFORT_CATEGORIES } from '@/constants/comfort';
+import { challengeService, type AdminChallenge } from '@/services/challengeService';
+import { isActive } from '@/utils/challenge';
 import { REPORT_REASONS } from '@/services/reportService';
 import { moderationService, type AdminReport, type AdminVerification } from '@/services/moderationService';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 
-type Tab = 'reports' | 'verifications';
+type Tab = 'reports' | 'verifications' | 'challenges';
 const TYPE_LABEL: Record<string, string> = {
   post: 'Publicación', comment: 'Comentario', message: 'Mensaje', user: 'Usuario', conversation: 'Conversación',
 };
@@ -25,10 +28,18 @@ export default function ModerationScreen() {
   const [verifs, setVerifs] = useState<AdminVerification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
+  const [challenges, setChallenges] = useState<AdminChallenge[]>([]);
+  const [cTitle, setCTitle] = useState('');
+  const [cDesc, setCDesc] = useState('');
+  const [cCat, setCCat] = useState<string | null>(null);
+  const [cDays, setCDays] = useState(7);
+  const [cNotify, setCNotify] = useState(true);
+  const [cBusy, setCBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError(undefined);
-    const [r, v] = await Promise.all([moderationService.reports(), moderationService.verifications()]);
+    const [r, v, c] = await Promise.all([moderationService.reports(), moderationService.verifications(), challengeService.adminList()]);
+    if (c.ok) setChallenges(c.data);
     if (r.ok) setReports(r.data);
     else setError(r.error);
     if (v.ok) setVerifs(v.data);
@@ -70,6 +81,31 @@ export default function ModerationScreen() {
     ]);
   };
 
+  const createChallenge = async () => {
+    setCBusy(true);
+    const r = await challengeService.create(cTitle, cDesc, cCat, cDays, cNotify);
+    setCBusy(false);
+    if (!r.ok) return ZAlert.alert(t('No se pudo crear'), r.error);
+    setCTitle('');
+    setCDesc('');
+    void load();
+    ZAlert.alert(t('Reto creado'), cNotify ? t('Se avisó a todos los celulares.') : undefined);
+  };
+
+  const endChallenge = (c: AdminChallenge) =>
+    ZAlert.alert(t('¿Terminar este reto?'), c.title, [
+      { text: t('Cancelar'), style: 'cancel' },
+      {
+        text: t('Terminar'),
+        style: 'destructive',
+        onPress: async () => {
+          const r = await challengeService.end(c.id);
+          if (!r.ok) return ZAlert.alert(t('No se pudo completar'), r.error);
+          void load();
+        },
+      },
+    ]);
+
   if (allowed === undefined) {
     return (
       <Screen>
@@ -96,13 +132,59 @@ export default function ModerationScreen() {
         tabs={[
           { key: 'reports' as Tab, label: `${t('Reportes')} (${reports.length})` },
           { key: 'verifications' as Tab, label: `${t('Verificaciones')} (${verifs.length})` },
+          { key: 'challenges' as Tab, label: t('Retos') },
         ]}
         active={tab}
         onChange={setTab}
       />
       {!!error && <View style={styles.pad}><FormNotice message={error} /></View>}
 
-      {tab === 'reports' ? (
+      {tab === 'challenges' ? (
+        <FlatList
+          data={challenges}
+          keyExtractor={(c) => c.id}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <View style={styles.card}>
+              <ZText variant="bodyStrong">{t('Nuevo reto')}</ZText>
+              <TextInput value={cTitle} onChangeText={setCTitle} maxLength={60} placeholder={t('Título (ej. Dibujo de la semana)')} placeholderTextColor={colors.textMuted} style={styles.input} />
+              <TextInput value={cDesc} onChangeText={setCDesc} maxLength={300} multiline placeholder={t('De qué trata (opcional)')} placeholderTextColor={colors.textMuted} style={[styles.input, styles.multi]} />
+              <View style={styles.actions}>
+                {[{ value: null as string | null, label: 'Cualquiera' }, ...COMFORT_CATEGORIES.map((c) => ({ value: c.value as string | null, label: c.label }))].map((c) => (
+                  <Pressable key={String(c.value)} onPress={() => setCCat(c.value)} style={[styles.chip, cCat === c.value && styles.chipOn]} accessibilityRole="button">
+                    <ZText variant="caption" style={{ color: cCat === c.value ? colors.onAccent : colors.text }}>{t(c.label)}</ZText>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={styles.row}>
+                <ZText>{t('Duración')}: {cDays} {t('días')}</ZText>
+                <View style={styles.actions}>
+                  <ZButton title="−" variant="outline" small onPress={() => setCDays((d) => Math.max(1, d - 1))} />
+                  <ZButton title="+" variant="outline" small onPress={() => setCDays((d) => Math.min(30, d + 1))} />
+                </View>
+              </View>
+              <View style={styles.row}>
+                <ZText>{t('Avisar a todos los celulares')}</ZText>
+                <Switch value={cNotify} onValueChange={setCNotify} trackColor={{ true: colors.accent }} />
+              </View>
+              <ZButton title={t('Crear reto')} onPress={createChallenge} loading={cBusy} disabled={cTitle.trim().length < 3} style={styles.gap} />
+            </View>
+          }
+          renderItem={({ item: c }) => {
+            const live = isActive(c.starts_at, c.ends_at);
+            return (
+              <View style={styles.card}>
+                <View style={styles.row}>
+                  <ZText variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>{c.title}</ZText>
+                  <ZText variant="caption" color={live ? 'accent' : 'textMuted'}>{live ? t('Activo') : t('Terminado')}</ZText>
+                </View>
+                <ZText variant="caption" color="textSecondary">{t('{n} obras', { n: c.entries })}</ZText>
+                {live && <View style={styles.actions}><ZButton title={t('Terminar')} variant="outline" small onPress={() => endChallenge(c)} /></View>}
+              </View>
+            );
+          }}
+        />
+      ) : tab === 'reports' ? (
         <FlatList
           data={reports}
           keyExtractor={(r) => r.id}
@@ -180,6 +262,10 @@ const styles = StyleSheet.create({
   reason: { marginTop: 2 },
   gap: { marginTop: spacing.sm },
   link: { marginTop: spacing.xs, textDecorationLine: 'underline' },
+  input: { marginTop: spacing.sm, color: colors.text, fontFamily: fonts.regular, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  multi: { minHeight: 70, textAlignVertical: 'top' },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   image: { marginTop: spacing.sm, height: 180, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
 });
