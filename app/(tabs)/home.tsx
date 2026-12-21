@@ -4,12 +4,13 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
+import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useUnreadCount } from '@/hooks/useNotifications';
 import { useFeed } from '@/hooks/useFeed';
 import { useMoments } from '@/hooks/useMoments';
-import type { Post } from '@/types';
+import { challengeService } from '@/services/challengeService';
+import type { Challenge, Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 import { useT } from '@/i18n/useT';
@@ -36,6 +37,7 @@ export default function HomeScreen() {
   const feed = useFeed(tab, user?.id);
   const unread = useUnreadCount(user?.id);
   const moments = useMoments(user?.id);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   // Al volver a esta pestaña (p. ej. tras publicar) se actualiza el feed sin mostrar la rueda.
   const firstFocus = useRef(true);
@@ -45,6 +47,7 @@ export default function HomeScreen() {
       else void feed.reload('silent');
       unread.refresh(); // el contador de la campana se actualiza al volver
       void moments.reload();
+      void challengeService.active().then(setChallenge);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tab]),
   );
@@ -114,6 +117,7 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View>
             <MomentsRow mine={moments.mine} others={moments.others} myPhoto={profile?.photo_url} myId={user?.id} />
+            {challenge && <ChallengeBanner challenge={challenge} />}
             <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
               <Avatar uri={profile?.photo_url} size={36} />
               <ZText color="textSecondary" style={styles.composerText}>

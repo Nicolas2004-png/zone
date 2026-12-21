@@ -305,4 +305,8 @@ export const pt: Record<string, string> = {
   'Privacidad de los avisos': 'Privacidade dos avisos',
   'Mostrar el texto del mensaje': 'Mostrar o texto da mensagem',
   'Si lo apagas, el aviso dice solo "Nuevo mensaje" y nadie lo lee en tu pantalla bloqueada.': 'Se desativar, o aviso diz apenas "Nova mensagem" e ninguém lê na sua tela bloqueada.',
+  'La red social minimalista para': 'A rede social minimalista para',
+  'compartir': 'compartilhar',
+  'crear': 'criar',
+  'conectar': 'conectar',
 };

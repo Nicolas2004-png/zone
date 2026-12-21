@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { FormNotice, Header, Screen, ZButton, ZInput, ZoneLogo, ZText } from '@/components';
+import { FadeIn, FormNotice, Header, PopIn, Screen, ZButton, ZInput, ZoneLogo, ZText } from '@/components';
 import { fonts, spacing } from '@/theme';
 import { validateEmail, validateLoginPassword } from '@/utils/validation';
 import { authService } from '@/services/authService';
@@ -41,14 +41,16 @@ export default function LoginScreen() {
   return (
     <Screen scroll keyboard edges={['top', 'bottom']}>
       <Header />
-      <View style={styles.logo}>
+      <PopIn style={styles.logo}>
         <ZoneLogo size={84} />
-      </View>
+      </PopIn>
 
-      <ZText variant="display">{t('Bienvenido')}</ZText>
-      <ZText color="textSecondary" style={styles.subtitle}>
-        {t('Inicia sesión para continuar')}
-      </ZText>
+      <FadeIn delay={200}>
+        <ZText variant="display">{t('Bienvenido')}</ZText>
+        <ZText color="textSecondary" style={styles.subtitle}>
+          {t('Inicia sesión para continuar')}
+        </ZText>
+      </FadeIn>
 
       <ZInput
         icon="mail-outline"
