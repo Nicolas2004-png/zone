@@ -1,6 +1,6 @@
 import { compareVersions, evaluateUpdate, parseUpdateInfo } from '@/utils/version';
 
-const ALLOWED = ['https://github.com/Nicolas2004-png/zone/', 'https://zone-social.netlify.app/'];
+const ALLOWED = ['https://github.com/Nicolas2004-png/zone/', 'https://zone-social.netlify.app/', 'https://nicolas2004-png.github.io/zone/'];
 const good = {
   latest: '1.2.0',
   minimum: '1.0.0',

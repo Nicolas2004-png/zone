@@ -13,7 +13,7 @@ function page(file, title, items) {
   const body = items.map((i) => `<h3>${esc(i.t)}</h3><p>${esc(i.b)}</p>`).join('\n');
   writeFileSync(new URL('./' + file, import.meta.url), `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} — ZONE</title><meta name="description" content="${title} de ZONE, la red social minimalista."><link rel="canonical" href="https://zone-social.netlify.app/${file}"><link rel="icon" href="favicon.png">
+<title>${title} — ZONE</title><meta name="description" content="${title} de ZONE, la red social minimalista."><link rel="canonical" href="https://nicolas2004-png.github.io/zone/${file}"><link rel="icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"></head>
 <body><div class="wrap legal">

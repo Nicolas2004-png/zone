@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zone-social.netlify.app/sitemap.xml
+Sitemap: https://nicolas2004-png.github.io/zone/sitemap.xml
