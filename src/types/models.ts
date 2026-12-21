@@ -147,6 +147,7 @@ export interface UserSettings {
   notify_follows: boolean;
   notify_follow_requests: boolean;
   notify_messages: boolean;
+  notify_message_preview: boolean;
   notify_mentions: boolean;
   // Contenido
   sensitive_content_filter: boolean;

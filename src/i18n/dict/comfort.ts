@@ -148,6 +148,9 @@ export const en: Record<string, string> = {
   'Sé la primera persona en participar.': 'Be the first to join.',
   'Este reto ya terminó.': 'This challenge has ended.',
   'Este reto pide otra categoría.': 'This challenge requires another category.',
+  'Privacidad de los avisos': 'Notification privacy',
+  'Mostrar el texto del mensaje': 'Show the message text',
+  'Si lo apagas, el aviso dice solo "Nuevo mensaje" y nadie lo lee en tu pantalla bloqueada.': 'If you turn it off, the alert only says "New message" and nobody can read it on your lock screen.',
 };
 
 export const pt: Record<string, string> = {
@@ -299,4 +302,7 @@ export const pt: Record<string, string> = {
   'Sé la primera persona en participar.': 'Seja a primeira pessoa a participar.',
   'Este reto ya terminó.': 'Este desafio já terminou.',
   'Este reto pide otra categoría.': 'Este desafio pede outra categoria.',
+  'Privacidad de los avisos': 'Privacidade dos avisos',
+  'Mostrar el texto del mensaje': 'Mostrar o texto da mensagem',
+  'Si lo apagas, el aviso dice solo "Nuevo mensaje" y nadie lo lee en tu pantalla bloqueada.': 'Se desativar, o aviso diz apenas "Nova mensagem" e ninguém lê na sua tela bloqueada.',
 };

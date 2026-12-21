@@ -17,6 +17,7 @@ import {
 import { useProfilePosts, type ProfileTab } from '@/hooks/useProfilePosts';
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
+import { useMomentRing } from '@/hooks/useMomentRing';
 import { useT } from '@/i18n/useT';
 
 const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
@@ -39,6 +40,7 @@ export default function MyProfileScreen() {
   const { profile, refreshProfile } = useAuth();
   const { posts, loading, loadingMore, hasMore, error, reload, loadMore } = useProfilePosts(profile?.id, tab);
   const [refreshing, setRefreshing] = useState(false);
+  const momentRing = useMomentRing(profile?.id);
 
   // Al volver a esta pestaña se actualizan contadores y publicaciones (sin mostrar la rueda).
   const firstFocus = useRef(true);
@@ -76,6 +78,8 @@ export default function MyProfileScreen() {
           <ProfileHeader
             profile={profile}
             isMe
+            momentRing={momentRing}
+            onPressAvatar={() => router.push(`/moments/${profile.id}`)}
             onEdit={() => router.push('/settings/edit-profile')}
             onPressFollowers={() => router.push(`/follows/${profile.username}?tab=followers`)}
             onPressFollowing={() => router.push(`/follows/${profile.username}?tab=following`)}

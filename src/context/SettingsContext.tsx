@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   notify_follows: true,
   notify_follow_requests: true,
   notify_messages: true,
+  notify_message_preview: true,
   notify_mentions: true,
   sensitive_content_filter: true,
   autoplay_videos: 'wifi',

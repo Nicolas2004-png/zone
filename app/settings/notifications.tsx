@@ -41,6 +41,15 @@ export default function NotificationSettingsScreen() {
           />
         ))}
       </SettingsSection>
+      <SettingsSection title={t('Privacidad de los avisos')}>
+        <ToggleRow
+          label={t('Mostrar el texto del mensaje')}
+          description={t('Si lo apagas, el aviso dice solo "Nuevo mensaje" y nadie lo lee en tu pantalla bloqueada.')}
+          value={s.notify_message_preview}
+          onChange={(v) => update('notify_message_preview', v)}
+          disabled={s.notify_paused || !s.notify_messages}
+        />
+      </SettingsSection>
     </Screen>
   );
 }

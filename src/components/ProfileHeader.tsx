@@ -5,6 +5,7 @@ import type { Profile } from '@/types';
 import { useT } from '@/i18n/useT';
 import { colors, spacing } from '@/theme';
 import { formatCount } from '@/utils/format';
+import type { MomentRing } from '@/hooks/useMomentRing';
 import { Avatar } from './Avatar';
 import { ZButton } from './ZButton';
 import { ZText } from './ZText';
@@ -22,6 +23,9 @@ type Props = {
   onMessage?: () => void;
   onPressFollowers?: () => void;
   onPressFollowing?: () => void;
+  /** Momentos Únicos activos de esta persona (aro alrededor de la foto). */
+  momentRing?: MomentRing;
+  onPressAvatar?: () => void;
 };
 
 export function ProfileHeader({
@@ -33,6 +37,8 @@ export function ProfileHeader({
   onMessage,
   onPressFollowers,
   onPressFollowing,
+  momentRing,
+  onPressAvatar,
 }: Props) {
   const t = useT();
   const followLabel = followState === 'following' ? t('Siguiendo') : followState === 'requested' ? t('Solicitado') : t('Seguir');
@@ -40,7 +46,14 @@ export function ProfileHeader({
   return (
     <View style={styles.container}>
       <View style={styles.top}>
-        <Avatar uri={p.photo_url} size={96} bordered />
+        <Pressable
+          onPress={momentRing ? onPressAvatar : undefined}
+          disabled={!momentRing}
+          style={[styles.ring, momentRing && { borderColor: momentRing.unseen > 0 || isMe ? colors.accent : colors.border }]}
+          accessibilityRole={momentRing ? 'button' : undefined}
+        >
+          <Avatar uri={p.photo_url} size={96} bordered={!momentRing} />
+        </Pressable>
         <View style={styles.names}>
           <View style={styles.nameRow}>
             <ZText variant="title" numberOfLines={1} style={styles.name}>
@@ -96,6 +109,7 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
 }
 
 const styles = StyleSheet.create({
+  ring: { padding: 4, borderRadius: 60, borderWidth: 2.5, borderColor: 'transparent' },
   container: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   top: { flexDirection: 'row', alignItems: 'center' },
   names: { flex: 1, marginLeft: spacing.lg },
