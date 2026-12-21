@@ -15,7 +15,7 @@ create table if not exists public.official_emails (
 alter table public.official_emails enable row level security;
 revoke all on public.official_emails from anon, authenticated;
 
-insert into public.official_emails (email) values ('zonesocialapp2026@gmail.com') on conflict do nothing;
+insert into public.official_emails (email) values ('zonesocial2026@gmail.com') on conflict do nothing;
 
 create or replace function public.verify_official_account() returns trigger
 language plpgsql security definer set search_path = '' as $$
