@@ -10,7 +10,7 @@ export type SettingsResult = { ok: true } | { ok: false; error: string };
 
 const SETTINGS_FIELDS =
   'show_online_status, read_receipts, allow_messages_from, allow_mentions_from, notify_paused, notify_likes, ' +
-  'notify_comments, notify_follows, notify_follow_requests, notify_messages, notify_mentions, ' +
+  'notify_comments, notify_follows, notify_follow_requests, notify_messages, notify_message_preview, notify_mentions, ' +
   'sensitive_content_filter, autoplay_videos, interests, language, text_size, reduce_motion';
 
 export const settingsService = {
