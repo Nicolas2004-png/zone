@@ -1,7 +1,9 @@
 // Paleta de ZONE: negro profundo, blanco luminoso y un único acento verde eléctrico.
 // El verde se usa con intención: botón principal, selección, me gusta y estado en línea.
 // El rojo queda solo para acciones destructivas.
-export const colors = {
+import { loadPaletteKey, paletteColors } from './palettes';
+
+const base = {
   background: '#000000',
   surface: '#0E1410', // tarjetas, campos, burbujas recibidas (negro con un toque verde)
   surfaceElevated: '#17211B',
@@ -20,5 +22,8 @@ export const colors = {
   verified: '#3D9BFF', // Z azul de las cuentas verificadas
   danger: '#FF453A', // solo para acciones destructivas (eliminar cuenta)
 } as const;
+
+// La paleta elegida se lee una sola vez, al abrir la app, antes de que se creen los estilos.
+export const colors: { [K in keyof typeof base]: string } = { ...base, ...paletteColors(loadPaletteKey()) };
 
 export type ColorName = keyof typeof colors;

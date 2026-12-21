@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     width: 260,
     height: 260,
     borderRadius: 130,
-    backgroundColor: tint('#39FF88', 0.07),
+    backgroundColor: tint(colors.accent, 0.07),
   },
   headline: { marginTop: spacing.xl },
   sub: { marginTop: spacing.sm, paddingHorizontal: spacing.lg },

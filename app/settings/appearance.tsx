@@ -1,10 +1,13 @@
-// Apariencia: ZONE es siempre negro y blanco; aquí se ajusta tamaño de texto y animaciones.
-import { StyleSheet, View } from 'react-native';
+// Apariencia: fondo siempre negro; aquí se elige el color de acento y se ajusta tamaño de texto y animaciones.
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, RadioGroup, Screen, SettingsSection, ToggleRow, ZText } from '@/components';
 import { useSettings } from '@/context/SettingsContext';
 import type { TextSize } from '@/types';
-import { colors, spacing } from '@/theme';
+import { ZAlert } from '@/components/ZAlert';
+import { colors, loadPaletteKey, PALETTES, savePaletteKey, spacing, type PaletteKey } from '@/theme';
 import { useT } from '@/i18n/useT';
 
 const SIZES: { value: TextSize; label: string }[] = [
@@ -16,6 +19,21 @@ const SIZES: { value: TextSize; label: string }[] = [
 export default function AppearanceScreen() {
   const t = useT();
   const { settings: s, update } = useSettings();
+  const [palette] = useState<PaletteKey>(() => loadPaletteKey());
+
+  const choose = (key: PaletteKey) => {
+    if (key === palette) return;
+    savePaletteKey(key);
+    ZAlert.alert(t('Color guardado'), t('Para aplicarlo ZONE se reinicia. ¿Reiniciar ahora?'), [
+      { text: t('Más tarde'), style: 'cancel' },
+      {
+        text: t('Reiniciar ahora'),
+        onPress: () => {
+          Updates.reloadAsync().catch(() => ZAlert.alert(t('Cierra y abre ZONE'), t('Cierra la app por completo y ábrela de nuevo para ver el color nuevo.')));
+        },
+      },
+    ]);
+  };
   return (
     <Screen scroll>
       <Header title={t('Apariencia')} />
@@ -29,6 +47,21 @@ export default function AppearanceScreen() {
             </ZText>
           </View>
           <Ionicons name="checkmark" size={22} color={colors.text} />
+        </View>
+      </SettingsSection>
+
+      <SettingsSection title={t('Color de acento')}>
+        <View style={styles.palette}>
+          {PALETTES.map((p) => (
+            <Pressable key={p.key} onPress={() => choose(p.key)} style={styles.paletteItem} accessibilityRole="button" accessibilityLabel={t(p.label)}>
+              <View style={[styles.swatch, { backgroundColor: p.accent }, p.key === palette && styles.swatchOn]}>
+                {p.key === palette && <Ionicons name="checkmark" size={20} color="#02150A" />}
+              </View>
+              <ZText variant="small" color={p.key === palette ? 'text' : 'textSecondary'} numberOfLines={1}>
+                {t(p.label)}
+              </ZText>
+            </Pressable>
+          ))}
         </View>
       </SettingsSection>
 
@@ -49,6 +82,10 @@ export default function AppearanceScreen() {
 }
 
 const styles = StyleSheet.create({
+  palette: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  paletteItem: { width: 68, alignItems: 'center', gap: 6 },
+  swatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
+  swatchOn: { borderColor: colors.text },
   theme: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingVertical: spacing.sm },
   texts: { flex: 1 },
 });

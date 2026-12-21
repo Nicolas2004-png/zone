@@ -3,6 +3,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { colors } from '@/theme';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 let currentToken: string | undefined;
@@ -27,7 +28,7 @@ export const pushService = {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'ZONE',
         importance: Notifications.AndroidImportance.HIGH,
-        lightColor: '#39FF88',
+        lightColor: colors.accent,
         vibrationPattern: [0, 200, 100, 200],
       });
       let { status } = await Notifications.getPermissionsAsync();
