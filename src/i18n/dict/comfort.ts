@@ -151,6 +151,10 @@ export const en: Record<string, string> = {
   'Privacidad de los avisos': 'Notification privacy',
   'Mostrar el texto del mensaje': 'Show the message text',
   'Si lo apagas, el aviso dice solo "Nuevo mensaje" y nadie lo lee en tu pantalla bloqueada.': 'If you turn it off, the alert only says "New message" and nobody can read it on your lock screen.',
+  'La red social minimalista para': 'The minimalist social network to',
+  'compartir': 'share',
+  'crear': 'create',
+  'conectar': 'connect',
 };
 
 export const pt: Record<string, string> = {
