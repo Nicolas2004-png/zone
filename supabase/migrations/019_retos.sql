@@ -17,9 +17,13 @@ create table if not exists public.challenges (
   starts_at   timestamptz not null default now(),
   ends_at     timestamptz not null,
   created_by  uuid references public.profiles (id) on delete set null,
-  created_at  timestamptz not null default now(),
-  check (ends_at > starts_at)
+  created_at  timestamptz not null default now()
 );
+-- El cierre puede ser igual al inicio (un reto terminado al instante nunca estuvo activo).
+alter table public.challenges drop constraint if exists challenges_check;
+alter table public.challenges drop constraint if exists challenges_dates_check;
+alter table public.challenges add constraint challenges_dates_check check (ends_at >= starts_at);
+
 create index if not exists challenges_active_idx on public.challenges (ends_at desc);
 
 alter table public.challenges enable row level security;
