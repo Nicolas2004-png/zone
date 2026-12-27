@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Post } from '@/types';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, onMedia } from '@/theme';
 import { formatCount } from '@/utils/format';
 import { ZText } from './ZText';
 
@@ -36,17 +36,17 @@ export function PostGrid({ posts, onPressPost }: Props) {
             )}
             {p.media_type !== 'text' && (
               <View style={styles.type}>
-                <Ionicons name={p.media_type === 'video' ? 'play' : 'image'} size={14} color={colors.text} />
+                <Ionicons name={p.media_type === 'video' ? 'play' : 'image'} size={14} color={onMedia} />
               </View>
             )}
             <View style={styles.stats}>
-              <Ionicons name="heart-outline" size={15} color={colors.text} />
-              <ZText variant="small" style={styles.num}>
+              <Ionicons name="heart-outline" size={15} color={onMedia} />
+              <ZText variant="small" style={[styles.num, { color: onMedia }]}>
                 {formatCount(p.likes_count)}
               </ZText>
               <View style={styles.flex} />
-              <Ionicons name="chatbubble-outline" size={14} color={colors.text} />
-              <ZText variant="small" style={styles.num}>
+              <Ionicons name="chatbubble-outline" size={14} color={onMedia} />
+              <ZText variant="small" style={[styles.num, { color: onMedia }]}>
                 {formatCount(p.comments_count)}
               </ZText>
             </View>

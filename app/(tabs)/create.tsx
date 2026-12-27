@@ -12,7 +12,7 @@ import { Avatar, FormNotice, Screen, ZButton, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
 
@@ -143,7 +143,7 @@ export default function CreateScreen() {
         <View style={styles.preview}>
           <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <Pressable style={styles.remove} onPress={() => setImage(undefined)} accessibilityRole="button" accessibilityLabel={t('Quitar foto')}>
-            <Ionicons name="close" size={18} color={colors.text} />
+            <Ionicons name="close" size={18} color={onMedia} />
           </Pressable>
         </View>
       )}
@@ -151,7 +151,7 @@ export default function CreateScreen() {
         <View style={styles.preview}>
           <VideoPreview uri={video.uri} />
           <Pressable style={styles.remove} onPress={() => setVideo(undefined)} accessibilityRole="button" accessibilityLabel={t('Quitar video')}>
-            <Ionicons name="close" size={18} color={colors.text} />
+            <Ionicons name="close" size={18} color={onMedia} />
           </Pressable>
         </View>
       )}

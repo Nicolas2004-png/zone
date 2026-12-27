@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Message, MessageStatus } from '@/types';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { formatClock } from '@/utils/format';
 import { Avatar } from './Avatar';
@@ -81,7 +81,7 @@ function MessageBubbleBase({
             ) : (
               m.message_type === 'video' && (
                 <View style={styles.play}>
-                  <Ionicons name="play" size={22} color={colors.text} />
+                  <Ionicons name="play" size={22} color={onMedia} />
                 </View>
               )
             )}

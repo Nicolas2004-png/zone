@@ -8,7 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
-import { colors } from '@/theme';
+import { colors, isLight } from '@/theme';
 import { ZAlertHost } from '@/components/ZAlert';
 import { UpdateGate } from '@/components/UpdateGate';
 import { ConsentGate } from '@/components/ConsentGate';
@@ -34,7 +34,7 @@ export default function RootLayout() {
     <SafeAreaProvider style={{ backgroundColor: colors.background }}>
       <AuthProvider>
         <SettingsProvider>
-          <StatusBar style="light" />
+          <StatusBar style={isLight ? 'dark' : 'light'} />
           <RootNavigator />
           <ZAlertHost />
         </SettingsProvider>

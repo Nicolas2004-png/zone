@@ -181,6 +181,15 @@ export const en: Record<string, string> = {
   'Sígueme en ZONE: @{u}.': 'Follow me on ZONE: @{u}.',
   'Descarga la app:': 'Download the app:',
   'Mira esta publicación de @{u} en ZONE.': 'Check out @{u}\'s post on ZONE.',
+  'Modo': 'Mode',
+  'Automático': 'Automatic',
+  'Oscuro': 'Dark',
+  'Claro': 'Light',
+  'Sigue el modo claro u oscuro de tu teléfono.': 'Follows your phone\'s light or dark mode.',
+  'Fondo negro, la identidad de ZONE.': 'Black background, the ZONE identity.',
+  'Fondo blanco, más cómodo de día.': 'White background, more comfortable by day.',
+  'Modo guardado': 'Mode saved',
+  'Cierra la app por completo y ábrela de nuevo para ver el cambio.': 'Fully close the app and open it again to see the change.',
 };
 
 export const pt: Record<string, string> = {
@@ -365,4 +374,13 @@ export const pt: Record<string, string> = {
   'Sígueme en ZONE: @{u}.': 'Me siga na ZONE: @{u}.',
   'Descarga la app:': 'Baixe o app:',
   'Mira esta publicación de @{u} en ZONE.': 'Veja a publicação de @{u} na ZONE.',
+  'Modo': 'Modo',
+  'Automático': 'Automático',
+  'Oscuro': 'Escuro',
+  'Claro': 'Claro',
+  'Sigue el modo claro u oscuro de tu teléfono.': 'Segue o modo claro ou escuro do seu telefone.',
+  'Fondo negro, la identidad de ZONE.': 'Fundo preto, a identidade da ZONE.',
+  'Fondo blanco, más cómodo de día.': 'Fundo branco, mais confortável de dia.',
+  'Modo guardado': 'Modo salvo',
+  'Cierra la app por completo y ábrela de nuevo para ver el cambio.': 'Feche o app por completo e abra de novo para ver a mudança.',
 };

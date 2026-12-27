@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Profile } from '@/types';
 import { useT } from '@/i18n/useT';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, isLight } from '@/theme';
 import { formatCount } from '@/utils/format';
 import type { MomentRing } from '@/hooks/useMomentRing';
 import { Avatar } from './Avatar';
@@ -130,8 +130,8 @@ const FADE = [1, 0.95, 0.88, 0.78, 0.66, 0.52, 0.38, 0.25, 0.14, 0.06];
 const styles = StyleSheet.create({
   container: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.lg, alignItems: 'center' },
   bg: { position: 'absolute', top: -80, left: 0, right: 0, height: BG_H, overflow: 'hidden' },
-  dim: { backgroundColor: 'rgba(0,0,0,0.45)' },
-  fade: { position: 'absolute', left: 0, right: 0, backgroundColor: '#000' },
+  dim: { backgroundColor: isLight ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.45)' },
+  fade: { position: 'absolute', left: 0, right: 0, backgroundColor: colors.background },
   hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
   ring: { padding: 5, borderRadius: 80, borderWidth: 3 },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },

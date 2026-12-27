@@ -1,4 +1,4 @@
-// Apariencia: fondo siempre negro; aquí se elige el color de acento y se ajusta tamaño de texto y animaciones.
+// Apariencia: modo (automático, oscuro o claro), color de acento y se ajusta tamaño de texto y animaciones.
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Updates from 'expo-updates';
@@ -7,7 +7,7 @@ import { Header, RadioGroup, Screen, SettingsSection, ToggleRow, ZText } from '@
 import { useSettings } from '@/context/SettingsContext';
 import type { TextSize } from '@/types';
 import { ZAlert } from '@/components/ZAlert';
-import { colors, loadPaletteKey, PALETTES, savePaletteKey, spacing, type PaletteKey } from '@/theme';
+import { colors, loadPaletteKey, loadThemeMode, PALETTES, savePaletteKey, saveThemeMode, spacing, THEME_MODES, type PaletteKey, type ThemeMode } from '@/theme';
 import { useT } from '@/i18n/useT';
 
 const SIZES: { value: TextSize; label: string }[] = [
@@ -20,6 +20,24 @@ export default function AppearanceScreen() {
   const t = useT();
   const { settings: s, update } = useSettings();
   const [palette] = useState<PaletteKey>(() => loadPaletteKey());
+  const [mode] = useState<ThemeMode>(() => loadThemeMode());
+
+  const restartPrompt = (title: string) =>
+    ZAlert.alert(title, t('Para aplicarlo ZONE se reinicia. ¿Reiniciar ahora?'), [
+      { text: t('Más tarde'), style: 'cancel' },
+      {
+        text: t('Reiniciar ahora'),
+        onPress: () => {
+          Updates.reloadAsync().catch(() => ZAlert.alert(t('Cierra y abre ZONE'), t('Cierra la app por completo y ábrela de nuevo para ver el cambio.')));
+        },
+      },
+    ]);
+
+  const chooseMode = (key: ThemeMode) => {
+    if (key === mode) return;
+    saveThemeMode(key);
+    restartPrompt(t('Modo guardado'));
+  };
 
   const choose = (key: PaletteKey) => {
     if (key === palette) return;
@@ -38,16 +56,18 @@ export default function AppearanceScreen() {
     <Screen scroll>
       <Header title={t('Apariencia')} />
 
-      <SettingsSection title={t('Tema')}>
-        <View style={styles.theme}>
-          <View style={styles.texts}>
-            <ZText>{t('Oscuro ZONE')}</ZText>
-            <ZText variant="caption" color="textSecondary">
-              {t('Negro y blanco, la identidad oficial de ZONE.')}
-            </ZText>
-          </View>
-          <Ionicons name="checkmark" size={22} color={colors.text} />
-        </View>
+      <SettingsSection title={t('Modo')}>
+        {THEME_MODES.map((m) => (
+          <Pressable key={m.key} onPress={() => chooseMode(m.key)} style={styles.theme} accessibilityRole="radio" accessibilityState={{ selected: m.key === mode }}>
+            <View style={styles.texts}>
+              <ZText>{t(m.label)}</ZText>
+              <ZText variant="caption" color="textSecondary">
+                {t(m.hint)}
+              </ZText>
+            </View>
+            {m.key === mode && <Ionicons name="checkmark" size={22} color={colors.text} />}
+          </Pressable>
+        ))}
       </SettingsSection>
 
       <SettingsSection title={t('Color de acento')}>
@@ -55,7 +75,7 @@ export default function AppearanceScreen() {
           {PALETTES.map((p) => (
             <Pressable key={p.key} onPress={() => choose(p.key)} style={styles.paletteItem} accessibilityRole="button" accessibilityLabel={t(p.label)}>
               <View style={[styles.swatch, { backgroundColor: p.accent }, p.key === palette && styles.swatchOn]}>
-                {p.key === palette && <Ionicons name="checkmark" size={20} color="#02150A" />}
+                {p.key === palette && <Ionicons name="checkmark" size={20} color={colors.onAccent} />}
               </View>
               <ZText variant="small" color={p.key === palette ? 'text' : 'textSecondary'} numberOfLines={1}>
                 {t(p.label)}

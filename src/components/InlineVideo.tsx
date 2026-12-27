@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
-import { colors, radius } from '@/theme';
+import { colors, radius, onMedia } from '@/theme';
 
 /**
  * Video dentro de una publicación. Mientras no se toca solo muestra un recuadro con el botón de play
@@ -19,7 +19,7 @@ export function InlineVideo({ uri, style }: { uri: string; style?: object }) {
       ) : (
         <Pressable style={styles.cover} onPress={() => setActive(true)} accessibilityRole="button" accessibilityLabel={t('Reproducir video')}>
           <View style={styles.play}>
-            <Ionicons name="play" size={26} color={colors.text} />
+            <Ionicons name="play" size={26} color={onMedia} />
           </View>
         </Pressable>
       )}

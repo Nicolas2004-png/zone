@@ -54,8 +54,34 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+/** Mezcla blanco con el acento: un blanco con apenas un toque del color (modo claro). */
+export function mixWithWhite(hex: string, amount: number): string {
+  const [r, g, b] = rgb(hex).map((c) => Math.round(255 + (c - 255) * amount));
+  return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Acento que se lee bien sobre fondo blanco (el verde neón se oscurece; el blanco pasa a negro). */
+export function lightAccent(key: PaletteKey): string {
+  if (key === 'white') return '#111111';
+  const base = PALETTES.find((p) => p.key === key)?.accent ?? PALETTES[0].accent;
+  return mixWithBlack(base, 0.74);
+}
+
 /** Colores que dependen de la paleta elegida. */
-export function paletteColors(key: PaletteKey) {
+export function paletteColors(key: PaletteKey, scheme: 'dark' | 'light' = 'dark') {
+  if (scheme === 'light') {
+    const accent = lightAccent(key);
+    return {
+      surface: mixWithWhite(accent, 0.035),
+      surfaceElevated: mixWithWhite(accent, 0.09),
+      accent,
+      accentSoft: withAlpha(accent, 0.14),
+      buttonPrimary: accent,
+      buttonPrimaryText: key === 'white' ? '#FFFFFF' : '#02150A',
+      onAccent: key === 'white' ? '#FFFFFF' : '#02150A',
+      online: accent,
+    };
+  }
   const accent = PALETTES.find((p) => p.key === key)?.accent ?? PALETTES[0].accent;
   return {
     surface: mixWithBlack(accent, 0.055),

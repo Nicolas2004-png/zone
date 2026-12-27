@@ -16,7 +16,7 @@ import { momentService, type Moment, type MomentViewer } from '@/services/moment
 import { profileService } from '@/services/profileService';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia } from '@/theme';
 
 type AuthorInfo = { username: string; display_name: string; photo_url: string | null };
 
@@ -168,7 +168,7 @@ export default function MomentViewerScreen() {
   if (loading || !current) {
     return (
       <View style={styles.root}>
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={onMedia} />
       </View>
     );
   }
@@ -221,11 +221,11 @@ export default function MomentViewerScreen() {
           </View>
           {mine && (
             <Pressable onPress={remove} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Eliminar')}>
-              <Ionicons name="trash-outline" size={22} color={colors.text} />
+              <Ionicons name="trash-outline" size={22} color={onMedia} />
             </Pressable>
           )}
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Cerrar')} style={styles.close}>
-            <Ionicons name="close" size={28} color={colors.text} />
+            <Ionicons name="close" size={28} color={onMedia} />
           </Pressable>
         </View>
       </View>
@@ -241,7 +241,7 @@ export default function MomentViewerScreen() {
       <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}>
         {mine ? (
           <Pressable style={styles.views} onPress={openViewers} accessibilityRole="button">
-            <Ionicons name="eye-outline" size={20} color={colors.text} />
+            <Ionicons name="eye-outline" size={20} color={onMedia} />
             <ZText variant="bodyStrong" style={styles.shadow}>
               {t('{n} vistas', { n: current.view_count })}
             </ZText>
@@ -280,7 +280,7 @@ export default function MomentViewerScreen() {
 
       {!!toast && (
         <View style={styles.toast} pointerEvents="none">
-          <ZText variant="caption">{toast}</ZText>
+          <ZText variant="caption" style={{ color: onMedia }}>{toast}</ZText>
         </View>
       )}
 
@@ -342,11 +342,11 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: spacing.md },
   bars: { flexDirection: 'row', gap: 4 },
   barBg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
-  barFill: { height: 3, backgroundColor: colors.text },
+  barFill: { height: 3, backgroundColor: onMedia },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
   headerText: { flex: 1 },
   close: { marginLeft: spacing.sm },
-  shadow: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  shadow: { color: onMedia, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   captionBox: { position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: 150 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.md, gap: spacing.sm },
   views: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'center', padding: spacing.sm },
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
   },
-  replyInput: { flex: 1, color: colors.text, fontFamily: fonts.regular, paddingVertical: spacing.md },
+  replyInput: { flex: 1, color: onMedia, fontFamily: fonts.regular, paddingVertical: spacing.md },
   toast: { position: 'absolute', alignSelf: 'center', top: '45%', backgroundColor: 'rgba(0,0,0,0.75)', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
   sheet: { maxHeight: '60%', backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg },

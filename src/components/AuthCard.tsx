@@ -9,7 +9,7 @@ export function AuthCard({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#0C0C0C',
+    backgroundColor: colors.surface,
     borderRadius: 28,
     borderWidth: 1,
     borderColor: colors.divider,

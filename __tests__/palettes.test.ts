@@ -1,6 +1,8 @@
 jest.mock('expo-sqlite/localStorage/install', () => ({}), { virtual: true });
 
-import { isPaletteKey, mixWithBlack, PALETTES, paletteColors, withAlpha } from '../src/theme/palettes';
+jest.mock('react-native', () => ({ Appearance: { getColorScheme: () => 'dark' } }), { virtual: true });
+import { resolveScheme } from '../src/theme/themeMode';
+import { isPaletteKey, lightAccent, mixWithBlack, PALETTES, paletteColors, withAlpha } from '../src/theme/palettes';
 
 describe('paletas', () => {
   it('todas las claves son válidas y los acentos son hex', () => {
@@ -23,5 +25,20 @@ describe('paletas', () => {
       expect(c.buttonPrimary).toBe(p.accent);
       expect(c.surface).toMatch(/^#[0-3][0-9a-f][0-3][0-9a-f][0-3][0-9a-f]$/);
     }
+  });
+  it('modo claro: acentos oscurecidos y superficies claras', () => {
+    for (const p of PALETTES) {
+      const c = paletteColors(p.key, 'light');
+      expect(c.accent).toBe(lightAccent(p.key));
+      expect(c.surface).toMatch(/^#[c-f][0-9a-f][c-f][0-9a-f][c-f][0-9a-f]$/);
+    }
+    expect(lightAccent('white')).toBe('#111111');
+  });
+  it('resuelve el modo automático según el teléfono', () => {
+    expect(resolveScheme('light', 'dark')).toBe('light');
+    expect(resolveScheme('dark', 'light')).toBe('dark');
+    expect(resolveScheme('system', 'light')).toBe('light');
+    expect(resolveScheme('system', 'dark')).toBe('dark');
+    expect(resolveScheme('system', null)).toBe('dark');
   });
 });

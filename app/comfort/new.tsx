@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useMediaPick } from '@/hooks/useMediaPick';
 import { postService } from '@/services/postService';
 import type { ComfortCategory, PostVisibility } from '@/types';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia } from '@/theme';
 import { scaleText } from '@/theme/textScale';
 import { useT } from '@/i18n/useT';
 
@@ -151,7 +151,7 @@ export default function NewWorkScreen() {
 function RemoveButton({ onPress, label }: { onPress: () => void; label: string }) {
   return (
     <Pressable style={styles.remove} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <Ionicons name="close" size={18} color={colors.text} />
+      <Ionicons name="close" size={18} color={onMedia} />
     </Pressable>
   );
 }
