@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Checkbox, FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { AuthCard, Checkbox, FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
 import { fonts, spacing } from '@/theme';
 import {
   normalizeUsername,
@@ -69,13 +69,14 @@ export default function RegisterScreen() {
   return (
     <Screen scroll keyboard edges={['top', 'bottom']}>
       <Header />
-      <ZText variant="display" style={styles.title}>
+      <ZText variant="display" center style={styles.title}>
         {t('Crear cuenta')}
       </ZText>
-      <ZText color="textSecondary" style={styles.subtitle}>
+      <ZText color="textSecondary" center style={styles.subtitle}>
         {t('Únete a ZONE en menos de un minuto')}
       </ZText>
 
+      <AuthCard>
       <ZInput
         icon="person-outline"
         placeholder={t('Nombre completo')}
@@ -166,6 +167,7 @@ export default function RegisterScreen() {
       {!!serverError && <FormNotice tone="error" message={serverError} />}
 
       <ZButton title={t('Crear cuenta')} onPress={onSubmit} loading={loading} style={styles.button} />
+      </AuthCard>
 
       <View style={styles.footer}>
         <ZText variant="caption" color="textSecondary">
