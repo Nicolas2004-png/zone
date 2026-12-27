@@ -155,6 +155,12 @@ export const en: Record<string, string> = {
   'compartir': 'share',
   'crear': 'create',
   'conectar': 'connect',
+  'seguidores': 'followers',
+  'publicaciones': 'posts',
+  'Reels': 'Reels',
+  'Aún no te ha gustado nada': 'You haven\'t liked anything yet',
+  'Las publicaciones que te gusten aparecerán aquí.': 'Posts you like will appear here.',
+  'Sin reels todavía': 'No reels yet',
 };
 
 export const pt: Record<string, string> = {
@@ -313,4 +319,10 @@ export const pt: Record<string, string> = {
   'compartir': 'compartilhar',
   'crear': 'criar',
   'conectar': 'conectar',
+  'seguidores': 'seguidores',
+  'publicaciones': 'publicações',
+  'Reels': 'Reels',
+  'Aún no te ha gustado nada': 'Você ainda não curtiu nada',
+  'Las publicaciones que te gusten aparecerán aquí.': 'As publicações que você curtir aparecerão aqui.',
+  'Sin reels todavía': 'Ainda sem reels',
 };

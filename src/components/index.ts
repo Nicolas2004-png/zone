@@ -40,3 +40,4 @@ export * from './ConsentGate';
 export * from './MomentsRow';
 export * from './ChallengeBanner';
 export * from './Motion';
+export * from './IconTabs';

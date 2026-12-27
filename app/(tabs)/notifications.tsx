@@ -82,6 +82,7 @@ export default function NotificationsScreen() {
     <Screen padded={false}>
       <View style={styles.pad}>
         <Header
+          back={false}
           title={t('Notificaciones')}
           right={n.unread > 0 ? <IconButton name="checkmark-done" label={t('Marcar todo como leído')} onPress={n.markAllRead} /> : undefined}
         />

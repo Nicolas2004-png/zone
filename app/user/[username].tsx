@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { EmptyState, FormNotice, Header, IconButton, PostGrid, ProfileHeader, Screen, SegmentedTabs, ZButton } from '@/components';
+import { EmptyState, FormNotice, Header, IconButton, PostGrid, ProfileHeader, Screen, IconTabs, ZButton } from '@/components';
 import type { FollowState } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useProfilePosts } from '@/hooks/useProfilePosts';
@@ -16,12 +16,11 @@ import { ZAlert } from '@/components/ZAlert';
 import { useMomentRing } from '@/hooks/useMomentRing';
 import { useT } from '@/i18n/useT';
 
-type Tab = 'posts' | 'photos' | 'videos';
+type Tab = 'posts' | 'videos';
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'posts', label: 'Publicaciones' },
-  { key: 'photos', label: 'Fotos' },
-  { key: 'videos', label: 'Videos' },
+const TABS: { key: Tab; label: string; icon: 'grid-outline' | 'film-outline' }[] = [
+  { key: 'posts', label: 'Publicaciones', icon: 'grid-outline' },
+  { key: 'videos', label: 'Reels', icon: 'film-outline' },
 ];
 
 export default function UserProfileScreen() {
@@ -159,7 +158,7 @@ export default function UserProfileScreen() {
 
             {canSee ? (
               <>
-                <SegmentedTabs tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
+                <IconTabs tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
                 {postsLoading ? (
                   <ActivityIndicator color={colors.text} style={styles.loader} />
                 ) : posts.length > 0 ? (

@@ -297,6 +297,21 @@ export const postService = {
     return hydrate(rows);
   },
 
+  /** Publicaciones que me gustaron (pestaña "Me gusta" de mi perfil). */
+  async getLiked(userId: string, cursor?: string): Promise<Post[]> {
+    let q = supabase
+      .from('post_likes')
+      .select('created_at, post:posts(*)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE * 2);
+    if (cursor) q = q.lt('created_at', cursor);
+    const { data, error } = await q;
+    if (error || !data) return [];
+    const rows = (data as unknown as { post: PostRow | null }[]).flatMap((r) => (r.post ? [r.post] : []));
+    return hydrate(rows);
+  },
+
   // ----- Comentarios -----
   async getComments(postId: string, before?: string): Promise<(Comment & { author?: Author })[]> {
     let q = supabase

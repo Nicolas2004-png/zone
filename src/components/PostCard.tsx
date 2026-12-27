@@ -128,8 +128,12 @@ export const PostCard = memo(PostCardBase);
 const styles = StyleSheet.create({
   card: {
     paddingVertical: spacing.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.divider,
+    marginHorizontal: 14,
+    marginTop: 12,
+    borderRadius: 26,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.divider,
   },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg },
   author: { flex: 1, flexDirection: 'row', alignItems: 'center' },

@@ -1,5 +1,6 @@
 // Cabecera del perfil (diseño: perfil.png, pantalla izquierda).
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Profile } from '@/types';
 import { useT } from '@/i18n/useT';
@@ -45,53 +46,67 @@ export function ProfileHeader({
 
   return (
     <View style={styles.container}>
-      <View style={styles.top}>
-        <Pressable
-          onPress={momentRing ? onPressAvatar : undefined}
-          disabled={!momentRing}
-          style={[styles.ring, momentRing && { borderColor: momentRing.unseen > 0 || isMe ? colors.accent : colors.border }]}
-          accessibilityRole={momentRing ? 'button' : undefined}
-        >
-          <Avatar uri={p.photo_url} size={96} bordered={!momentRing} />
-        </Pressable>
-        <View style={styles.names}>
-          <View style={styles.nameRow}>
-            <ZText variant="title" numberOfLines={1} style={styles.name}>
-              {p.display_name}
-            </ZText>
-            {p.is_verified && <VerifiedBadge size={18} style={styles.badge} />}
-          </View>
-          <View style={styles.nameRow}>
-            <ZText color="textSecondary" numberOfLines={1}>
-              @{p.username}
-            </ZText>
-            {p.is_private && <Ionicons name="lock-closed" size={12} color={colors.textSecondary} style={styles.badge} />}
-          </View>
-          {isMe && <ZButton title={t('Editar perfil')} variant="outline" small onPress={onEdit} style={styles.edit} />}
-        </View>
-      </View>
-
-      {!!p.biography && <ZText style={styles.bio}>{p.biography}</ZText>}
-
-      {!isMe && (
-        <View style={styles.buttons}>
-          <ZButton
-            title={followLabel}
-            small
-            variant={followState === 'none' ? 'primary' : 'outline'}
-            onPress={onFollow}
-            style={styles.flex}
-          />
-          <ZButton title={t('Mensaje')} small variant="outline" onPress={onMessage} style={styles.flex} />
+      {/* La foto de perfil, muy difuminada, se refleja de fondo y se funde con el negro. */}
+      {!!p.photo_url && (
+        <View style={styles.bg} pointerEvents="none">
+          <Image source={{ uri: p.photo_url }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={45} />
+          <View style={[StyleSheet.absoluteFill, styles.dim]} />
+          {FADE.map((o, i) => (
+            <View key={i} style={[styles.fade, { bottom: i * (BG_H / FADE.length), height: BG_H / FADE.length + 1, opacity: o }]} />
+          ))}
         </View>
       )}
 
-      <View style={styles.stats}>
-        <Stat value={p.posts_count} label={t('Publicaciones')} />
-        <View style={styles.sep} />
-        <Stat value={p.followers_count} label={t('Seguidores')} onPress={onPressFollowers} />
-        <View style={styles.sep} />
-        <Stat value={p.following_count} label={t('Siguiendo')} onPress={onPressFollowing} />
+      <View style={styles.hero}>
+        <Stat value={p.followers_count} label={t('seguidores')} onPress={onPressFollowers} />
+        <Pressable
+          onPress={momentRing ? onPressAvatar : undefined}
+          disabled={!momentRing}
+          style={[styles.ring, { borderColor: momentRing && !(momentRing.unseen > 0 || isMe) ? colors.border : colors.accent }]}
+          accessibilityRole={momentRing ? 'button' : undefined}
+        >
+          <Avatar uri={p.photo_url} size={128} />
+        </Pressable>
+        <Stat value={p.posts_count} label={t('publicaciones')} />
+      </View>
+
+      <View style={styles.nameRow}>
+        <ZText variant="title" numberOfLines={1} style={styles.name}>
+          {p.display_name}
+        </ZText>
+        {p.is_verified && <VerifiedBadge size={20} style={styles.badge} />}
+      </View>
+      <View style={styles.nameRow}>
+        <ZText color="textSecondary" numberOfLines={1}>
+          @{p.username}
+        </ZText>
+        {p.is_private && <Ionicons name="lock-closed" size={12} color={colors.textSecondary} style={styles.badge} />}
+      </View>
+      {!!p.biography && (
+        <ZText color="textSecondary" center style={styles.bio}>
+          {p.biography}
+        </ZText>
+      )}
+      <Pressable onPress={onPressFollowing} disabled={!onPressFollowing} accessibilityRole="button" style={styles.following}>
+        <ZText variant="caption" color="textSecondary">
+          <ZText variant="caption">{formatCount(p.following_count)}</ZText> {t('Siguiendo')}
+        </ZText>
+      </Pressable>
+
+      <View style={styles.buttons}>
+        {isMe ? (
+          <ZButton title={t('Editar perfil')} variant="outline" onPress={onEdit} style={styles.flex} />
+        ) : (
+          <>
+            <ZButton
+              title={followLabel}
+              variant={followState === 'none' ? 'primary' : 'outline'}
+              onPress={onFollow}
+              style={styles.flex}
+            />
+            <ZButton title={t('Mensaje')} variant={followState === 'none' ? 'outline' : 'primary'} onPress={onMessage} style={styles.flex} />
+          </>
+        )}
       </View>
     </View>
   );
@@ -108,24 +123,23 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
   );
 }
 
+const BG_H = 360;
+// Opacidades del degradado a negro (de abajo hacia arriba): el fondo se funde con el resto de la pantalla.
+const FADE = [1, 0.95, 0.88, 0.78, 0.66, 0.52, 0.38, 0.25, 0.14, 0.06];
+
 const styles = StyleSheet.create({
-  ring: { padding: 4, borderRadius: 60, borderWidth: 2.5, borderColor: 'transparent' },
-  container: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
-  top: { flexDirection: 'row', alignItems: 'center' },
-  names: { flex: 1, marginLeft: spacing.lg },
-  nameRow: { flexDirection: 'row', alignItems: 'center' },
+  container: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.lg, alignItems: 'center' },
+  bg: { position: 'absolute', top: -80, left: 0, right: 0, height: BG_H, overflow: 'hidden' },
+  dim: { backgroundColor: 'rgba(0,0,0,0.45)' },
+  fade: { position: 'absolute', left: 0, right: 0, backgroundColor: '#000' },
+  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
+  ring: { padding: 5, borderRadius: 80, borderWidth: 3 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
   name: { flexShrink: 1 },
-  badge: { marginLeft: 5 },
-  edit: { alignSelf: 'flex-start', marginTop: spacing.md },
-  bio: { marginTop: spacing.lg },
-  buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  badge: { marginLeft: 6 },
+  bio: { marginTop: spacing.sm, paddingHorizontal: spacing.lg },
+  following: { marginTop: spacing.md },
+  buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg, alignSelf: 'stretch' },
   flex: { flex: 1 },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xl,
-    paddingBottom: spacing.lg,
-  },
-  stat: { flex: 1, alignItems: 'center' },
-  sep: { width: StyleSheet.hairlineWidth, height: 36, backgroundColor: colors.borderStrong },
+  stat: { width: 96, alignItems: 'center' },
 });

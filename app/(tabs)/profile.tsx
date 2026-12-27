@@ -7,10 +7,10 @@ import {
   EmptyState,
   FormNotice,
   IconButton,
+  IconTabs,
   PostGrid,
   ProfileHeader,
   Screen,
-  SegmentedTabs,
   ZButton,
   ZoneLogo,
 } from '@/components';
@@ -20,18 +20,19 @@ import { useAuth } from '@/context/AuthContext';
 import { useMomentRing } from '@/hooks/useMomentRing';
 import { useT } from '@/i18n/useT';
 
-const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
-  { key: 'posts', label: 'Publicaciones' },
-  { key: 'photos', label: 'Fotos' },
-  { key: 'videos', label: 'Videos' },
-  { key: 'saved', label: 'Guardados' },
+const PROFILE_TABS: { key: ProfileTab; label: string; icon: 'grid-outline' | 'bookmark-outline' | 'film-outline' | 'heart-outline' }[] = [
+  { key: 'posts', label: 'Publicaciones', icon: 'grid-outline' },
+  { key: 'saved', label: 'Guardados', icon: 'bookmark-outline' },
+  { key: 'videos', label: 'Reels', icon: 'film-outline' },
+  { key: 'liked', label: 'Me gusta', icon: 'heart-outline' },
 ];
 
-const EMPTY: Record<ProfileTab, { icon: 'grid-outline' | 'image-outline' | 'videocam-outline' | 'bookmark-outline'; title: string }> = {
+const EMPTY: Record<ProfileTab, { icon: 'grid-outline' | 'image-outline' | 'videocam-outline' | 'bookmark-outline' | 'heart-outline'; title: string }> = {
   posts: { icon: 'grid-outline', title: 'Aún no has publicado' },
   photos: { icon: 'image-outline', title: 'Sin fotos todavía' },
-  videos: { icon: 'videocam-outline', title: 'Sin videos todavía' },
+  videos: { icon: 'videocam-outline', title: 'Sin reels todavía' },
   saved: { icon: 'bookmark-outline', title: 'Nada guardado' },
+  liked: { icon: 'heart-outline', title: 'Aún no te ha gustado nada' },
 };
 
 export default function MyProfileScreen() {
@@ -63,17 +64,17 @@ export default function MyProfileScreen() {
 
   return (
     <Screen padded={false}>
-      <View style={styles.header}>
-        <ZoneLogo wordmarkOnly size={34} />
-        <View style={styles.icons}>
-          <IconButton name="share-outline" label={t('Compartir perfil')} />
-        </View>
-      </View>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
       >
+        <View style={styles.header}>
+          <ZoneLogo wordmarkOnly size={34} />
+          <View style={styles.icons}>
+            <IconButton name="share-outline" label={t('Compartir perfil')} />
+          </View>
+        </View>
+
         {profile ? (
           <ProfileHeader
             profile={profile}
@@ -90,7 +91,7 @@ export default function MyProfileScreen() {
           </View>
         )}
 
-        <SegmentedTabs tabs={PROFILE_TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
+        <IconTabs tabs={PROFILE_TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
 
         {loading ? (
           <ActivityIndicator color={colors.text} style={styles.loader} />
@@ -110,8 +111,8 @@ export default function MyProfileScreen() {
           <EmptyState
             icon={EMPTY[tab].icon}
             title={t(EMPTY[tab].title)}
-            message={tab === 'saved' ? t('Toca el marcador de una publicación para guardarla aquí.') : undefined}
-            actionLabel={tab === 'saved' ? undefined : t('Crear publicación')}
+            message={tab === 'saved' ? t('Toca el marcador de una publicación para guardarla aquí.') : tab === 'liked' ? t('Las publicaciones que te gusten aparecerán aquí.') : undefined}
+            actionLabel={tab === 'saved' || tab === 'liked' ? undefined : t('Crear publicación')}
             onAction={() => router.push('/create')}
           />
         )}
@@ -127,6 +128,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
+    zIndex: 2,
   },
   icons: { flexDirection: 'row', gap: spacing.lg },
   notice: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md },

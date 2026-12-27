@@ -6,9 +6,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
-import { useUnreadCount } from '@/hooks/useNotifications';
 import { useFeed } from '@/hooks/useFeed';
 import { useMoments } from '@/hooks/useMoments';
+import { useInbox } from '@/hooks/useInbox';
 import { challengeService } from '@/services/challengeService';
 import type { Challenge, Post } from '@/types';
 import { colors, radius, spacing } from '@/theme';
@@ -35,7 +35,8 @@ export default function HomeScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, profile } = useAuth();
   const feed = useFeed(tab, user?.id);
-  const unread = useUnreadCount(user?.id);
+  const inbox = useInbox(user?.id);
+  const unreadMessages = inbox.conversations.reduce((n, c) => n + (c.muted ? 0 : c.unread_count), 0);
   const moments = useMoments(user?.id);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
 
@@ -45,7 +46,6 @@ export default function HomeScreen() {
     useCallback(() => {
       if (firstFocus.current) firstFocus.current = false;
       else void feed.reload('silent');
-      unread.refresh(); // el contador de la campana se actualiza al volver
       void moments.reload();
       void challengeService.active().then(setChallenge);
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,8 +89,8 @@ export default function HomeScreen() {
           <ZoneLogo wordmarkOnly size={34} />
         </View>
         <View style={styles.headerIcons}>
-          <IconButton name="search-outline" label={t('Buscar')} onPress={() => router.push('/explore')} />
-          <IconButton name="notifications-outline" label={t('Notificaciones')} badge={unread.count} onPress={() => router.push('/notifications')} />
+          <IconButton name="sparkles-outline" label={t('Zona de confort')} onPress={() => router.push('/comfort')} />
+          <IconButton name="chatbubble-ellipses-outline" label={t('Mensajes')} badge={unreadMessages} onPress={() => router.push('/messages')} />
         </View>
       </View>
 

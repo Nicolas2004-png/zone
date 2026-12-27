@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { postService } from '@/services/postService';
 import type { Post } from '@/types';
 
-export type ProfileTab = 'posts' | 'photos' | 'videos' | 'saved';
+export type ProfileTab = 'posts' | 'photos' | 'videos' | 'saved' | 'liked';
 const PAGE = 30; // el servicio devuelve hasta 30 por página
 
 export function useProfilePosts(userId: string | undefined, tab: ProfileTab) {
@@ -18,6 +18,7 @@ export function useProfilePosts(userId: string | undefined, tab: ProfileTab) {
     (cursor?: string) => {
       if (!userId) return Promise.resolve([] as Post[]);
       if (tab === 'saved') return postService.getSaved(userId, cursor);
+      if (tab === 'liked') return postService.getLiked(userId, cursor);
       const type = tab === 'photos' ? 'image' : tab === 'videos' ? 'video' : undefined;
       return postService.getByUser(userId, { type, cursor });
     },

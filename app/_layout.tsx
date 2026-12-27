@@ -90,7 +90,6 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ animation: reduce ? 'none' : 'fade' }} />
         <Stack.Screen name="settings" />
-        <Stack.Screen name="notifications" />
         <Stack.Screen name="comfort/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
         <Stack.Screen name="chat/[id]" />
         <Stack.Screen name="challenge/[id]" />
