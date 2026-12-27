@@ -2,6 +2,7 @@
 // Publicar texto, foto o video (etapas 7.1 a 7.3).
 import { useState } from 'react';
 import { Image } from 'expo-image';
+import * as MediaLibrary from 'expo-media-library';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -30,6 +31,7 @@ export default function CreateScreen() {
   const [image, setImage] = useState<string>();
   const [video, setVideo] = useState<VideoPick>();
   const [allowComments, setAllowComments] = useState(true);
+  const [saveCopy, setSaveCopy] = useState(false);
   const [location, setLocation] = useState('');
   const [editLocation, setEditLocation] = useState(false);
   const [chooseMedia, setChooseMedia] = useState(false);
@@ -75,12 +77,21 @@ export default function CreateScreen() {
         : await postService.createText(user.id, text.trim(), visibility, undefined, extras);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
+    if (saveCopy && (image || video)) {
+      try {
+        const perm = await MediaLibrary.requestPermissionsAsync(true);
+        if (perm.granted) await MediaLibrary.saveToLibraryAsync((video?.uri ?? image) as string);
+      } catch {
+        // La publicación ya se hizo; si no se pudo guardar la copia no es grave.
+      }
+    }
     setText('');
     setImage(undefined);
     setVideo(undefined);
     setLocation('');
     setEditLocation(false);
     setAllowComments(true);
+    setSaveCopy(false);
     router.navigate('/home');
   };
 
@@ -208,6 +219,17 @@ export default function CreateScreen() {
           <Switch
             value={allowComments}
             onValueChange={setAllowComments}
+            trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        <View style={styles.optRow}>
+          <Ionicons name="download-outline" size={24} color={colors.text} />
+          <ZText style={styles.optLabel}>{t('Guardar en tu dispositivo')}</ZText>
+          <Switch
+            value={saveCopy}
+            onValueChange={setSaveCopy}
+            disabled={!hasMedia}
             trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
             thumbColor="#FFFFFF"
           />

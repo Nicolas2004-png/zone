@@ -3,7 +3,7 @@
     "name": "ZONE",
     "slug": "zone",
     "scheme": "zone",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -50,6 +50,14 @@
         {
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#39FF88"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "ZONE necesita acceso a tus fotos para guardar copias de lo que publicas.",
+          "savePhotosPermission": "ZONE guarda en tu galería una copia de lo que publicas, solo si tú lo activas.",
+          "isAccessMediaLocationEnabled": false
         }
       ]
     ],

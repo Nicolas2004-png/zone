@@ -173,6 +173,7 @@ export const en: Record<string, string> = {
   'Empezar': 'Get started',
   'Momentos y Zona de confort': 'Moments and Comfort zone',
   'Historias de 24 horas y un rincón con color para tu arte e ideas.': '24-hour stories and a colorful corner for your art and ideas.',
+  'Guardar en tu dispositivo': 'Save to your device',
 };
 
 export const pt: Record<string, string> = {
@@ -349,4 +350,5 @@ export const pt: Record<string, string> = {
   'Empezar': 'Começar',
   'Momentos y Zona de confort': 'Momentos e Zona de conforto',
   'Historias de 24 horas y un rincón con color para tu arte e ideas.': 'Histórias de 24 horas e um canto cheio de cor para sua arte e ideias.',
+  'Guardar en tu dispositivo': 'Salvar no dispositivo',
 };
