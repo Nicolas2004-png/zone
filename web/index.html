@@ -31,60 +31,87 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<div class="wrap">
-  <header><a class="brand" href="#"><img src="icon.png" alt="">ZONE</a></header>
+<div class="glow g1"></div><div class="glow g2"></div>
+<header class="top">
+  <a class="brand" href="#"><img src="icon.png" alt="">ZONE</a>
+  <nav><a href="#funciones">Funciones</a><a href="#instalar">Instalar</a><a href="#faq">Preguntas</a></nav>
+  <div class="meta"><span>Plataforma<b>Android</b></span><span class="sep"></span><span>Precio<b>Gratis</b></span></div>
+</header>
 
-  <main>
-    <div class="hero">
-      <img class="logo" src="icon.png" alt="Icono de ZONE">
-      <h1>Tu espacio,<br><em>a tu manera.</em></h1>
-      <p class="lead">Una red social minimalista y oscura para compartir fotos, videos y mensajes con quien tú quieras.</p>
+<main>
+  <section class="hero">
+    <div class="copy">
+      <h1><span class="b">Tu</span> <span class="l">espacio,</span><br><span class="l">a tu</span> <span class="b acc">manera.</span></h1>
+      <span class="pill p1"><i>+</i> Seguir</span>
+      <span class="pill p2">♥</span>
+      <p class="lead">Una red social <b>minimalista</b> y oscura para compartir fotos, videos y mensajes. <span class="l">Sin anuncios, sin ruido.</span></p>
       <a class="btn" id="download" href="#">Descargar para Android</a>
       <p class="note">Gratis · Sin anuncios · Android 7 o superior</p>
     </div>
-
-    <section id="instalar">
-      <h2>Cómo instalarla <span>en 1 minuto</span></h2>
-      <div class="steps">
-        <div class="step"><b>Descarga el archivo</b><p>Toca el botón verde desde tu teléfono Android y descarga el archivo APK.</p></div>
-        <div class="step"><b>Permite la instalación</b><p>Android te pedirá permiso para instalar desde tu navegador. Actívalo solo para ese navegador.</p></div>
-        <div class="step"><b>Instala y abre ZONE</b><p>Si Play Protect avisa de una app no verificada, elige «Instalar de todos modos». Es normal: ZONE aún no está en Google Play.</p></div>
-        <div class="step"><b>Crea tu cuenta</b><p>Te enviamos un código de 6 dígitos a tu correo y listo.</p></div>
+    <div class="stage" aria-hidden="true">
+      <div class="phone">
+        <div class="island"></div>
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span>●●● 70</span></div>
+          <div class="hd"><div class="zl"><i>Z</i>ZONE</div><div class="ics"><u></u><u></u></div></div>
+          <div class="moms">
+            <div class="m"><em class="add">+</em>Tú</div>
+            <div class="m"><em style="--c:linear-gradient(135deg,#ff7a59,#ffb36b)"></em>ana</div>
+            <div class="m"><em style="--c:linear-gradient(135deg,#7a5cff,#4fc3ff)"></em>leo</div>
+            <div class="m"><em style="--c:linear-gradient(135deg,#ff5fa2,#ffd36b)"></em>sol</div>
+          </div>
+          <div class="ban"><small>RETO DE LA SEMANA</small><b>Dibujo de la semana</b><span>Quedan 7 días · Participa</span></div>
+          <div class="post"><div class="pi"></div><div class="acts"><span>♥ 128</span><span>💬 14</span></div></div>
+          <div class="bar"><u class="on"></u><u></u><u class="plus"></u><u></u><u></u></div>
+        </div>
       </div>
-    </section>
+      <span class="chip c1">Momentos Únicos · 24 h</span>
+      <span class="chip c2">8 colores a tu gusto</span>
+    </div>
+  </section>
 
-    <section>
-      <h2>Qué puedes <span>hacer</span></h2>
-      <div class="grid">
-        <div class="card"><b>Publicar</b><p>Comparte fotos, videos y textos con público o solo con tus seguidores.</p></div>
-        <div class="card"><b>Conversar</b><p>Mensajes, grupos, fotos, videos y notas de voz.</p></div>
-        <div class="card"><b>Tu privacidad</b><p>Cuenta privada, bloqueos, y tú decides si se ve tu estado en línea.</p></div>
-        <div class="card"><b>Momentos Únicos</b><p>Fotos, videos cortos o texto que desaparecen en 24 horas.</p></div>
-        <div class="card"><b>Retos de la Zona</b><p>Cada semana un reto creativo para participar con tu comunidad.</p></div>
-        <div class="card"><b>A tu medida</b><p>Español, inglés o portugués, 8 colores a elegir y letra ajustable.</p></div>
-      </div>
-    </section>
+  <section id="funciones" class="block">
+    <h2><span class="l">Qué puedes</span> <span class="b acc">hacer</span></h2>
+    <div class="grid">
+      <div class="card"><b>Publicar</b><p>Comparte fotos, videos y textos con público o solo con tus seguidores.</p></div>
+      <div class="card"><b>Momentos Únicos</b><p>Fotos, videos cortos o texto que desaparecen en 24 horas.</p></div>
+      <div class="card"><b>Conversar</b><p>Mensajes, grupos, fotos, videos y notas de voz.</p></div>
+      <div class="card"><b>Zona de confort</b><p>Un rincón para dibujo, fotografía, escritura, manualidades e ideas.</p></div>
+      <div class="card"><b>Retos de la Zona</b><p>Cada semana un reto creativo para participar con tu comunidad.</p></div>
+      <div class="card"><b>Tu privacidad</b><p>Cuenta privada, bloqueos, y tú decides si se ve tu estado en línea.</p></div>
+      <div class="card"><b>A tu medida</b><p>Español, inglés o portugués, 8 colores a elegir y letra ajustable.</p></div>
+    </div>
+  </section>
 
-    <section id="faq">
-      <h2>Preguntas <span>frecuentes</span></h2>
-      <details><summary>¿Es segura?</summary><p>Tus datos viajan cifrados y cada cuenta solo accede a lo suyo. Puedes eliminar tu cuenta y todos tus datos desde Configuración. Lee la <a href="privacidad.html">política de privacidad</a>.</p></details>
-      <details><summary>¿Por qué no está en Google Play?</summary><p>ZONE está en etapa temprana y se distribuye directamente. Más adelante podría llegar a la tienda.</p></details>
-      <details><summary>¿Cuesta algo?</summary><p>No. ZONE es gratis y no muestra anuncios.</p></details>
-      <details><summary>¿Qué son los Momentos Únicos?</summary><p>Historias que puedes publicar en foto, video de hasta 15 segundos o texto. Duran 24 horas y la gente puede reaccionar o responderte por mensaje.</p></details>
-      <details><summary>¿Y en iPhone?</summary><p>Todavía no. La versión para iOS llegará después.</p></details>
-      <details><summary>Algo no funciona</summary><p>Escríbenos a <a id="mail" href="#"></a> y te ayudamos.</p></details>
-    </section>
-  </main>
+  <section id="instalar" class="block">
+    <h2><span class="l">Cómo instalarla</span> <span class="b acc">en 1 minuto</span></h2>
+    <div class="steps">
+      <div class="step"><b>Descarga el archivo</b><p>Toca el botón verde desde tu teléfono Android y descarga el archivo APK.</p></div>
+      <div class="step"><b>Permite la instalación</b><p>Android te pedirá permiso para instalar desde tu navegador. Actívalo solo para ese navegador.</p></div>
+      <div class="step"><b>Instala y abre ZONE</b><p>Si Play Protect avisa de una app no verificada, elige «Instalar de todos modos». Es normal: ZONE aún no está en Google Play.</p></div>
+      <div class="step"><b>Crea tu cuenta</b><p>Te enviamos un código de 6 dígitos a tu correo y listo.</p></div>
+    </div>
+  </section>
 
-  <footer>
-    <a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a id="mail2" href="#">Contacto</a>
-    <p style="margin-top:14px">© 2026 ZONE</p>
-  </footer>
-</div>
+  <section id="faq" class="block">
+    <h2><span class="l">Preguntas</span> <span class="b acc">frecuentes</span></h2>
+    <details><summary>¿Es segura?</summary><p>Tus datos viajan cifrados y cada cuenta solo accede a lo suyo. Puedes eliminar tu cuenta y todos tus datos desde Configuración. Lee la <a href="privacidad.html">política de privacidad</a>.</p></details>
+    <details><summary>¿Por qué no está en Google Play?</summary><p>ZONE está en etapa temprana y se distribuye directamente. Más adelante podría llegar a la tienda.</p></details>
+    <details><summary>¿Cuesta algo?</summary><p>No. ZONE es gratis y no muestra anuncios.</p></details>
+    <details><summary>¿Qué son los Momentos Únicos?</summary><p>Historias que puedes publicar en foto, video de hasta 15 segundos o texto. Duran 24 horas y la gente puede reaccionar o responderte por mensaje.</p></details>
+    <details><summary>¿Y en iPhone?</summary><p>Todavía no. La versión para iOS llegará después.</p></details>
+    <details><summary>Algo no funciona</summary><p>Escríbenos a <a id="mail" href="#"></a> y te ayudamos.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="big"><span class="l">©</span>2026</div>
+  <div class="links"><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a id="mail2" href="#">Contacto</a></div>
+</footer>
 <script src="config.js"></script>
 <script>
   document.getElementById('download').href = ZONE_CONFIG.apkUrl;
