@@ -5,9 +5,9 @@ import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Chip, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { Avatar, FormNotice, Screen, ZButton, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
@@ -29,6 +29,10 @@ export default function CreateScreen() {
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<string>();
   const [video, setVideo] = useState<VideoPick>();
+  const [allowComments, setAllowComments] = useState(true);
+  const [location, setLocation] = useState('');
+  const [editLocation, setEditLocation] = useState(false);
+  const [chooseMedia, setChooseMedia] = useState(false);
   const { user, profile } = useAuth();
 
   const canPublish = (text.trim().length > 0 || !!image || !!video) && !busy;
@@ -39,6 +43,7 @@ export default function CreateScreen() {
     if (!res.canceled && res.assets[0]) {
       setImage(res.assets[0].uri);
       setVideo(undefined);
+      setChooseMedia(false);
     }
   };
 
@@ -55,55 +60,73 @@ export default function CreateScreen() {
     }
     setVideo({ uri: a.uri, mimeType: a.mimeType });
     setImage(undefined);
+    setChooseMedia(false);
   };
 
   const publish = async () => {
     if (!user) return;
     setBusy(true);
     setNotice(undefined);
+    const extras = { location, allowComments };
     const r = video
-      ? await postService.createVideo(user.id, video, text, visibility)
+      ? await postService.createVideo(user.id, video, text, visibility, undefined, extras)
       : image
-        ? await postService.createImage(user.id, image, text, visibility)
-        : await postService.createText(user.id, text.trim(), visibility);
+        ? await postService.createImage(user.id, image, text, visibility, undefined, extras)
+        : await postService.createText(user.id, text.trim(), visibility, undefined, extras);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
     setText('');
     setImage(undefined);
     setVideo(undefined);
+    setLocation('');
+    setEditLocation(false);
+    setAllowComments(true);
     router.navigate('/home');
   };
 
+  const hasMedia = !!image || !!video;
+  const mediaTile = () => setChooseMedia((v) => !v);
+
   return (
-    <Screen keyboard>
+    <Screen keyboard scroll>
       <View style={styles.header}>
-        <ZText variant="title">{t('Nueva publicación')}</ZText>
-        <ZButton
-          title={t('Publicar')}
-          small
-          disabled={!canPublish}
-          loading={busy}
-          onPress={publish}
-        />
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.navigate('/home'))} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Cerrar')}>
+          <Ionicons name="close" size={28} color={colors.text} />
+        </Pressable>
+        <ZText variant="title">{t('Crear publicación')}</ZText>
+        <ZButton title={t('Publicar')} small disabled={!canPublish} loading={busy} onPress={publish} />
       </View>
 
-      <View style={styles.editor}>
-        <Avatar uri={profile?.photo_url} size={40} />
+      <View style={styles.userRow}>
+        <View style={styles.userRing}>
+          <Avatar uri={profile?.photo_url} size={48} />
+        </View>
+        <View style={styles.userText}>
+          <ZText variant="bodyStrong" numberOfLines={1}>
+            {profile?.display_name ?? ''}
+          </ZText>
+          <ZText variant="caption" color="textSecondary" numberOfLines={1}>
+            @{profile?.username ?? ''}
+          </ZText>
+        </View>
+      </View>
+
+      <View style={styles.inputCard}>
         <TextInput
           style={scaleText(styles.input)}
-          placeholder={t('¿Qué estás pensando?')}
+          placeholder={t('¿Qué quieres compartir?')}
           placeholderTextColor={colors.textSecondary}
-          selectionColor={colors.text}
+          selectionColor={colors.accent}
           multiline
           maxLength={MAX_LENGTH}
           value={text}
           onChangeText={setText}
           textAlignVertical="top"
         />
+        <ZText variant="small" color="textMuted" style={styles.counter}>
+          {text.length}/{MAX_LENGTH}
+        </ZText>
       </View>
-      <ZText variant="small" color="textMuted" style={styles.counter}>
-        {text.length}/{MAX_LENGTH}
-      </ZText>
 
       {!!image && (
         <View style={styles.preview}>
@@ -113,7 +136,6 @@ export default function CreateScreen() {
           </Pressable>
         </View>
       )}
-
       {!!video && (
         <View style={styles.preview}>
           <VideoPreview uri={video.uri} />
@@ -123,17 +145,73 @@ export default function CreateScreen() {
         </View>
       )}
 
-      <View style={styles.mediaRow}>
-        <MediaButton icon="image-outline" label={image ? t('Cambiar foto') : t('Foto')} onPress={pickImage} />
-        <MediaButton icon="videocam-outline" label={video ? t('Cambiar video') : t('Video')} onPress={pickVideo} />
+      <View style={styles.tiles}>
+        <Pressable style={[styles.tile, styles.tileBig]} onPress={mediaTile} accessibilityRole="button">
+          <View style={styles.plus}>
+            <Ionicons name="add" size={20} color={colors.onAccent} />
+          </View>
+          <Ionicons name="image-outline" size={34} color={colors.text} />
+          <ZText variant="caption" color="textSecondary" center style={styles.tileLabel}>
+            {hasMedia ? t('Cambiar foto o video') : t('Agregar foto o video')}
+          </ZText>
+        </Pressable>
+        <Pressable style={[styles.tile, styles.tileSmall]} onPress={() => setEditLocation((v) => !v)} accessibilityRole="button">
+          <Ionicons name={location ? 'location' : 'location-outline'} size={30} color={location ? colors.accent : colors.text} />
+          <ZText variant="caption" color="textSecondary" center numberOfLines={2} style={styles.tileLabel}>
+            {location || t('Agregar ubicación')}
+          </ZText>
+        </Pressable>
       </View>
 
-      <ZText variant="caption" color="textSecondary" style={styles.label}>
-        {t('¿Quién puede verla?')}
-      </ZText>
-      <View style={styles.row}>
-        <Chip label={t('Todos')} selected={visibility === 'public'} onPress={() => setVisibility('public')} />
-        <Chip label={t('Solo seguidores')} selected={visibility === 'followers'} onPress={() => setVisibility('followers')} />
+      {chooseMedia && (
+        <View style={styles.choose}>
+          <Pressable style={styles.chooseBtn} onPress={pickImage} accessibilityRole="button">
+            <Ionicons name="image-outline" size={20} color={colors.text} />
+            <ZText style={styles.chooseText}>{t('Foto')}</ZText>
+          </Pressable>
+          <Pressable style={styles.chooseBtn} onPress={pickVideo} accessibilityRole="button">
+            <Ionicons name="videocam-outline" size={20} color={colors.text} />
+            <ZText style={styles.chooseText}>{t('Video')}</ZText>
+          </Pressable>
+        </View>
+      )}
+
+      {editLocation && (
+        <TextInput
+          style={scaleText(styles.locationInput)}
+          placeholder={t('¿Dónde estás? (ciudad, lugar…)')}
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.accent}
+          maxLength={80}
+          value={location}
+          onChangeText={setLocation}
+          autoFocus
+        />
+      )}
+
+      <View style={styles.options}>
+        <Pressable
+          style={styles.optRow}
+          onPress={() => setVisibility((v) => (v === 'public' ? 'followers' : 'public'))}
+          accessibilityRole="button"
+        >
+          <Ionicons name="lock-closed-outline" size={24} color={colors.text} />
+          <ZText style={styles.optLabel}>{t('Quién puede ver esta publicación')}</ZText>
+          <ZText color="accent" style={styles.optValue}>
+            {visibility === 'public' ? t('Todos') : t('Solo seguidores')}
+          </ZText>
+          <Ionicons name="chevron-forward" size={18} color={colors.text} />
+        </Pressable>
+        <View style={styles.optRow}>
+          <Ionicons name="chatbubble-outline" size={24} color={colors.text} />
+          <ZText style={styles.optLabel}>{t('Permitir comentarios')}</ZText>
+          <Switch
+            value={allowComments}
+            onValueChange={setAllowComments}
+            trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
       </View>
 
       {!!notice && <FormNotice message={notice} />}
@@ -150,70 +228,42 @@ function VideoPreview({ uri }: { uri: string }) {
   return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />;
 }
 
-function MediaButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
-  return (
-    <Pressable style={styles.mediaBtn} onPress={onPress} accessibilityRole="button">
-      <Ionicons name={icon} size={22} color={colors.text} />
-      <ZText variant="caption" style={styles.mediaLabel}>
-        {label}
-      </ZText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: spacing.sm,
-    marginBottom: spacing.xl,
-  },
-  editor: { flexDirection: 'row', alignItems: 'flex-start' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.sm, marginBottom: spacing.xl },
+  userRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
+  userRing: { padding: 3, borderRadius: 40, borderWidth: 2.5, borderColor: colors.accent },
+  userText: { marginLeft: spacing.md, flex: 1 },
+  inputCard: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.divider, padding: spacing.lg },
   input: {
-    flex: 1,
-    minHeight: 140,
+    minHeight: 130,
     maxHeight: 260,
-    marginLeft: spacing.md,
     color: colors.text,
     fontFamily: fonts.regular,
-    fontSize: 17,
-    lineHeight: 24,
-    paddingTop: spacing.sm,
+    fontSize: 18,
+    lineHeight: 25,
+    padding: 0,
   },
-  counter: { alignSelf: 'flex-end', marginTop: spacing.xs },
-  preview: {
-    marginTop: spacing.lg,
-    aspectRatio: 4 / 3,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    backgroundColor: colors.surface,
-  },
+  counter: { alignSelf: 'flex-end', marginTop: spacing.sm },
+  preview: { marginTop: spacing.lg, aspectRatio: 4 / 3, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface },
   remove: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: 'absolute', top: spacing.sm, right: spacing.sm, width: 32, height: 32, borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.65)', borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center',
   },
-  mediaRow: { flexDirection: 'row', gap: spacing.md, marginVertical: spacing.xl },
-  mediaBtn: {
-    flex: 1,
-    height: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+  tiles: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginTop: spacing.lg },
+  tile: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.divider, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
+  tileBig: { flex: 1.6, height: 132 },
+  tileSmall: { flex: 1, height: 106 },
+  tileLabel: { marginTop: spacing.sm },
+  plus: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  choose: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
+  chooseBtn: { flex: 1, height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.accent },
+  chooseText: { marginLeft: spacing.sm, fontFamily: fonts.medium },
+  locationInput: {
+    marginTop: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.divider,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, color: colors.text, fontFamily: fonts.regular, fontSize: 16,
   },
-  mediaLabel: { marginLeft: spacing.sm, fontFamily: fonts.medium },
-  label: { marginBottom: spacing.sm },
-  row: { flexDirection: 'row' },
+  options: { marginTop: spacing.xl, marginBottom: spacing.xxl },
+  optRow: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },
+  optLabel: { flex: 1, marginLeft: spacing.lg },
+  optValue: { marginRight: spacing.xs, fontFamily: fonts.medium },
 });

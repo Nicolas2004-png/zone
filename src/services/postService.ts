@@ -17,6 +17,10 @@ type PostRow = Omit<Post, 'media_url' | 'thumbnail_url' | 'author'> & {
   media_path: string | null;
   thumbnail_path: string | null;
 };
+export type PostExtras = { location?: string; allowComments?: boolean };
+function extraFields(x?: PostExtras) {
+  return { location: x?.location?.trim() || null, allow_comments: x?.allowComments ?? true };
+}
 type Author = NonNullable<Post['author']>;
 
 function publicUrl(path: string | null): string | null {
@@ -143,10 +147,11 @@ export const postService = {
     description: string,
     visibility: 'public' | 'followers',
     comfort?: ComfortInput,
+    extras?: PostExtras,
   ): Promise<ActionResult> {
     const { error } = await supabase
       .from('posts')
-      .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility, ...comfortFields(comfort) });
+      .insert({ user_id: userId, description: description.trim(), media_type: 'text', visibility, ...comfortFields(comfort), ...extraFields(extras) });
     return error ? fail(error) : { ok: true };
   },
 
@@ -160,6 +165,7 @@ export const postService = {
     description: string,
     visibility: 'public' | 'followers',
     comfort?: ComfortInput,
+    extras?: PostExtras,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
@@ -182,6 +188,7 @@ export const postService = {
         media_path: path,
         visibility,
         ...comfortFields(comfort),
+        ...extraFields(extras),
       });
       if (error) {
         await supabase.storage.from('posts').remove([path]); // no dejar archivos huérfanos
@@ -203,6 +210,7 @@ export const postService = {
     description: string,
     visibility: 'public' | 'followers',
     comfort?: ComfortInput,
+    extras?: PostExtras,
   ): Promise<ActionResult> {
     if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
     const type = video.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
@@ -219,6 +227,7 @@ export const postService = {
         media_path: path,
         visibility,
         ...comfortFields(comfort),
+        ...extraFields(extras),
       });
       if (error) {
         await supabase.storage.from('posts').remove([path]);

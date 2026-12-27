@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { CommentRow, EmptyState, FormNotice, Header, PostCard, ZButton } from '@/components';
+import { CommentRow, EmptyState, FormNotice, Header, PostCard, ZButton, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
@@ -240,27 +240,35 @@ export default function PostScreen() {
             <FormNotice message={notice} />
           </View>
         )}
-        <View style={styles.inputBar}>
-          <TextInput
-            style={scaleText(styles.input)}
-            placeholder={t('Escribe un comentario…')}
-            placeholderTextColor={colors.textSecondary}
-            selectionColor={colors.text}
-            value={text}
-            onChangeText={setText}
-            maxLength={1000}
-            multiline
-          />
-          <Pressable
-            onPress={send}
-            disabled={!text.trim() || sending}
-            style={[styles.send, (!text.trim() || sending) && styles.sendOff]}
-            accessibilityRole="button"
-            accessibilityLabel={t('Enviar comentario')}
-          >
-            {sending ? <ActivityIndicator color={colors.onAccent} /> : <Ionicons name="arrow-up" size={20} color={colors.onAccent} />}
-          </Pressable>
-        </View>
+        {post.allow_comments === false ? (
+          <View style={styles.inputBar}>
+            <ZText color="textSecondary" center style={styles.flex}>
+              {t('Los comentarios están desactivados en esta publicación.')}
+            </ZText>
+          </View>
+        ) : (
+          <View style={styles.inputBar}>
+            <TextInput
+              style={scaleText(styles.input)}
+              placeholder={t('Escribe un comentario…')}
+              placeholderTextColor={colors.textSecondary}
+              selectionColor={colors.text}
+              value={text}
+              onChangeText={setText}
+              maxLength={1000}
+              multiline
+            />
+            <Pressable
+              onPress={send}
+              disabled={!text.trim() || sending}
+              style={[styles.send, (!text.trim() || sending) && styles.sendOff]}
+              accessibilityRole="button"
+              accessibilityLabel={t('Enviar comentario')}
+            >
+              {sending ? <ActivityIndicator color={colors.onAccent} /> : <Ionicons name="arrow-up" size={20} color={colors.onAccent} />}
+            </Pressable>
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

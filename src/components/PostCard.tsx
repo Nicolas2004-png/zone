@@ -75,8 +75,9 @@ function PostCardBase({
                 <VerifiedBadge size={14} style={styles.verified} />
               )}
             </View>
-            <ZText variant="caption" color="textSecondary">
+            <ZText variant="caption" color="textSecondary" numberOfLines={1}>
               {timeAgo(post.created_at)}
+              {post.location ? `  ·  ${post.location}` : ''}
             </ZText>
           </View>
         </Pressable>

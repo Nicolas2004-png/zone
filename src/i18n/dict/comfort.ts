@@ -161,6 +161,14 @@ export const en: Record<string, string> = {
   'Aún no te ha gustado nada': 'You haven\'t liked anything yet',
   'Las publicaciones que te gusten aparecerán aquí.': 'Posts you like will appear here.',
   'Sin reels todavía': 'No reels yet',
+  '¿Qué quieres compartir?': 'What do you want to share?',
+  'Agregar foto o video': 'Add photo or video',
+  'Cambiar foto o video': 'Change photo or video',
+  'Agregar ubicación': 'Add location',
+  '¿Dónde estás? (ciudad, lugar…)': 'Where are you? (city, place…)',
+  'Quién puede ver esta publicación': 'Who can see this post',
+  'Permitir comentarios': 'Allow comments',
+  'Los comentarios están desactivados en esta publicación.': 'Comments are turned off on this post.',
 };
 
 export const pt: Record<string, string> = {
@@ -325,4 +333,12 @@ export const pt: Record<string, string> = {
   'Aún no te ha gustado nada': 'Você ainda não curtiu nada',
   'Las publicaciones que te gusten aparecerán aquí.': 'As publicações que você curtir aparecerão aqui.',
   'Sin reels todavía': 'Ainda sem reels',
+  '¿Qué quieres compartir?': 'O que você quer compartilhar?',
+  'Agregar foto o video': 'Adicionar foto ou vídeo',
+  'Cambiar foto o video': 'Trocar foto ou vídeo',
+  'Agregar ubicación': 'Adicionar localização',
+  '¿Dónde estás? (ciudad, lugar…)': 'Onde você está? (cidade, lugar…)',
+  'Quién puede ver esta publicación': 'Quem pode ver esta publicação',
+  'Permitir comentarios': 'Permitir comentários',
+  'Los comentarios están desactivados en esta publicación.': 'Os comentários estão desativados nesta publicação.',
 };
