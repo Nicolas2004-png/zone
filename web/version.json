@@ -1,22 +1,22 @@
 {
-  "latest": "1.3.0",
+  "latest": "1.4.0",
   "minimum": "1.0.0",
   "apkUrl": "https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk",
   "notes": {
     "es": [
-      "Notificaciones: recibe avisos de mensajes y novedades fuera de la app",
-      "Nuevo inicio de sesión y acceso público a Términos y Privacidad",
-      "Mejoras generales"
+      "Nuevo diseño: perfil con tu foto de fondo, barra inferior flotante y tarjetas",
+      "Crear publicación renovado: ubicación, permitir comentarios y guardar copia en tu galería",
+      "Nueva presentación inicial y registro más claro"
     ],
     "en": [
-      "Notifications: get alerts for messages and news outside the app",
-      "New sign-in screen and public access to Terms and Privacy",
-      "General improvements"
+      "New design: profile with your photo as background, floating bottom bar and cards",
+      "Redesigned create post: location, allow comments and save a copy to your gallery",
+      "New welcome screens and clearer sign-up"
     ],
     "pt": [
-      "Notificações: receba avisos de mensagens e novidades fora do app",
-      "Nova tela de entrada e acesso público aos Termos e à Privacidade",
-      "Melhorias gerais"
+      "Novo design: perfil com sua foto de fundo, barra inferior flutuante e cartões",
+      "Criar publicação renovado: localização, permitir comentários e salvar cópia na galeria",
+      "Nova apresentação inicial e cadastro mais claro"
     ]
   }
 }
