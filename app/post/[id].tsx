@@ -10,6 +10,7 @@ import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { sharePost } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
 
@@ -218,6 +219,7 @@ export default function PostScreen() {
               saved={saved}
               onLike={toggleLike}
               onSave={toggleSave}
+              onShare={() => post.author?.username && sharePost(post.author.username, post.description)}
               onMore={postMenu}
               onPressAuthor={() => post.author?.username && router.push(`/user/${post.author.username}`)}
             />

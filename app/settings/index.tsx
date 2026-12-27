@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
 import { moderationService } from '@/services/moderationService';
 import { ZAlert } from '@/components/ZAlert';
+import { shareInvite } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 
 type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href };
@@ -74,6 +75,7 @@ export default function SettingsScreen() {
       </Pressable>
 
       <SettingsSection>
+        <SettingsRow icon="person-add-outline" label={t('Invitar amigos')} onPress={() => shareInvite(profile?.username)} />
         {MAIN.map((i) => (
           <SettingsRow key={i.label} icon={i.icon} label={t(i.label)} onPress={() => router.push(i.href)} />
         ))}

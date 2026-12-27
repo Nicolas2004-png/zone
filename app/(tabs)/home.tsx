@@ -8,6 +8,7 @@ import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton
 import { useAuth } from '@/context/AuthContext';
 import { useFeed } from '@/hooks/useFeed';
 import { useMoments } from '@/hooks/useMoments';
+import { sharePost } from '@/utils/shareZone';
 import { useInbox } from '@/hooks/useInbox';
 import { challengeService } from '@/services/challengeService';
 import type { Challenge, Post } from '@/types';
@@ -107,6 +108,7 @@ export default function HomeScreen() {
             onLike={() => feed.toggleLike(item)}
             onSave={() => feed.toggleSave(item)}
             onComment={() => router.push(`/post/${item.id}`)}
+            onShare={() => item.author?.username && sharePost(item.author.username, item.description)}
             onMore={() => onMore(item)}
             onPressAuthor={() => item.author?.username && router.push(`/user/${item.author.username}`)}
           />

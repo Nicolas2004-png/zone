@@ -18,6 +18,7 @@ import { useProfilePosts, type ProfileTab } from '@/hooks/useProfilePosts';
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useMomentRing } from '@/hooks/useMomentRing';
+import { shareProfile } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 
 const PROFILE_TABS: { key: ProfileTab; label: string; icon: 'grid-outline' | 'bookmark-outline' | 'film-outline' | 'heart-outline' }[] = [
@@ -71,7 +72,7 @@ export default function MyProfileScreen() {
         <View style={styles.header}>
           <ZoneLogo wordmarkOnly size={34} />
           <View style={styles.icons}>
-            <IconButton name="share-outline" label={t('Compartir perfil')} />
+            <IconButton name="share-outline" label={t('Compartir perfil')} onPress={() => profile && shareProfile(profile.username)} />
           </View>
         </View>
 

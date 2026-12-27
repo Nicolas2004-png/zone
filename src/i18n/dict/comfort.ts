@@ -174,6 +174,13 @@ export const en: Record<string, string> = {
   'Momentos y Zona de confort': 'Moments and Comfort zone',
   'Historias de 24 horas y un rincón con color para tu arte e ideas.': '24-hour stories and a colorful corner for your art and ideas.',
   'Guardar en tu dispositivo': 'Save to your device',
+  'Invitar amigos': 'Invite friends',
+  'Mi usuario: @{u}.': 'My username: @{u}.',
+  'Estoy en ZONE, una red social minimalista, gratis y sin anuncios.': 'I\'m on ZONE, a minimalist, free, ad-free social network.',
+  'Únete aquí:': 'Join here:',
+  'Sígueme en ZONE: @{u}.': 'Follow me on ZONE: @{u}.',
+  'Descarga la app:': 'Download the app:',
+  'Mira esta publicación de @{u} en ZONE.': 'Check out @{u}\'s post on ZONE.',
 };
 
 export const pt: Record<string, string> = {
@@ -351,4 +358,11 @@ export const pt: Record<string, string> = {
   'Momentos y Zona de confort': 'Momentos e Zona de conforto',
   'Historias de 24 horas y un rincón con color para tu arte e ideas.': 'Histórias de 24 horas e um canto cheio de cor para sua arte e ideias.',
   'Guardar en tu dispositivo': 'Salvar no dispositivo',
+  'Invitar amigos': 'Convidar amigos',
+  'Mi usuario: @{u}.': 'Meu usuário: @{u}.',
+  'Estoy en ZONE, una red social minimalista, gratis y sin anuncios.': 'Estou na ZONE, uma rede social minimalista, gratuita e sem anúncios.',
+  'Únete aquí:': 'Entre aqui:',
+  'Sígueme en ZONE: @{u}.': 'Me siga na ZONE: @{u}.',
+  'Descarga la app:': 'Baixe o app:',
+  'Mira esta publicación de @{u} en ZONE.': 'Veja a publicação de @{u} na ZONE.',
 };
