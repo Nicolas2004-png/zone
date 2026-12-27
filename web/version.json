@@ -1,22 +1,22 @@
 {
-  "latest": "1.4.0",
+  "latest": "1.5.0",
   "minimum": "1.0.0",
   "apkUrl": "https://github.com/Nicolas2004-png/zone/releases/latest/download/zone.apk",
   "notes": {
     "es": [
-      "Nuevo diseño: perfil con tu foto de fondo, barra inferior flotante y tarjetas",
-      "Crear publicación renovado: ubicación, permitir comentarios y guardar copia en tu galería",
-      "Nueva presentación inicial y registro más claro"
+      "Modo claro: elige Automático, Oscuro o Claro en Configuración → Apariencia",
+      "Invitar amigos y compartir perfiles y publicaciones",
+      "Nuevo diseño, guardar copia en tu galería y mejoras generales"
     ],
     "en": [
-      "New design: profile with your photo as background, floating bottom bar and cards",
-      "Redesigned create post: location, allow comments and save a copy to your gallery",
-      "New welcome screens and clearer sign-up"
+      "Light mode: choose Automatic, Dark or Light in Settings → Appearance",
+      "Invite friends and share profiles and posts",
+      "New design, save a copy to your gallery and general improvements"
     ],
     "pt": [
-      "Novo design: perfil com sua foto de fundo, barra inferior flutuante e cartões",
-      "Criar publicação renovado: localização, permitir comentários e salvar cópia na galeria",
-      "Nova apresentação inicial e cadastro mais claro"
+      "Modo claro: escolha Automático, Escuro ou Claro em Configurações → Aparência",
+      "Convidar amigos e compartilhar perfis e publicações",
+      "Novo design, salvar cópia na galeria e melhorias gerais"
     ]
   }
 }
