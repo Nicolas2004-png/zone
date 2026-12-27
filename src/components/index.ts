@@ -41,3 +41,6 @@ export * from './MomentsRow';
 export * from './ChallengeBanner';
 export * from './Motion';
 export * from './IconTabs';
+export * from './OnboardingArt';
+export * from './CodeBoxes';
+export * from './AuthCard';

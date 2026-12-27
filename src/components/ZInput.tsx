@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
-import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing } from '@/theme';
 import { ZText } from './ZText';
 import { scaleText } from '@/theme/textScale';
 
@@ -67,8 +67,9 @@ const styles = StyleSheet.create({
     height: 54,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: colors.surfaceElevated,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
   },

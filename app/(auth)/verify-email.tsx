@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { CodeBoxes, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
 import { authService } from '@/services/authService';
 import { colors, fonts, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
@@ -61,20 +61,13 @@ export default function VerifyEmailScreen() {
         </ZText>
       </View>
 
-      <ZInput
-        icon="keypad-outline"
-        placeholder={t('Código')}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        autoComplete="one-time-code"
-        maxLength={8}
+      <CodeBoxes
         value={code}
-        onChangeText={(v) => {
-          setCode(v.replace(/\D/g, ''));
+        onChange={(v) => {
+          setCode(v);
           setError(undefined);
         }}
-        onSubmitEditing={verify}
-        style={code ? styles.codeInput : undefined}
+        onSubmit={verify}
       />
 
       {!!error && <FormNotice tone="error" message={error} />}

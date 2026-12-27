@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
+import { CodeBoxes, FormNotice, Header, Screen, ZButton, ZInput, ZText } from '@/components';
 import { authService } from '@/services/authService';
 import { colors, spacing } from '@/theme';
 import { validateEmail, validatePassword, validatePasswordMatch } from '@/utils/validation';
@@ -87,16 +87,12 @@ export default function ForgotPasswordScreen() {
         />
       ) : (
         <>
-          <ZInput
-            icon="keypad-outline"
-            placeholder={t('Código')}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            maxLength={8}
-            value={code}
-            onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
-            error={errors.code}
-          />
+          <CodeBoxes value={code} onChange={setCode} />
+          {!!errors.code && (
+            <ZText variant="caption" color="danger" center>
+              {errors.code}
+            </ZText>
+          )}
           <ZInput
             icon="lock-closed-outline"
             placeholder={t('Nueva contraseña')}

@@ -1,77 +1,90 @@
-// Pantalla de bienvenida (solo se ve sin sesión iniciada): presenta ZONE a quien llega por primera vez.
-import { Pressable, StyleSheet, View } from 'react-native';
+// Presentación inicial (solo se ve sin sesión): 3 pantallas deslizables y acceso a crear cuenta o iniciar sesión.
+import { useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { FadeIn, FormNotice, Glow, PopIn, RotatingWord, Screen, WaveDots, ZButton, ZoneLogo, ZText } from '@/components';
-import { COMFORT_CATEGORIES } from '@/constants/comfort';
+import { FadeIn, FormNotice, OnboardingArt, Screen, ZButton, ZoneLogo, ZText } from '@/components';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
 
-const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }[] = [
-  { icon: 'images-outline', title: 'Comparte lo que te gusta', text: 'Fotos, videos y textos en un feed limpio y sin ruido.' },
-  { icon: 'color-palette-outline', title: 'Zona: tu arte e ideas', text: 'Un rincón con color para dibujos, fotografía, escritura y más.' },
-  { icon: 'chatbubbles-outline', title: 'Mensajes y grupos', text: 'Conversa en privado o en grupo, en tiempo real.' },
-  { icon: 'shield-checkmark-outline', title: 'Tú tienes el control', text: 'Cuentas privadas, bloqueos y reportes. Sin anuncios.' },
+const SLIDES = [
+  { title: 'Comparte lo que te gusta', text: 'Fotos, videos y textos en un feed limpio y sin ruido.' },
+  { title: 'Momentos y Zona de confort', text: 'Historias de 24 horas y un rincón con color para tu arte e ideas.' },
+  { title: 'Tú tienes el control', text: 'Cuentas privadas, bloqueos y reportes. Sin anuncios.' },
 ];
 
 export default function WelcomeScreen() {
   const t = useT();
+  const { width } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
+  const list = useRef<FlatList>(null);
+  const last = index === SLIDES.length - 1;
+
+  const next = () => {
+    if (last) return router.push('/register');
+    list.current?.scrollToIndex({ index: index + 1, animated: true });
+  };
+
   return (
-    <Screen scroll edges={['top', 'bottom']}>
-      <View style={styles.hero}>
-        <Glow />
-        <PopIn>
-          <ZoneLogo size={84} />
-        </PopIn>
-        <FadeIn delay={300}>
-          <ZText variant="title" center style={styles.headline}>
-            {t('Tu espacio, a tu manera.')}
-          </ZText>
-        </FadeIn>
-        <FadeIn delay={500} style={styles.rotate}>
-          <ZText color="textSecondary" center>
-            {t('La red social minimalista para')}
-          </ZText>
-          <RotatingWord words={[t('compartir'), t('crear'), t('conectar')]} />
-        </FadeIn>
-        <FadeIn delay={700}>
-          <WaveDots colorsList={COMFORT_CATEGORIES.map((c) => c.color)} />
-        </FadeIn>
+    <Screen padded={false} edges={['top', 'bottom']}>
+      <View style={styles.top}>
+        <ZoneLogo wordmarkOnly size={30} />
+        {!last && (
+          <Pressable onPress={() => router.push('/login')} hitSlop={10} accessibilityRole="button">
+            <ZText color="textSecondary">{t('Saltar')}</ZText>
+          </Pressable>
+        )}
       </View>
 
-      <View style={styles.features}>
-        {FEATURES.map((f, i) => (
-          <FadeIn key={f.title} delay={800 + i * 140}>
-            <View style={styles.feature}>
-              <View style={styles.iconBox}>
-                <Ionicons name={f.icon} size={20} color={colors.accent} />
-              </View>
-              <View style={styles.featureText}>
-                <ZText variant="bodyStrong">{t(f.title)}</ZText>
-                <ZText variant="caption" color="textSecondary">
-                  {t(f.text)}
-                </ZText>
-              </View>
-            </View>
-          </FadeIn>
-        ))}
-      </View>
+      <FlatList
+        ref={list}
+        data={SLIDES}
+        keyExtractor={(s) => s.title}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+        renderItem={({ item, index: i }) => (
+          <View style={[styles.slide, { width }]}>
+            <OnboardingArt index={i} />
+            <ZText variant="title" center style={styles.title}>
+              {t(item.title)}
+            </ZText>
+            <ZText color="textSecondary" center style={styles.text}>
+              {t(item.text)}
+            </ZText>
+          </View>
+        )}
+      />
 
-      <FadeIn delay={1450} style={styles.actions}>
+      <FadeIn delay={300} style={styles.bottom}>
+        <View style={styles.dots}>
+          {SLIDES.map((s, i) => (
+            <View key={s.title} style={[styles.dot, i === index && styles.dotOn]} />
+          ))}
+        </View>
         {!isSupabaseConfigured && (
           <FormNotice tone="error" message={t('Falta conectar ZONE con Supabase (URL y clave del proyecto).')} />
         )}
-        <ZButton title={t('Crear cuenta')} onPress={() => router.push('/register')} />
-        <ZButton title={t('Iniciar sesión')} variant="outline" onPress={() => router.push('/login')} style={styles.gap} />
-
+        <ZButton title={last ? t('Empezar') : t('Siguiente')} onPress={next} />
+        <View style={styles.login}>
+          <ZText variant="caption" color="textSecondary">
+            {t('¿Ya tienes una cuenta?')}{' '}
+          </ZText>
+          <Pressable onPress={() => router.push('/login')} hitSlop={8}>
+            <ZText variant="caption" style={styles.link}>
+              {t('Iniciar sesión')}
+            </ZText>
+          </Pressable>
+        </View>
         <ZText variant="small" color="textMuted" center style={styles.legal}>
           {t('Al continuar aceptas las')}{' '}
-          <ZText variant="small" color="textSecondary" style={styles.link} onPress={() => router.push('/terms')}>
+          <ZText variant="small" color="textSecondary" style={styles.underline} onPress={() => router.push('/terms')}>
             {t('Condiciones de uso')}
           </ZText>{' '}
           {t('y la')}{' '}
-          <ZText variant="small" color="textSecondary" style={styles.link} onPress={() => router.push('/privacy')}>
+          <ZText variant="small" color="textSecondary" style={styles.underline} onPress={() => router.push('/privacy')}>
             {t('Política de privacidad')}
           </ZText>
           .
@@ -82,22 +95,16 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', paddingTop: spacing.xl },
-  rotate: { alignItems: 'center', marginTop: spacing.sm, gap: 2 },
-  headline: { marginTop: spacing.xl },
-  features: { marginTop: spacing.xl, gap: spacing.lg },
-  feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  featureText: { flex: 1 },
-  actions: { marginTop: spacing.xl, paddingBottom: spacing.lg },
-  gap: { marginTop: spacing.md },
-  legal: { marginTop: spacing.lg },
-  link: { textDecorationLine: 'underline' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingTop: spacing.md },
+  slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  title: { marginTop: spacing.xl },
+  text: { marginTop: spacing.sm, paddingHorizontal: spacing.lg },
+  bottom: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: spacing.lg },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.divider },
+  dotOn: { width: 26, backgroundColor: colors.accent },
+  login: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.lg },
+  link: { fontFamily: fonts.semibold },
+  legal: { marginTop: spacing.md },
+  underline: { textDecorationLine: 'underline' },
 });

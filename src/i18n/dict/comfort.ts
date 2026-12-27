@@ -169,6 +169,10 @@ export const en: Record<string, string> = {
   'Quién puede ver esta publicación': 'Who can see this post',
   'Permitir comentarios': 'Allow comments',
   'Los comentarios están desactivados en esta publicación.': 'Comments are turned off on this post.',
+  'Saltar': 'Skip',
+  'Empezar': 'Get started',
+  'Momentos y Zona de confort': 'Moments and Comfort zone',
+  'Historias de 24 horas y un rincón con color para tu arte e ideas.': '24-hour stories and a colorful corner for your art and ideas.',
 };
 
 export const pt: Record<string, string> = {
@@ -341,4 +345,8 @@ export const pt: Record<string, string> = {
   'Quién puede ver esta publicación': 'Quem pode ver esta publicação',
   'Permitir comentarios': 'Permitir comentários',
   'Los comentarios están desactivados en esta publicación.': 'Os comentários estão desativados nesta publicação.',
+  'Saltar': 'Pular',
+  'Empezar': 'Começar',
+  'Momentos y Zona de confort': 'Momentos e Zona de conforto',
+  'Historias de 24 horas y un rincón con color para tu arte e ideas.': 'Histórias de 24 horas e um canto cheio de cor para sua arte e ideias.',
 };
