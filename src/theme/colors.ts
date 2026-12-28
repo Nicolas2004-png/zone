@@ -26,23 +26,23 @@ const base = {
 
 // La paleta elegida se lee una sola vez, al abrir la app, antes de que se creen los estilos.
 const lightBase = {
-  background: '#F5F7F5',
-  surface: '#FFFFFF',
-  surfaceElevated: '#ECEFED',
-  text: '#0A0F0C',
-  textSecondary: '#4F5A53',
-  textMuted: '#7C867F',
+  background: '#E7EAE8', // gris suave: no cansa la vista como el blanco puro
+  surface: '#F2F4F3',
+  surfaceElevated: '#E2E6E4',
+  text: '#131915',
+  textSecondary: '#48534C',
+  textMuted: '#707A74',
   border: 'rgba(0,0,0,0.20)',
-  borderStrong: 'rgba(0,0,0,0.65)',
-  divider: 'rgba(0,0,0,0.12)',
+  borderStrong: 'rgba(0,0,0,0.60)',
+  divider: 'rgba(0,0,0,0.13)',
   accent: '#1FA855',
-  accentSoft: 'rgba(31,168,85,0.14)',
+  accentSoft: 'rgba(31,168,85,0.16)',
   onAccent: '#02150A',
   buttonPrimary: '#1FA855',
   buttonPrimaryText: '#02150A',
   online: '#1FA855',
   verified: '#3D9BFF',
-  danger: '#E0352B',
+  danger: '#D93A2F',
 } as const;
 
 // El modo (oscuro, claro o automático) y la paleta se leen una sola vez, al abrir la app.

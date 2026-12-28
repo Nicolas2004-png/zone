@@ -54,9 +54,10 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-/** Mezcla blanco con el acento: un blanco con apenas un toque del color (modo claro). */
-export function mixWithWhite(hex: string, amount: number): string {
-  const [r, g, b] = rgb(hex).map((c) => Math.round(255 + (c - 255) * amount));
+/** Mezcla un gris claro con el acento: una superficie suave con apenas un toque del color (modo claro). */
+export function mixWithLight(base: string, hex: string, amount: number): string {
+  const b0 = rgb(base);
+  const [r, g, b] = rgb(hex).map((c, i) => Math.round(b0[i] + (c - b0[i]) * amount));
   return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
@@ -72,8 +73,8 @@ export function paletteColors(key: PaletteKey, scheme: 'dark' | 'light' = 'dark'
   if (scheme === 'light') {
     const accent = lightAccent(key);
     return {
-      surface: mixWithWhite(accent, 0.035),
-      surfaceElevated: mixWithWhite(accent, 0.09),
+      surface: mixWithLight('#F2F4F3', accent, 0.03),
+      surfaceElevated: mixWithLight('#E2E6E4', accent, 0.06),
       accent,
       accentSoft: withAlpha(accent, 0.14),
       buttonPrimary: accent,
