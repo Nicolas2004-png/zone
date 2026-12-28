@@ -190,6 +190,9 @@ export const en: Record<string, string> = {
   'Fondo blanco, más cómodo de día.': 'White background, more comfortable by day.',
   'Modo guardado': 'Mode saved',
   'Cierra la app por completo y ábrela de nuevo para ver el cambio.': 'Fully close the app and open it again to see the change.',
+  'Tendencias de la semana': 'Trending this week',
+  'Aún no hay publicaciones': 'No posts yet',
+  'Sé la primera persona en usar #{tag}.': 'Be the first to use #{tag}.',
 };
 
 export const pt: Record<string, string> = {
@@ -383,4 +386,7 @@ export const pt: Record<string, string> = {
   'Fondo blanco, más cómodo de día.': 'Fundo branco, mais confortável de dia.',
   'Modo guardado': 'Modo salvo',
   'Cierra la app por completo y ábrela de nuevo para ver el cambio.': 'Feche o app por completo e abra de novo para ver a mudança.',
+  'Tendencias de la semana': 'Tendências da semana',
+  'Aún no hay publicaciones': 'Ainda não há publicações',
+  'Sé la primera persona en usar #{tag}.': 'Seja a primeira pessoa a usar #{tag}.',
 };

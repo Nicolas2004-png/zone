@@ -117,6 +117,21 @@ export const postService = {
     return hydrate(data as PostRow[]);
   },
 
+  /** Etiquetas de moda de la semana. */
+  async trendingHashtags(limit = 12): Promise<{ tag: string; posts_count: number }[]> {
+    if (!isSupabaseConfigured) return [];
+    const { data, error } = await supabase.rpc('trending_hashtags', { p_limit: limit });
+    return error || !data ? [] : (data as { tag: string; posts_count: number }[]);
+  },
+
+  /** Publicaciones de un hashtag, de la más reciente a la más antigua. */
+  async byHashtag(tag: string, cursor?: string): Promise<Post[]> {
+    if (!isSupabaseConfigured) return [];
+    const { data, error } = await supabase.rpc('posts_by_hashtag', { p_tag: tag, p_before: cursor ?? null, p_limit: PAGE_SIZE });
+    if (error || !data) return [];
+    return hydrate(data as PostRow[]);
+  },
+
   /** Zona de confort: obras compartidas allí (más recientes primero). `category` filtra por categoría. */
   async getComfort(
     opts: { category?: ComfortCategory; cursor?: string; challengeId?: string; top?: boolean } = {},

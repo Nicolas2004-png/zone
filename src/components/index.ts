@@ -44,3 +44,4 @@ export * from './IconTabs';
 export * from './OnboardingArt';
 export * from './CodeBoxes';
 export * from './AuthCard';
+export * from './HashtagText';

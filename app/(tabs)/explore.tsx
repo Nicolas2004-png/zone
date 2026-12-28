@@ -33,10 +33,15 @@ export default function ExploreScreen() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [tags, setTags] = useState<{ tag: string; posts_count: number }[]>([]);
 
   const term = query.trim() || topic || '';
   const showPeople = filter === 'all' || filter === 'people';
   const showPosts = filter !== 'people';
+
+  useEffect(() => {
+    void postService.trendingHashtags().then(setTags);
+  }, []);
 
   // Busca 0,4 s después de dejar de escribir (para no consultar con cada letra).
   useEffect(() => {
@@ -92,6 +97,20 @@ export default function ExploreScreen() {
       </ScrollView>
 
       <ScrollView showsVerticalScrollIndicator={false}>
+        {tags.length > 0 && !term && (
+          <>
+            <ZText variant="heading" style={styles.section}>
+              {t('Tendencias de la semana')}
+            </ZText>
+            <View style={styles.topics}>
+              {tags.map((x) => (
+                <View key={x.tag} style={styles.topicItem}>
+                  <Chip label={`#${x.tag}`} onPress={() => router.push(`/hashtag/${encodeURIComponent(x.tag)}`)} />
+                </View>
+              ))}
+            </View>
+          </>
+        )}
         <ZText variant="heading" style={styles.section}>
           {t('Temas')}
         </ZText>

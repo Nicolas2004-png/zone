@@ -12,6 +12,7 @@ import { HeartBurst } from './HeartBurst';
 import { IconButton } from './IconButton';
 import { InlineVideo } from './InlineVideo';
 import { LikeButton } from './LikeButton';
+import { HashtagText } from './HashtagText';
 import { ZText } from './ZText';
 import { VerifiedBadge } from './VerifiedBadge';
 
@@ -93,7 +94,7 @@ function PostCardBase({
         </View>
       )}
 
-      {!!post.description && <ZText style={styles.description}>{post.description}</ZText>}
+      {!!post.description && <HashtagText text={post.description} style={styles.description} />}
 
       {post.media_type === 'image' && !!mediaUri && (
         <Pressable onPress={onMediaPress} style={styles.media}>
