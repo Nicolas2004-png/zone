@@ -36,6 +36,8 @@ export interface Post {
   location?: string | null; // ubicación escrita por el autor
   allow_comments?: boolean; // false = comentarios desactivados
   edited_at?: string | null; // última vez que se editó el texto
+  is_poll?: boolean; // publicación con encuesta
+  poll_ends_at?: string | null;
   comfort_category?: ComfortCategory | null; // categoría de la Zona de confort (si se compartió allí)
   likes_count: number;
   comments_count: number;
@@ -174,3 +176,7 @@ export interface VerificationRequest {
   created_at: ISODate;
   reviewed_at: ISODate | null;
 }
+
+/** Una opción de encuesta. `votes` y `total` son null hasta que la persona vota o la encuesta termina. */
+export type PollOption = { id: string; position: number; label: string; votes: number | null };
+export type Poll = { options: PollOption[]; myOption: string | null; endsAt: string; total: number | null };

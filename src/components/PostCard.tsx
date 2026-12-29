@@ -13,6 +13,7 @@ import { IconButton } from './IconButton';
 import { InlineVideo } from './InlineVideo';
 import { LikeButton } from './LikeButton';
 import { HashtagText } from './HashtagText';
+import { PollView } from './PollView';
 import { ZText } from './ZText';
 import { VerifiedBadge } from './VerifiedBadge';
 
@@ -96,6 +97,8 @@ function PostCardBase({
       )}
 
       {!!post.description && <HashtagText text={post.description} style={styles.description} />}
+
+      {!!post.is_poll && <PollView postId={post.id} />}
 
       {post.media_type === 'image' && !!mediaUri && (
         <Pressable onPress={onMediaPress} style={styles.media}>

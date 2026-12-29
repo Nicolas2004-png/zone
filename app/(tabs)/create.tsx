@@ -32,12 +32,18 @@ export default function CreateScreen() {
   const [video, setVideo] = useState<VideoPick>();
   const [allowComments, setAllowComments] = useState(true);
   const [saveCopy, setSaveCopy] = useState(false);
+  const [pollMode, setPollMode] = useState(false);
+  const [pollOptions, setPollOptions] = useState(['', '']);
+  const [pollDays, setPollDays] = useState<1 | 3 | 7>(3);
   const [location, setLocation] = useState('');
   const [editLocation, setEditLocation] = useState(false);
   const [chooseMedia, setChooseMedia] = useState(false);
   const { user, profile } = useAuth();
 
-  const canPublish = (text.trim().length > 0 || !!image || !!video) && !busy;
+  const filledOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
+  const canPublish = pollMode
+    ? text.trim().length > 0 && filledOptions.length >= 2 && !busy
+    : (text.trim().length > 0 || !!image || !!video) && !busy;
 
   const pickImage = async () => {
     setNotice(undefined);
@@ -70,14 +76,16 @@ export default function CreateScreen() {
     setBusy(true);
     setNotice(undefined);
     const extras = { location, allowComments };
-    const r = video
+    const r = pollMode
+      ? await postService.createPoll({ question: text.trim(), options: filledOptions, days: pollDays, visibility, allowComments, location })
+      : video
       ? await postService.createVideo(user.id, video, text, visibility, undefined, extras)
       : image
         ? await postService.createImage(user.id, image, text, visibility, undefined, extras)
         : await postService.createText(user.id, text.trim(), visibility, undefined, extras);
     setBusy(false);
     if (!r.ok) return setNotice(r.error);
-    if (saveCopy && (image || video)) {
+    if (saveCopy && !pollMode && (image || video)) {
       try {
         const perm = await MediaLibrary.requestPermissionsAsync(true);
         if (perm.granted) await MediaLibrary.saveToLibraryAsync((video?.uri ?? image) as string);
@@ -92,6 +100,8 @@ export default function CreateScreen() {
     setEditLocation(false);
     setAllowComments(true);
     setSaveCopy(false);
+    setPollMode(false);
+    setPollOptions(['', '']);
     router.navigate('/home');
   };
 
@@ -156,6 +166,39 @@ export default function CreateScreen() {
         </View>
       )}
 
+      {pollMode && (
+        <View style={styles.poll}>
+          {pollOptions.map((o, i) => (
+            <TextInput
+              key={i}
+              style={scaleText(styles.pollInput)}
+              placeholder={t('Opción {n}', { n: i + 1 })}
+              placeholderTextColor={colors.textSecondary}
+              selectionColor={colors.accent}
+              maxLength={40}
+              value={o}
+              onChangeText={(v) => setPollOptions((cur) => cur.map((x, j) => (j === i ? v : x)))}
+            />
+          ))}
+          {pollOptions.length < 4 && (
+            <Pressable onPress={() => setPollOptions((cur) => [...cur, ''])} accessibilityRole="button" style={styles.addOpt}>
+              <Ionicons name="add-circle-outline" size={22} color={colors.accent} />
+              <ZText color="accent" style={styles.chooseText}>{t('Añadir opción')}</ZText>
+            </Pressable>
+          )}
+          <View style={styles.days}>
+            {([1, 3, 7] as const).map((d) => (
+              <Pressable key={d} onPress={() => setPollDays(d)} style={[styles.dayChip, pollDays === d && styles.dayOn]} accessibilityRole="button">
+                <ZText variant="caption" style={{ color: pollDays === d ? colors.onAccent : colors.text }}>
+                  {d === 1 ? t('1 día') : t('{n} días', { n: d })}
+                </ZText>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {!pollMode && (
       <View style={styles.tiles}>
         <Pressable style={[styles.tile, styles.tileBig]} onPress={mediaTile} accessibilityRole="button">
           <View style={styles.plus}>
@@ -173,6 +216,7 @@ export default function CreateScreen() {
           </ZText>
         </Pressable>
       </View>
+      )}
 
       {chooseMedia && (
         <View style={styles.choose}>
@@ -224,12 +268,28 @@ export default function CreateScreen() {
           />
         </View>
         <View style={styles.optRow}>
+          <Ionicons name="stats-chart-outline" size={24} color={colors.text} />
+          <ZText style={styles.optLabel}>{t('Crear encuesta')}</ZText>
+          <Switch
+            value={pollMode}
+            onValueChange={(v) => {
+              setPollMode(v);
+              if (v) {
+                setImage(undefined);
+                setVideo(undefined);
+              }
+            }}
+            trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        <View style={styles.optRow}>
           <Ionicons name="download-outline" size={24} color={colors.text} />
           <ZText style={styles.optLabel}>{t('Guardar en tu dispositivo')}</ZText>
           <Switch
             value={saveCopy}
             onValueChange={setSaveCopy}
-            disabled={!hasMedia}
+            disabled={!hasMedia || pollMode}
             trackColor={{ false: colors.surfaceElevated, true: colors.accent }}
             thumbColor="#FFFFFF"
           />
@@ -277,6 +337,15 @@ const styles = StyleSheet.create({
   tileSmall: { flex: 1, height: 106 },
   tileLabel: { marginTop: spacing.sm },
   plus: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  poll: { marginTop: spacing.lg, gap: spacing.sm },
+  pollInput: {
+    backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.divider,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, color: colors.text, fontFamily: fonts.regular, fontSize: 16,
+  },
+  addOpt: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
+  days: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+  dayChip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 20, backgroundColor: colors.surfaceElevated },
+  dayOn: { backgroundColor: colors.accent },
   choose: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
   chooseBtn: { flex: 1, height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.accent },
   chooseText: { marginLeft: spacing.sm, fontFamily: fonts.medium },

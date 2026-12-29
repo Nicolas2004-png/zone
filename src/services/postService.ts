@@ -4,7 +4,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
-import type { Comment, ComfortCategory, Post } from '@/types';
+import type { Comment, ComfortCategory, Poll, Post } from '@/types';
 import { tr } from '@/i18n';
 
 export type FeedTab = 'for_you' | 'following' | 'trending';
@@ -58,6 +58,11 @@ function fail(error: { message?: string } | null): ActionResult {
   if (/fetch|network/i.test(raw)) return { ok: false, error: tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.') };
   if (/zone_challenge_closed/.test(raw)) return { ok: false, error: tr('Este reto ya terminó.') };
   if (/zone_challenge_category/.test(raw)) return { ok: false, error: tr('Este reto pide otra categoría.') };
+  if (/zone_poll_closed/.test(raw)) return { ok: false, error: tr('Esta encuesta ya terminó.') };
+  if (/zone_already_voted/.test(raw)) return { ok: false, error: tr('Ya votaste en esta encuesta.') };
+  if (/zone_poll_(options|duplicates)/.test(raw)) return { ok: false, error: tr('Escribe de 2 a 4 opciones distintas.') };
+  if (/zone_poll_option_long/.test(raw)) return { ok: false, error: tr('Cada opción puede tener hasta 40 letras.') };
+  if (/zone_poll_question/.test(raw)) return { ok: false, error: tr('Escribe la pregunta de la encuesta.') };
   if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: tr('No tienes permiso para hacer esto.') };
   return { ok: false, error: tr('Ocurrió un error inesperado. Inténtalo de nuevo.') };
 }
@@ -115,6 +120,52 @@ export const postService = {
     const { data, error } = await q;
     if (error || !data) return [];
     return hydrate(data as PostRow[]);
+  },
+
+  /** Crea una encuesta (publicación de texto con 2 a 4 opciones). */
+  async createPoll(input: {
+    question: string;
+    options: string[];
+    days: 1 | 3 | 7;
+    visibility: 'public' | 'followers';
+    allowComments: boolean;
+    location?: string;
+  }): Promise<ActionResult> {
+    const { error } = await supabase.rpc('create_poll_post', {
+      p_question: input.question,
+      p_options: input.options,
+      p_days: input.days,
+      p_visibility: input.visibility,
+      p_allow_comments: input.allowComments,
+      p_location: input.location?.trim() || null,
+    });
+    return error ? fail(error) : { ok: true };
+  },
+
+  /** Opciones y resultados de una encuesta (null si no existe o no se puede ver). */
+  async getPoll(postId: string): Promise<Poll | null> {
+    const { data, error } = await supabase.rpc('polls_for_posts', { p_ids: [postId] });
+    if (error || !data || data.length === 0) return null;
+    const rows = data as {
+      option_id: string;
+      option_position: number;
+      label: string;
+      votes: number | null;
+      my_option: string | null;
+      ends_at: string;
+      total: number | null;
+    }[];
+    return {
+      options: rows.map((r) => ({ id: r.option_id, position: r.option_position, label: r.label, votes: r.votes === null ? null : Number(r.votes) })),
+      myOption: rows[0].my_option,
+      endsAt: rows[0].ends_at,
+      total: rows[0].total === null ? null : Number(rows[0].total),
+    };
+  },
+
+  async votePoll(postId: string, optionId: string): Promise<ActionResult> {
+    const { error } = await supabase.rpc('vote_poll', { p_post: postId, p_option: optionId });
+    return error ? fail(error) : { ok: true };
   },
 
   /** Etiquetas de moda de la semana. */
