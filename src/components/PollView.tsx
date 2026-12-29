@@ -32,7 +32,7 @@ export function PollView({ postId }: { postId: string }) {
   const showResults = ended || poll.myOption !== null || poll.total !== null;
 
   const vote = async (optionId: string) => {
-    if (busy || ended || poll.myOption) return;
+    if (busy || ended) return;
     setBusy(true);
     setError(undefined);
     const r = await postService.votePoll(postId, optionId);
@@ -50,7 +50,7 @@ export function PollView({ postId }: { postId: string }) {
           <Pressable
             key={o.id}
             onPress={() => vote(o.id)}
-            disabled={busy || ended || !!poll.myOption}
+            disabled={busy || ended}
             style={[styles.option, mine && styles.mine]}
             accessibilityRole="button"
             accessibilityLabel={o.label}
