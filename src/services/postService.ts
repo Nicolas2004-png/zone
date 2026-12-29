@@ -4,7 +4,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { uploadFile } from '@/lib/uploadFile';
 import { base64ToBytes } from '@/utils/base64';
-import type { Comment, ComfortCategory, Poll, Post } from '@/types';
+import type { Collection, Comment, ComfortCategory, Poll, Post } from '@/types';
 import { tr } from '@/i18n';
 
 export type FeedTab = 'for_you' | 'following' | 'trending';
@@ -62,6 +62,8 @@ function fail(error: { message?: string } | null): ActionResult {
   if (/zone_already_voted/.test(raw)) return { ok: false, error: tr('Ya votaste en esta encuesta.') };
   if (/zone_poll_(options|duplicates)/.test(raw)) return { ok: false, error: tr('Escribe de 2 a 4 opciones distintas.') };
   if (/zone_poll_option_long/.test(raw)) return { ok: false, error: tr('Cada opción puede tener hasta 40 letras.') };
+  if (/zone_collections_limit/.test(raw)) return { ok: false, error: tr('Ya tienes 20 colecciones, el máximo.') };
+  if (/duplicate key|unique/i.test(raw)) return { ok: false, error: tr('Ya tienes una colección con ese nombre.') };
   if (/zone_poll_question/.test(raw)) return { ok: false, error: tr('Escribe la pregunta de la encuesta.') };
   if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: tr('No tienes permiso para hacer esto.') };
   return { ok: false, error: tr('Ocurrió un error inesperado. Inténtalo de nuevo.') };
@@ -361,18 +363,41 @@ export const postService = {
   },
 
   /** Mis publicaciones guardadas (pestaña Guardados del perfil). */
-  async getSaved(userId: string, cursor?: string): Promise<Post[]> {
+  async getSaved(userId: string, cursor?: string, collectionId?: string): Promise<Post[]> {
     let q = supabase
       .from('saved_posts')
       .select('created_at, post:posts(*)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(PAGE_SIZE * 2);
+    if (collectionId) q = q.eq('collection_id', collectionId);
     if (cursor) q = q.lt('created_at', cursor);
     const { data, error } = await q;
     if (error || !data) return [];
     const rows = (data as unknown as { post: PostRow | null }[]).flatMap((r) => (r.post ? [r.post] : []));
     return hydrate(rows);
+  },
+
+  // ----- Colecciones de guardados -----
+  async listCollections(userId: string): Promise<Collection[]> {
+    if (!isSupabaseConfigured) return [];
+    const { data } = await supabase.from('collections').select('id, name').eq('user_id', userId).order('created_at');
+    return (data ?? []) as Collection[];
+  },
+
+  async createCollection(userId: string, name: string): Promise<ActionResult & { collection?: Collection }> {
+    const { data, error } = await supabase.from('collections').insert({ user_id: userId, name: name.trim() }).select('id, name').single();
+    return error || !data ? fail(error) : { ok: true, collection: data as Collection };
+  },
+
+  async deleteCollection(id: string): Promise<ActionResult> {
+    const { error } = await supabase.from('collections').delete().eq('id', id);
+    return error ? fail(error) : { ok: true };
+  },
+
+  async moveToCollection(userId: string, postId: string, collectionId: string | null): Promise<ActionResult> {
+    const { error } = await supabase.from('saved_posts').update({ collection_id: collectionId }).eq('user_id', userId).eq('post_id', postId);
+    return error ? fail(error) : { ok: true };
   },
 
   /** Publicaciones que me gustaron (pestaña "Me gusta" de mi perfil). */

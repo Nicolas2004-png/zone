@@ -180,3 +180,5 @@ export interface VerificationRequest {
 /** Una opción de encuesta. `votes` y `total` son null hasta que la persona vota o la encuesta termina. */
 export type PollOption = { id: string; position: number; label: string; votes: number | null };
 export type Poll = { options: PollOption[]; myOption: string | null; endsAt: string; total: number | null };
+
+export type Collection = { id: string; name: string };

@@ -46,3 +46,4 @@ export * from './CodeBoxes';
 export * from './AuthCard';
 export * from './HashtagText';
 export * from './PollView';
+export * from './SavedCollections';

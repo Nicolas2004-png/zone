@@ -1,6 +1,6 @@
 // Mi perfil (diseño: perfil.png, pantalla izquierda).
 // Perfil del usuario con sesión: datos, contadores y sus publicaciones, fotos, videos y guardados reales.
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import {
@@ -10,6 +10,8 @@ import {
   IconTabs,
   PostGrid,
   ProfileHeader,
+  SavedCollections,
+  ZAlert,
   Screen,
   ZButton,
   ZoneLogo,
@@ -20,6 +22,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useMomentRing } from '@/hooks/useMomentRing';
 import { shareProfile } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
+import { postService } from '@/services/postService';
+import type { Collection, Post } from '@/types';
 
 const PROFILE_TABS: { key: ProfileTab; label: string; icon: 'grid-outline' | 'bookmark-outline' | 'film-outline' | 'heart-outline' }[] = [
   { key: 'posts', label: 'Publicaciones', icon: 'grid-outline' },
@@ -40,7 +44,61 @@ export default function MyProfileScreen() {
   const t = useT();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { profile, refreshProfile } = useAuth();
-  const { posts, loading, loadingMore, hasMore, error, reload, loadMore } = useProfilePosts(profile?.id, tab);
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [collectionId, setCollectionId] = useState<string>();
+  const { posts, loading, loadingMore, hasMore, error, reload, loadMore } = useProfilePosts(profile?.id, tab, collectionId);
+
+  const loadCollections = useCallback(async () => {
+    if (profile?.id) setCollections(await postService.listCollections(profile.id));
+  }, [profile?.id]);
+  useEffect(() => {
+    if (tab === 'saved') void loadCollections();
+  }, [tab, loadCollections]);
+
+  const createCollection = async (name: string) => {
+    if (!profile) return;
+    const r = await postService.createCollection(profile.id, name);
+    if (!r.ok) return r.error;
+    await loadCollections();
+    setCollectionId(r.collection?.id);
+  };
+
+  const collectionMenu = (c: Collection) =>
+    ZAlert.alert(c.name, undefined, [
+      {
+        text: t('Eliminar colección'),
+        style: 'destructive',
+        onPress: () =>
+          ZAlert.alert(t('¿Eliminar colección?'), t('Las publicaciones no se borran: siguen en Guardados.'), [
+            { text: t('Cancelar'), style: 'cancel' },
+            {
+              text: t('Eliminar'),
+              style: 'destructive',
+              onPress: async () => {
+                const r = await postService.deleteCollection(c.id);
+                if (!r.ok) return ZAlert.alert(t('No se pudo eliminar'), r.error);
+                if (collectionId === c.id) setCollectionId(undefined);
+                await loadCollections();
+              },
+            },
+          ]),
+      },
+      { text: t('Cancelar'), style: 'cancel' },
+    ]);
+
+  const savedMenu = (p: Post) => {
+    if (tab !== 'saved' || !profile) return;
+    const move = async (id: string | null) => {
+      const r = await postService.moveToCollection(profile.id, p.id, id);
+      if (!r.ok) return ZAlert.alert(t('No se pudo mover'), r.error);
+      void reload(true);
+    };
+    ZAlert.alert(t('Mover a una colección'), undefined, [
+      ...collections.filter((c) => c.id !== collectionId).map((c) => ({ text: c.name, onPress: () => move(c.id) })),
+      ...(collectionId ? [{ text: t('Quitar de esta colección'), onPress: () => move(null) }] : []),
+      { text: t('Cancelar'), style: 'cancel' as const },
+    ]);
+  };
   const [refreshing, setRefreshing] = useState(false);
   const momentRing = useMomentRing(profile?.id);
 
@@ -94,6 +152,16 @@ export default function MyProfileScreen() {
 
         <IconTabs tabs={PROFILE_TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
 
+        {tab === 'saved' && (
+          <SavedCollections
+            collections={collections}
+            active={collectionId}
+            onSelect={setCollectionId}
+            onCreate={createCollection}
+            onLongPress={collectionMenu}
+          />
+        )}
+
         {loading ? (
           <ActivityIndicator color={colors.text} style={styles.loader} />
         ) : error ? (
@@ -103,7 +171,7 @@ export default function MyProfileScreen() {
           </View>
         ) : posts.length > 0 ? (
           <>
-            <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
+            <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} onLongPressPost={savedMenu} />
             {hasMore && (
               <ZButton title={t('Ver más')} variant="ghost" loading={loadingMore} onPress={loadMore} style={styles.more} />
             )}
@@ -112,7 +180,7 @@ export default function MyProfileScreen() {
           <EmptyState
             icon={EMPTY[tab].icon}
             title={t(EMPTY[tab].title)}
-            message={tab === 'saved' ? t('Toca el marcador de una publicación para guardarla aquí.') : tab === 'liked' ? t('Las publicaciones que te gusten aparecerán aquí.') : undefined}
+            message={tab === 'saved' ? (collectionId ? t('Mantén pulsada una publicación guardada para moverla a esta colección.') : t('Toca el marcador de una publicación para guardarla aquí.')) : tab === 'liked' ? t('Las publicaciones que te gusten aparecerán aquí.') : undefined}
             actionLabel={tab === 'saved' || tab === 'liked' ? undefined : t('Crear publicación')}
             onAction={() => router.push('/create')}
           />

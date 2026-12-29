@@ -13,9 +13,10 @@ const PAD = 14;
 type Props = {
   posts: Post[];
   onPressPost?: (post: Post) => void;
+  onLongPressPost?: (post: Post) => void;
 };
 
-export function PostGrid({ posts, onPressPost }: Props) {
+export function PostGrid({ posts, onPressPost, onLongPressPost }: Props) {
   const { width } = useWindowDimensions();
   const size = (width - PAD * 2 - GAP) / 2;
 
@@ -24,7 +25,7 @@ export function PostGrid({ posts, onPressPost }: Props) {
       {posts.map((p) => {
         const uri = p.media_type === 'image' ? p.media_url : p.thumbnail_url;
         return (
-          <Pressable key={p.id} onPress={() => onPressPost?.(p)} style={[styles.cell, { width: size, height: size * 1.15 }]}>
+          <Pressable key={p.id} onPress={() => onPressPost?.(p)} onLongPress={() => onLongPressPost?.(p)} style={[styles.cell, { width: size, height: size * 1.15 }]}>
             {p.media_type === 'video' && !uri ? (
               <Ionicons name="videocam" size={30} color={colors.textSecondary} style={styles.center} />
             ) : p.media_type !== 'text' && uri ? (
