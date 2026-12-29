@@ -35,6 +35,7 @@ export interface Post {
   visibility: PostVisibility;
   location?: string | null; // ubicación escrita por el autor
   allow_comments?: boolean; // false = comentarios desactivados
+  edited_at?: string | null; // última vez que se editó el texto
   comfort_category?: ComfortCategory | null; // categoría de la Zona de confort (si se compartió allí)
   likes_count: number;
   comments_count: number;

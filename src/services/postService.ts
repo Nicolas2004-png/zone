@@ -254,7 +254,10 @@ export const postService = {
     }
   },
 
-  async updatePost(id: string, patch: { description?: string; visibility?: 'public' | 'followers' }): Promise<ActionResult> {
+  async updatePost(
+    id: string,
+    patch: { description?: string; visibility?: 'public' | 'followers'; location?: string | null; allow_comments?: boolean },
+  ): Promise<ActionResult> {
     const { error } = await supabase.from('posts').update(patch).eq('id', id);
     return error ? fail(error) : { ok: true };
   },

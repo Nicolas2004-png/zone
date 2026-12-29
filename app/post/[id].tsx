@@ -10,6 +10,7 @@ import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
+import { postEvents } from '@/utils/postEvents';
 import { sharePost } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
@@ -23,6 +24,7 @@ export default function PostScreen() {
   const userId = user?.id;
 
   const [post, setPost] = useState<Post | null>(null);
+  useEffect(() => postEvents.subscribe((u) => setPost((p) => (p && p.id === u.id ? { ...p, ...u, author: p.author } : p))), []);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -149,6 +151,7 @@ export default function PostScreen() {
     if (!post) return;
     if (post.user_id === userId) {
       ZAlert.alert(t('Tu publicación'), undefined, [
+        { text: t('Editar'), onPress: () => router.push(`/edit-post/${post.id}`) },
         {
           text: t('Eliminar'),
           style: 'destructive',

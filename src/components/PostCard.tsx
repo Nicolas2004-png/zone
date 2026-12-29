@@ -79,6 +79,7 @@ function PostCardBase({
             <ZText variant="caption" color="textSecondary" numberOfLines={1}>
               {timeAgo(post.created_at)}
               {post.location ? `  ·  ${post.location}` : ''}
+              {post.edited_at ? `  ·  ${t('editada')}` : ''}
             </ZText>
           </View>
         </Pressable>

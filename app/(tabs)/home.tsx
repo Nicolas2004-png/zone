@@ -62,6 +62,7 @@ export default function HomeScreen() {
       return;
     }
     ZAlert.alert(t('Tu publicación'), undefined, [
+      { text: t('Editar'), onPress: () => router.push(`/edit-post/${post.id}`) },
       {
         text: t('Eliminar'),
         style: 'destructive',

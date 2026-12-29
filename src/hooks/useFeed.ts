@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { postService, type FeedTab } from '@/services/postService';
 import type { Post } from '@/types';
 import { tr } from '@/i18n';
+import { postEvents } from '@/utils/postEvents';
 
 export function useFeed(tab: FeedTab, userId: string | undefined) {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -91,6 +92,12 @@ export function useFeed(tab: FeedTab, userId: string | undefined) {
       setLoadingMore(false);
     }
   }, [ended, fetchPage, loading, posts, refreshing]);
+
+  // Si una publicación se edita en otra pantalla, se actualiza aquí.
+  useEffect(
+    () => postEvents.subscribe((u) => setPosts((list) => list.map((p) => (p.id === u.id ? { ...p, ...u, author: p.author } : p)))),
+    [],
+  );
 
   const patch = (postId: string, fn: (p: Post) => Post) =>
     setPosts((list) => list.map((p) => (p.id === postId ? fn(p) : p)));

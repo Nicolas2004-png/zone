@@ -193,6 +193,12 @@ export const en: Record<string, string> = {
   'Tendencias de la semana': 'Trending this week',
   'Aún no hay publicaciones': 'No posts yet',
   'Sé la primera persona en usar #{tag}.': 'Be the first to use #{tag}.',
+  'Editar': 'Edit',
+  'Editar publicación': 'Edit post',
+  'editada': 'edited',
+  'No se puede editar': 'Can\'t edit',
+  'Esta publicación no existe o no es tuya.': 'This post doesn\'t exist or isn\'t yours.',
+  'La foto o el video no se pueden cambiar. Si quieres otro, publícalo de nuevo.': 'The photo or video can\'t be changed. To use another one, post again.',
 };
 
 export const pt: Record<string, string> = {
@@ -389,4 +395,10 @@ export const pt: Record<string, string> = {
   'Tendencias de la semana': 'Tendências da semana',
   'Aún no hay publicaciones': 'Ainda não há publicações',
   'Sé la primera persona en usar #{tag}.': 'Seja a primeira pessoa a usar #{tag}.',
+  'Editar': 'Editar',
+  'Editar publicación': 'Editar publicação',
+  'editada': 'editada',
+  'No se puede editar': 'Não é possível editar',
+  'Esta publicación no existe o no es tuya.': 'Esta publicação não existe ou não é sua.',
+  'La foto o el video no se pueden cambiar. Si quieres otro, publícalo de nuevo.': 'A foto ou o vídeo não podem ser trocados. Para usar outro, publique de novo.',
 };

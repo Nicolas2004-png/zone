@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { postService } from '@/services/postService';
 import type { Post } from '@/types';
+import { postEvents } from '@/utils/postEvents';
 
 export type ProfileTab = 'posts' | 'photos' | 'videos' | 'saved' | 'liked';
 const PAGE = 30; // el servicio devuelve hasta 30 por página
@@ -42,6 +43,11 @@ export function useProfilePosts(userId: string | undefined, tab: ProfileTab) {
       }
     },
     [fetchPage],
+  );
+
+  useEffect(
+    () => postEvents.subscribe((u) => setPosts((list) => list.map((p) => (p.id === u.id ? { ...p, ...u, author: p.author } : p)))),
+    [],
   );
 
   useEffect(() => {
