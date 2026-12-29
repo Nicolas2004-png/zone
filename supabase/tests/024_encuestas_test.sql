@@ -7,7 +7,7 @@ declare
   a uuid := gen_random_uuid();   -- autor
   b uuid := gen_random_uuid();   -- vota
   c uuid := gen_random_uuid();   -- no sigue al autor
-  pid uuid; pid2 uuid; o1 uuid; o2 uuid;
+  pid uuid; pid2 uuid; o1 uuid; o2 uuid; o3 uuid;
   r text; n bigint;
 begin
   insert into auth.users (id, email, raw_user_meta_data) values
@@ -54,7 +54,11 @@ begin
   -- 4) Quien no puede ver la publicación (solo seguidores) no puede votar ni ver opciones
   perform set_config('request.jwt.claims', json_build_object('sub', c::text, 'role', 'authenticated')::text, true);
   if (select count(*) from public.polls_for_posts(array[pid2])) <> 0 then raise exception 'FALLO: ve una encuesta privada'; end if;
-  begin perform public.vote_poll(pid2, (select id from public.poll_options where post_id = pid2 limit 1)); r := null;
+  reset role;
+  select id into o3 from public.poll_options where post_id = pid2 limit 1;
+  perform set_config('request.jwt.claims', json_build_object('sub', c::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.vote_poll(pid2, o3); r := null;
   exception when others then r := sqlerrm; end;
   if r is distinct from 'zone_forbidden' then raise exception 'FALLO: votó en una encuesta privada (%)', r; end if;
 
