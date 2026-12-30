@@ -7,6 +7,7 @@ import { useT } from '@/i18n/useT';
 import { colors, spacing, isLight } from '@/theme';
 import { formatCount } from '@/utils/format';
 import type { MomentRing } from '@/hooks/useMomentRing';
+import type { BadgeDef } from '@/constants/badges';
 import { Avatar } from './Avatar';
 import { ZButton } from './ZButton';
 import { ZText } from './ZText';
@@ -27,6 +28,9 @@ type Props = {
   /** Momentos Únicos activos de esta persona (aro alrededor de la foto). */
   momentRing?: MomentRing;
   onPressAvatar?: () => void;
+  /** Insignias ganadas por retos (se muestran bajo el nombre). */
+  badges?: BadgeDef[];
+  onPressBadges?: () => void;
 };
 
 export function ProfileHeader({
@@ -40,6 +44,8 @@ export function ProfileHeader({
   onPressFollowing,
   momentRing,
   onPressAvatar,
+  badges,
+  onPressBadges,
 }: Props) {
   const t = useT();
   const followLabel = followState === 'following' ? t('Siguiendo') : followState === 'requested' ? t('Solicitado') : t('Seguir');
@@ -86,6 +92,18 @@ export function ProfileHeader({
         <ZText color="textSecondary" center style={styles.bio}>
           {p.biography}
         </ZText>
+      )}
+      {!!badges && badges.length > 0 && (
+        <Pressable onPress={onPressBadges} accessibilityRole="button" accessibilityLabel={t('Insignias')} style={styles.badgeRow}>
+          {badges.slice(0, 5).map((b) => (
+            <View key={b.key} style={styles.badgeDot}>
+              <Ionicons name={b.icon} size={14} color={colors.accent} />
+            </View>
+          ))}
+          <ZText variant="caption" color="textSecondary">
+            {t('{n} insignias', { n: badges.length })}
+          </ZText>
+        </Pressable>
       )}
       <Pressable onPress={onPressFollowing} disabled={!onPressFollowing} accessibilityRole="button" style={styles.following}>
         <ZText variant="caption" color="textSecondary">
@@ -137,6 +155,8 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
   name: { flexShrink: 1 },
   badge: { marginLeft: 6 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
+  badgeDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   bio: { marginTop: spacing.sm, paddingHorizontal: spacing.lg },
   following: { marginTop: spacing.md },
   buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg, alignSelf: 'stretch' },

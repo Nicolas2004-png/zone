@@ -2,6 +2,7 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { tr } from '@/i18n';
 import type { Challenge } from '@/types';
+import type { BadgeStats } from '@/constants/badges';
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -50,6 +51,14 @@ export const challengeService = {
       ),
     ]);
     return { ...(data as Omit<Challenge, 'entries' | 'joined'>), entries: count ?? 0, joined: mine > 0 };
+  },
+
+  /** Cifras para las insignias de una persona (solo cuenta lo que tú puedes ver). */
+  async stats(userId: string): Promise<BadgeStats> {
+    if (!isSupabaseConfigured) return { joined: 0, bestLikes: 0 };
+    const { data, error } = await supabase.rpc('challenge_stats', { p_user: userId });
+    const row = (data as { joined: number | string; best_likes: number | string }[] | null)?.[0];
+    return error || !row ? { joined: 0, bestLikes: 0 } : { joined: Number(row.joined), bestLikes: Number(row.best_likes) };
   },
 
   // ----- Administración -----

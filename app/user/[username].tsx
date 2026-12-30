@@ -14,6 +14,7 @@ import type { Profile } from '@/types';
 import { colors, spacing } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 import { useMomentRing } from '@/hooks/useMomentRing';
+import { useBadges } from '@/hooks/useBadges';
 import { useT } from '@/i18n/useT';
 
 type Tab = 'posts' | 'videos';
@@ -37,6 +38,7 @@ export default function UserProfileScreen() {
   const isMe = !!profile && profile.id === user?.id;
   const canSee = !!profile && (!profile.is_private || followState === 'following' || isMe);
   const momentRing = useMomentRing(profile?.id, !!profile);
+  const { badges } = useBadges(profile?.id, canSee);
   const { posts, loading: postsLoading, hasMore, loadingMore, loadMore } = useProfilePosts(canSee ? profile?.id : undefined, tab);
 
   const load = useCallback(async () => {
@@ -143,6 +145,8 @@ export default function UserProfileScreen() {
               isMe={isMe}
               followState={followState}
               momentRing={momentRing}
+              badges={canSee ? badges : undefined}
+              onPressBadges={() => router.push(`/badges/${profile.username}`)}
               onPressAvatar={() => router.push(`/moments/${profile.id}`)}
               onEdit={() => router.push('/settings/edit-profile')}
               onFollow={toggleFollow}

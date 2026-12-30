@@ -20,6 +20,7 @@ import { useProfilePosts, type ProfileTab } from '@/hooks/useProfilePosts';
 import { colors, spacing } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useMomentRing } from '@/hooks/useMomentRing';
+import { useBadges } from '@/hooks/useBadges';
 import { shareProfile } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 import { postService } from '@/services/postService';
@@ -101,6 +102,7 @@ export default function MyProfileScreen() {
   };
   const [refreshing, setRefreshing] = useState(false);
   const momentRing = useMomentRing(profile?.id);
+  const { badges } = useBadges(profile?.id);
 
   // Al volver a esta pestaña se actualizan contadores y publicaciones (sin mostrar la rueda).
   const firstFocus = useRef(true);
@@ -139,6 +141,8 @@ export default function MyProfileScreen() {
             profile={profile}
             isMe
             momentRing={momentRing}
+            badges={badges}
+            onPressBadges={() => router.push(`/badges/${profile.username}`)}
             onPressAvatar={() => router.push(`/moments/${profile.id}`)}
             onEdit={() => router.push('/settings/edit-profile')}
             onPressFollowers={() => router.push(`/follows/${profile.username}?tab=followers`)}
