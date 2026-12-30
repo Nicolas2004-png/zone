@@ -8,6 +8,7 @@ import { formatCount, timeAgo } from '@/utils/format';
 import { Avatar } from './Avatar';
 import { IconButton } from './IconButton';
 import { LikeButton } from './LikeButton';
+import { HashtagText } from './HashtagText';
 import { ZText } from './ZText';
 import { VerifiedBadge } from './VerifiedBadge';
 
@@ -39,7 +40,7 @@ function CommentRowBase({ comment, liked, onLike, onMore, onPressAuthor }: Props
             {timeAgo(comment.created_at)}
           </ZText>
         </View>
-        <ZText>{comment.content}</ZText>
+        <HashtagText text={comment.content} />
       </View>
       <View style={styles.side}>
         <LikeButton liked={!!liked} onPress={onLike} size={18} />

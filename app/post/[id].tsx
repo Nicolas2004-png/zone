@@ -4,7 +4,8 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { CommentRow, EmptyState, FormNotice, Header, PostCard, ZButton, ZText } from '@/components';
+import { applyMention } from '@/utils/mentions';
+import { CommentRow, EmptyState, FormNotice, Header, MentionSuggestions, PostCard, ZButton, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { Comment, Post, Profile } from '@/types';
@@ -252,6 +253,8 @@ export default function PostScreen() {
             </ZText>
           </View>
         ) : (
+          <>
+          <MentionSuggestions text={text} onPick={(u) => setText((cur) => applyMention(cur, u))} />
           <View style={styles.inputBar}>
             <TextInput
               style={scaleText(styles.input)}
@@ -273,6 +276,7 @@ export default function PostScreen() {
               {sending ? <ActivityIndicator color={colors.onAccent} /> : <Ionicons name="arrow-up" size={20} color={colors.onAccent} />}
             </Pressable>
           </View>
+          </>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

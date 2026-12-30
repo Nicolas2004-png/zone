@@ -47,3 +47,4 @@ export * from './AuthCard';
 export * from './HashtagText';
 export * from './PollView';
 export * from './SavedCollections';
+export * from './MentionSuggestions';

@@ -8,7 +8,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, FormNotice, Screen, ZButton, ZText } from '@/components';
+import { Avatar, FormNotice, MentionSuggestions, Screen, ZButton, ZText } from '@/components';
+import { applyMention } from '@/utils/mentions';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import type { PostVisibility } from '@/types';
@@ -144,6 +145,7 @@ export default function CreateScreen() {
           onChangeText={setText}
           textAlignVertical="top"
         />
+        <MentionSuggestions text={text} onPick={(u) => setText((cur) => applyMention(cur, u))} />
         <ZText variant="small" color="textMuted" style={styles.counter}>
           {text.length}/{MAX_LENGTH}
         </ZText>
