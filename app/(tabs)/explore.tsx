@@ -55,7 +55,7 @@ export default function ExploreScreen() {
             ? term
               ? profileService.search(term)
               : userId
-                ? profileService.suggested(userId)
+                ? profileService.suggested(userId, 20)
                 : Promise.resolve([])
             : Promise.resolve([]),
           showPosts ? postService.explore({ term, type }) : Promise.resolve([]),

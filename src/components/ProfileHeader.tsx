@@ -62,7 +62,7 @@ export function ProfileHeader({
         <Pressable
           onPress={momentRing ? onPressAvatar : undefined}
           disabled={!momentRing}
-          style={[styles.ring, { borderColor: momentRing && !(momentRing.unseen > 0 || isMe) ? colors.border : colors.accent }]}
+          style={styles.ring}
           accessibilityRole={momentRing ? 'button' : undefined}
         >
           <Avatar uri={p.photo_url} size={128} />
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   dim: { backgroundColor: isLight ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.45)' },
   fade: { position: 'absolute', left: 0, right: 0, backgroundColor: colors.background },
   hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
-  ring: { padding: 5, borderRadius: 80, borderWidth: 3 },
+  ring: { padding: 5, borderRadius: 80 },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
   name: { flexShrink: 1 },
   badge: { marginLeft: 6 },

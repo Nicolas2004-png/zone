@@ -13,6 +13,7 @@ import { IconButton } from './IconButton';
 import { InlineVideo } from './InlineVideo';
 import { LikeButton } from './LikeButton';
 import { HashtagText } from './HashtagText';
+import { ImageViewer } from './ImageViewer';
 import { PollView } from './PollView';
 import { ZText } from './ZText';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -48,17 +49,26 @@ function PostCardBase({
   const comfort = comfortInfo(post.comfort_category);
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [viewer, setViewer] = useState(false);
+  const [ratio, setRatio] = useState(4 / 3);
 
   // Doble toque sobre la foto = me gusta (solo da, no quita)
   const onMediaPress = () => {
     const now = Date.now();
     if (now - lastTap.current < 300) {
       lastTap.current = 0;
+      if (tapTimer.current) clearTimeout(tapTimer.current);
       setBurst((b) => b + 1);
       if (!liked) onLike?.();
     } else {
       lastTap.current = now;
-      onPressMedia?.();
+      if (tapTimer.current) clearTimeout(tapTimer.current);
+      tapTimer.current = setTimeout(() => {
+        lastTap.current = 0;
+        if (onPressMedia) onPressMedia();
+        else setViewer(true);
+      }, 300);
     }
   };
   const mediaUri = post.media_url;
@@ -101,11 +111,21 @@ function PostCardBase({
       {!!post.is_poll && <PollView postId={post.id} />}
 
       {post.media_type === 'image' && !!mediaUri && (
-        <Pressable onPress={onMediaPress} style={styles.media}>
-          <Image source={{ uri: mediaUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+        <Pressable onPress={onMediaPress} style={[styles.media, { aspectRatio: ratio }]}>
+          <Image
+            source={{ uri: mediaUri }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={250}
+            onLoad={(e) => {
+              const { width, height } = e.source;
+              if (width && height) setRatio(Math.min(1.91, Math.max(0.8, width / height)));
+            }}
+          />
           <HeartBurst trigger={burst} />
         </Pressable>
       )}
+      {post.media_type === 'image' && !!mediaUri && <ImageViewer visible={viewer} uri={mediaUri} onClose={() => setViewer(false)} />}
       {post.media_type === 'video' && !!mediaUri && <InlineVideo uri={mediaUri} style={styles.videoBox} />}
 
       <View style={styles.actions}>
@@ -162,7 +182,6 @@ const styles = StyleSheet.create({
   media: {
     marginTop: spacing.md,
     marginHorizontal: spacing.lg,
-    aspectRatio: 4 / 3,
     borderRadius: radius.lg,
     overflow: 'hidden',
     backgroundColor: colors.surface,

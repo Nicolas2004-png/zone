@@ -105,18 +105,31 @@ export const profileService = {
     return [...followed, ...rest.filter((p) => !seen.has(p.id))];
   },
 
-  /** Personas sugeridas: las más seguidas, sin contarte a ti ni a quienes ya sigues. */
+  /**
+   * Personas sugeridas: sin contarte a ti, a quienes ya sigues ni a quienes bloqueaste.
+   * Se toma un grupo grande (más seguidas y más nuevas) y se mezcla, para que todas las cuentas tengan oportunidad de aparecer.
+   */
   async suggested(myId: string, limit = 10): Promise<PersonResult[]> {
     if (!isSupabaseConfigured) return [];
-    const { data: following } = await supabase.from('follows').select('following_id').eq('follower_id', myId);
-    const skip = [myId, ...(following ?? []).map((f) => f.following_id as string)];
+    const [{ data: following }, { data: blocked }] = await Promise.all([
+      supabase.from('follows').select('following_id').eq('follower_id', myId),
+      supabase.from('blocks').select('blocked_id').eq('blocker_id', myId),
+    ]);
+    const skip = [myId, ...(following ?? []).map((f) => f.following_id as string), ...(blocked ?? []).map((b) => b.blocked_id as string)];
     const { data, error } = await supabase
       .from('profiles')
       .select(PERSON_FIELDS)
       .not('id', 'in', `(${skip.join(',')})`)
       .order('followers_count', { ascending: false })
-      .limit(limit);
-    return error || !data ? [] : (data as PersonResult[]).map(live);
+      .order('created_at', { ascending: false })
+      .limit(Math.max(limit * 4, 40));
+    if (error || !data) return [];
+    const pool = (data as PersonResult[]).map(live);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, limit);
   },
 
   /** Perfil por nombre de usuario (sin @). null si no existe o no tienes permiso para verlo. */

@@ -73,10 +73,10 @@ export const momentService = {
     }));
     const found = disc.error
       ? []
-      : ((disc.data ?? []) as Omit<MomentAuthor, 'discover' | 'unseen_count'>[]).map((a) => ({
+      : ((disc.data ?? []) as Omit<MomentAuthor, 'discover'>[]).map((a) => ({
           ...a,
           moment_count: Number(a.moment_count),
-          unseen_count: Number(a.moment_count),
+          unseen_count: Number(a.unseen_count),
           discover: true,
         }));
     return { ok: true, data: [...mine, ...found] };

@@ -1,4 +1,4 @@
-// Fila de Momentos Únicos en Inicio: tarjetas verticales pequeñas con borde verde si hay algo sin ver.
+// Fila de Momentos Únicos en Inicio: círculos con borde verde si hay algo sin ver.
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -17,8 +17,8 @@ type Props = {
   myId?: string;
 };
 
-const W = 68;
-const H = 96;
+const W = 72;
+const H = 72;
 
 
 /** Aro verde que "respira" alrededor de las tarjetas con Momentos sin ver (se quieta con "reducir movimiento"). */
@@ -85,7 +85,7 @@ export function MomentsRow({ mine, others, myPhoto, myId }: Props) {
                   accessibilityLabel={t('Tu Momento Único')}
                 >
                   <PulseRing active={has} />
-                  <Avatar uri={myPhoto} size={36} />
+                  <Avatar uri={myPhoto} size={W - 12} />
                   <Pressable
                     style={styles.plus}
                     onPress={() => router.push('/moments/new')}
@@ -113,7 +113,7 @@ export function MomentsRow({ mine, others, myPhoto, myId }: Props) {
                 accessibilityLabel={a.display_name || a.username}
               >
                 <PulseRing active={unseen} />
-                <Avatar uri={a.photo_url} size={36} />
+                <Avatar uri={a.photo_url} size={W - 12} />
                 {a.moment_count > 1 && (
                   <View style={styles.count}>
                     <ZText variant="small" color="onAccent">
@@ -141,22 +141,22 @@ const styles = StyleSheet.create({
   card: {
     width: W,
     height: H,
-    borderRadius: radius.lg,
+    borderRadius: W / 2,
     backgroundColor: colors.surface,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardMine: { borderColor: colors.accent },
-  cardUnseen: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  cardUnseen: { borderColor: colors.accent },
   cardSeen: { borderColor: colors.border },
-  glow: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderRadius: radius.lg + 4, borderWidth: 5, borderColor: colors.accent },
-  ring: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: radius.lg + 2, borderWidth: 2.5, borderColor: colors.accent },
+  glow: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderRadius: W / 2 + 4, borderWidth: 4, borderColor: colors.accent },
+  ring: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: W / 2 + 2, borderWidth: 2.5, borderColor: colors.accent },
   plus: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
+    bottom: 0,
+    right: 0,
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   count: {
     position: 'absolute',
-    bottom: 6,
+    bottom: -4,
     minWidth: 20,
     paddingHorizontal: 5,
     height: 18,
