@@ -387,7 +387,7 @@ export default function ChatScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {header}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {rows.length === 0 ? (
           // Sin mensajes: se muestra fuera de la lista (la lista está invertida y voltearía el texto)
           <View style={styles.emptyWrap}>

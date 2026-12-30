@@ -176,7 +176,7 @@ export default function MomentViewerScreen() {
   const name = author?.display_name || author?.username || '';
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
       {/* Contenido */}
       <View style={StyleSheet.absoluteFill}>
         {current.kind === 'text' ? (

@@ -1,14 +1,14 @@
 // Notificaciones: seguidores, solicitudes, me gusta, comentarios y mensajes.
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, EmptyState, Header, IconButton, Screen, ZButton, ZText } from '@/components';
 import { ZAlert } from '@/components/ZAlert';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
 import { followService } from '@/services/followService';
-import type { NotificationItem } from '@/services/notificationService';
+import { notificationService, type NotificationItem } from '@/services/notificationService';
 import type { NotificationType } from '@/types';
 import { colors, fonts, spacing } from '@/theme';
 import { timeAgo } from '@/utils/format';
@@ -44,6 +44,27 @@ export default function NotificationsScreen() {
   const t = useT();
   const { user } = useAuth();
   const n = useNotifications(user?.id);
+
+  // Al abrir esta pantalla las notificaciones nuevas se marcan como leídas solas (tras un par de segundos,
+  // para alcanzar a ver cuáles eran nuevas) y también al salir. Ya no hace falta tocar el chulito.
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+  const markAll = useRef(n.markAllRead);
+  markAll.current = n.markAllRead;
+  useEffect(() => {
+    if (!focused || n.loading || n.unread === 0) return;
+    const id = setTimeout(() => markAll.current(), 2500);
+    return () => clearTimeout(id);
+  }, [focused, n.loading, n.unread]);
+  useEffect(() => {
+    if (!focused) return;
+    return () => void notificationService.markAllRead();
+  }, [focused]);
 
   const rows = useMemo<Row[]>(() => {
     const fresh = n.items.filter((x) => !x.is_read);

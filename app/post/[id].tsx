@@ -209,7 +209,7 @@ export default function PostScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <Header title={t('Publicación')} />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <FlatList
           data={comments}
           keyExtractor={(c) => c.id}

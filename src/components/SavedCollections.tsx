@@ -56,7 +56,7 @@ export function SavedCollections({ collections, active, onSelect, onCreate, onLo
       </ScrollView>
 
       <Modal transparent visible={adding} animationType="fade" statusBarTranslucent onRequestClose={() => setAdding(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+        <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
           <View style={styles.card}>
             <ZText variant="heading" center>
               {t('Nueva colección')}

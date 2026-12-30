@@ -33,7 +33,7 @@ export function Screen({ children, scroll, keyboard, padded = true, edges = ['to
   return (
     <SafeAreaView style={styles.root} edges={edges}>
       {keyboard ? (
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={styles.flex} behavior="padding">
           {body}
         </KeyboardAvoidingView>
       ) : (
