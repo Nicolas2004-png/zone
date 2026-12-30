@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Avatar, ChatInput, DateSeparator, EmptyState, FormNotice, IconButton, MediaViewer, MessageBubble, TypingIndicator, ZButton, ZText,
+  Avatar, ChatInput, DateSeparator, EmptyState, FormNotice, IconButton, ImageViewer, MediaViewer, MessageBubble, TypingIndicator, ZButton, ZText,
 } from '@/components';
 import { useT } from '@/i18n/useT';
 import { tr } from '@/i18n';
@@ -452,7 +452,8 @@ export default function ChatScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
-      {viewer && <MediaViewer visible kind={viewer.kind} uri={viewer.uri} onClose={() => setViewer(null)} />}
+      {viewer && viewer.kind === 'image' && <ImageViewer visible uri={viewer.uri} onClose={() => setViewer(null)} />}
+      {viewer && viewer.kind !== 'image' && <MediaViewer visible kind={viewer.kind} uri={viewer.uri} onClose={() => setViewer(null)} />}
     </SafeAreaView>
   );
 }
