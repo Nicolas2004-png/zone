@@ -154,6 +154,10 @@ export interface UserSettings {
   notify_messages: boolean;
   notify_message_preview: boolean;
   notify_mentions: boolean;
+  quiet_hours_enabled: boolean;
+  quiet_start: number; // minutos desde la medianoche
+  quiet_end: number;
+  quiet_utc_offset: number; // minutos respecto a UTC
   // Contenido
   sensitive_content_filter: boolean;
   autoplay_videos: AutoplayMode;

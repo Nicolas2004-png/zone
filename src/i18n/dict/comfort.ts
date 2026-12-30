@@ -239,6 +239,11 @@ export const en: Record<string, string> = {
   'Participa en 10 retos distintos.': 'Take part in 10 different challenges.',
   'Que una obra tuya de un reto llegue a 10 me gusta.': 'Get 10 likes on one of your challenge works.',
   'Que una obra tuya de un reto llegue a 50 me gusta.': 'Get 50 likes on one of your challenge works.',
+  'Modo descanso': 'Quiet mode',
+  'Horario de descanso': 'Quiet hours',
+  'En estas horas no te llegan avisos al celular. Los verás al abrir la app.': 'During these hours you get no phone alerts. You will see them when you open the app.',
+  'Desde': 'From',
+  'Hasta': 'Until',
 };
 
 export const pt: Record<string, string> = {
@@ -481,4 +486,9 @@ export const pt: Record<string, string> = {
   'Participa en 10 retos distintos.': 'Participe de 10 desafios diferentes.',
   'Que una obra tuya de un reto llegue a 10 me gusta.': 'Faça uma obra sua de um desafio chegar a 10 curtidas.',
   'Que una obra tuya de un reto llegue a 50 me gusta.': 'Faça uma obra sua de um desafio chegar a 50 curtidas.',
+  'Modo descanso': 'Modo descanso',
+  'Horario de descanso': 'Horário de descanso',
+  'En estas horas no te llegan avisos al celular. Los verás al abrir la app.': 'Nesses horários você não recebe avisos no celular. Você os verá ao abrir o app.',
+  'Desde': 'Das',
+  'Hasta': 'Até',
 };
