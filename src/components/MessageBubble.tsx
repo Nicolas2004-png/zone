@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Message, MessageStatus } from '@/types';
-import { colors, fonts, radius, spacing, onMedia } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia, iconMuted } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { formatClock } from '@/utils/format';
 import { Avatar } from './Avatar';
@@ -111,7 +111,7 @@ function MessageBubbleBase({
 
 /** ✓ enviado · ✓✓ gris entregado · ✓✓ blanco leído · reloj enviando */
 function StatusIcon({ status }: { status: MessageStatus }) {
-  if (status === 'sending') return <Ionicons name="time-outline" size={12} color={colors.textSecondary} style={styles.status} />;
+  if (status === 'sending') return <Ionicons name="time-outline" size={12} color={iconMuted} style={styles.status} />;
   const color = status === 'read' ? colors.accent : colors.textSecondary;
   const name = status === 'sent' ? 'checkmark' : 'checkmark-done';
   return <Ionicons name={name} size={14} color={color} style={styles.status} />;

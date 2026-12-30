@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Profile } from '@/types';
 import { useT } from '@/i18n/useT';
-import { colors, spacing, isLight } from '@/theme';
+import { colors, spacing, isLight, iconMuted } from '@/theme';
 import { formatCount } from '@/utils/format';
 import type { MomentRing } from '@/hooks/useMomentRing';
 import type { BadgeDef } from '@/constants/badges';
@@ -86,7 +86,7 @@ export function ProfileHeader({
         <ZText color="textSecondary" numberOfLines={1}>
           @{p.username}
         </ZText>
-        {p.is_private && <Ionicons name="lock-closed" size={12} color={colors.textSecondary} style={styles.badge} />}
+        {p.is_private && <Ionicons name="lock-closed" size={12} color={iconMuted} style={styles.badge} />}
       </View>
       {!!p.biography && (
         <ZText color="textSecondary" center style={styles.bio}>

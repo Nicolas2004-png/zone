@@ -8,7 +8,7 @@ import { useT } from '@/i18n/useT';
 import { useAuth } from '@/context/AuthContext';
 import { messageService } from '@/services/messageService';
 import { profileService, type PersonResult } from '@/services/profileService';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { ZAlert } from '@/components/ZAlert';
 
 export default function NewMessageScreen() {
@@ -57,7 +57,7 @@ export default function NewMessageScreen() {
         <ZText variant="bodyStrong" style={styles.groupText}>
           {t('Crear grupo')}
         </ZText>
-        <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+        <Ionicons name="chevron-forward" size={20} color={iconMuted} />
       </Pressable>
 
       <View style={styles.sectionHeader}>

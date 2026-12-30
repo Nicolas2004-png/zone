@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, Screen, SettingsRow, SettingsSection, ZText } from '@/components';
 import { SUPPORT_EMAIL } from '@/constants/app';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { useT } from '@/i18n/useT';
 
 const FAQ = [
@@ -44,7 +44,7 @@ export default function HelpScreen() {
           <Pressable key={f.q} onPress={() => setOpen(open === i ? null : i)} style={styles.faq}>
             <View style={styles.faqRow}>
               <ZText style={styles.q}>{t(f.q)}</ZText>
-              <Ionicons name={open === i ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSecondary} />
+              <Ionicons name={open === i ? 'chevron-up' : 'chevron-down'} size={18} color={iconMuted} />
             </View>
             {open === i && (
               <ZText variant="caption" color="textSecondary" style={styles.a}>

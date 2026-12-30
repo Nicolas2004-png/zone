@@ -13,7 +13,7 @@ import {
 } from '@/constants/moments';
 import { momentService } from '@/services/momentService';
 import { useT } from '@/i18n/useT';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, iconFaint } from '@/theme';
 
 type Mode = 'image' | 'video' | 'text';
 const MODES: { key: Mode; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
@@ -130,7 +130,7 @@ export default function NewMomentScreen() {
               </View>
             ) : (
               <View style={styles.center}>
-                <Ionicons name={mode === 'image' ? 'image-outline' : 'videocam-outline'} size={40} color={colors.textMuted} />
+                <Ionicons name={mode === 'image' ? 'image-outline' : 'videocam-outline'} size={40} color={iconFaint} />
                 <ZText color="textSecondary" style={styles.centerText}>
                   {mode === 'image' ? t('Toca para elegir una foto') : t('Toca para elegir un video (máx. {n} s)', { n: MOMENT_MAX_VIDEO_SECONDS })}
                 </ZText>

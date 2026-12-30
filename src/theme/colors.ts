@@ -29,11 +29,11 @@ const lightBase = {
   background: '#E7EAE8', // gris suave: no cansa la vista como el blanco puro
   surface: '#F2F4F3',
   surfaceElevated: '#E2E6E4',
-  text: '#131915',
-  textSecondary: '#48534C',
+  text: '#000000',
+  textSecondary: '#2A322D',
   textMuted: '#707A74',
-  border: 'rgba(0,0,0,0.20)',
-  borderStrong: 'rgba(0,0,0,0.60)',
+  border: 'rgba(0,0,0,0.32)',
+  borderStrong: '#000000',
   divider: 'rgba(0,0,0,0.13)',
   accent: '#1FA855',
   accentSoft: 'rgba(31,168,85,0.16)',
@@ -55,6 +55,10 @@ export const colors: { [K in keyof typeof base]: string } = {
 };
 
 export type ColorName = keyof typeof colors;
+
+// Iconos secundarios: en modo claro son negros del todo (antes se veían tenues); en oscuro conservan su tono.
+export const iconMuted = isLight ? '#000000' : colors.textSecondary;
+export const iconFaint = isLight ? '#000000' : colors.textMuted;
 
 // Blanco fijo para iconos y textos que van encima de fotos, videos o fondos oscuros (no cambia con el modo).
 export const onMedia = '#FFFFFF';

@@ -5,7 +5,7 @@ import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState,
 } from 'expo-audio';
 import { useT } from '@/i18n/useT';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, spacing, iconMuted } from '@/theme';
 import { ZText } from './ZText';
 import { scaleText } from '@/theme/textScale';
 
@@ -42,12 +42,12 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice,
     <View style={styles.container}>
       {!!replyingTo && (
         <View style={styles.reply}>
-          <Ionicons name="return-up-forward-outline" size={16} color={colors.textSecondary} />
+          <Ionicons name="return-up-forward-outline" size={16} color={iconMuted} />
           <ZText variant="caption" color="textSecondary" numberOfLines={1} style={styles.replyText}>
             {t('Respondiendo:')} {replyingTo}
           </ZText>
           <Pressable onPress={onCancelReply} hitSlop={10} accessibilityLabel={t('Cancelar respuesta')}>
-            <Ionicons name="close" size={18} color={colors.textSecondary} />
+            <Ionicons name="close" size={18} color={iconMuted} />
           </Pressable>
         </View>
       )}
@@ -98,7 +98,7 @@ export function ChatInput({ onSend, onAttach, onEmoji, onVoiceMessage, onNotice,
           </Pressable>
         ) : (
           <View style={[styles.sendBtn, { opacity: 0.35 }]}>
-            <Ionicons name="send" size={22} color={colors.textSecondary} />
+            <Ionicons name="send" size={22} color={iconMuted} />
           </View>
         )}
       </View>

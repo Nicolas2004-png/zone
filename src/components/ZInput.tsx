@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, iconMuted } from '@/theme';
 import { ZText } from './ZText';
 import { scaleText } from '@/theme/textScale';
 
@@ -28,7 +28,7 @@ export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest 
           !!error && { borderColor: colors.danger },
         ]}
       >
-        {icon && <Ionicons name={icon} size={20} color={colors.textSecondary} style={styles.icon} />}
+        {icon && <Ionicons name={icon} size={20} color={iconMuted} style={styles.icon} />}
         <TextInput
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.accent}
@@ -48,7 +48,7 @@ export function ZInput({ icon, password, error, style, onFocus, onBlur, ...rest 
         />
         {password && (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={t('Mostrar contraseña')}>
-            <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textSecondary} />
+            <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={iconMuted} />
           </Pressable>
         )}
       </View>

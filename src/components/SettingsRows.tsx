@@ -2,7 +2,7 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { ZText } from './ZText';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -37,7 +37,7 @@ export function SettingsRow({
           {value}
         </ZText>
       )}
-      {chevron && <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />}
+      {chevron && <Ionicons name="chevron-forward" size={20} color={iconMuted} />}
     </Pressable>
   );
 }

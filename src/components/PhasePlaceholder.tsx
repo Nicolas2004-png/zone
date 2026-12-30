@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { ZText } from './ZText';
 
 type Props = {
@@ -19,7 +19,7 @@ export function PhasePlaceholder({ title, icon, phase }: Props) {
   const t = useT();
   return (
     <View style={styles.container}>
-      <Ionicons name={icon} size={40} color={colors.textSecondary} />
+      <Ionicons name={icon} size={40} color={iconMuted} />
       <ZText variant="title" center style={styles.title}>
         {title}
       </ZText>

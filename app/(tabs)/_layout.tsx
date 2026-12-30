@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useUnreadCount } from '@/hooks/useNotifications';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, iconMuted } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
 
@@ -40,7 +40,7 @@ export default function TabsLayout() {
         headerShown: false,
         animation: settings.reduce_motion ? 'none' : 'shift',
         tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarInactiveTintColor: iconMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopWidth: 0,

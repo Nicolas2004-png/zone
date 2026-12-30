@@ -6,7 +6,7 @@ import { ZText } from './ZText';
 import { comfortInfo, tint } from '@/constants/comfort';
 import type { Challenge } from '@/types';
 import { useT } from '@/i18n/useT';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, iconMuted } from '@/theme';
 import { daysLeft } from '@/utils/challenge';
 
 export function ChallengeBanner({ challenge }: { challenge: Challenge }) {
@@ -34,7 +34,7 @@ export function ChallengeBanner({ challenge }: { challenge: Challenge }) {
           {challenge.joined ? ` · ${t('Ya participaste')}` : ''}
         </ZText>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+      <Ionicons name="chevron-forward" size={20} color={iconMuted} />
     </Pressable>
   );
 }

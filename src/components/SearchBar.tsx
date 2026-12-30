@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/i18n/useT';
-import { borderWidth, colors, fonts, radius, spacing } from '@/theme';
+import { borderWidth, colors, fonts, radius, spacing, iconMuted } from '@/theme';
 import { scaleText } from '@/theme/textScale';
 
 type Props = TextInputProps & {
@@ -13,7 +13,7 @@ export function SearchBar({ value, onClear, style, ...rest }: Props) {
   const t = useT();
   return (
     <View style={styles.box}>
-      <Ionicons name="search" size={18} color={colors.textSecondary} />
+      <Ionicons name="search" size={18} color={iconMuted} />
       <TextInput
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.text}
@@ -26,7 +26,7 @@ export function SearchBar({ value, onClear, style, ...rest }: Props) {
       />
       {!!value && onClear && (
         <Pressable onPress={onClear} hitSlop={10} accessibilityLabel={t('Borrar búsqueda')}>
-          <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
+          <Ionicons name="close-circle" size={18} color={iconMuted} />
         </Pressable>
       )}
     </View>

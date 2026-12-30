@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { colors, iconMuted } from '@/theme';
 
 type Props = {
   uri?: string | null;
@@ -27,7 +27,7 @@ export function Avatar({ uri, size = 40, online, bordered }: Props) {
         {uri ? (
           <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
         ) : (
-          <Ionicons name="person" size={size * 0.6} color={colors.textSecondary} style={{ marginTop: size * 0.12 }} />
+          <Ionicons name="person" size={size * 0.6} color={iconMuted} style={{ marginTop: size * 0.12 }} />
         )}
       </View>
       {online && (

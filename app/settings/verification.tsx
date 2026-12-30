@@ -8,7 +8,7 @@ import { MAX_LINKS, MAX_REASON, MIN_REASON, VERIFICATION_CATEGORIES, cleanReques
 import { useAuth } from '@/context/AuthContext';
 import { verificationService } from '@/services/verificationService';
 import type { VerificationCategory, VerificationRequest } from '@/types';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, radius, spacing, iconMuted } from '@/theme';
 import { scaleText } from '@/theme/textScale';
 import { useT } from '@/i18n/useT';
 import { dateLocale } from '@/i18n';
@@ -77,7 +77,7 @@ export default function VerificationScreen() {
         />
       ) : waiting ? (
         <StateCard
-          icon={<Ionicons name="close-circle-outline" size={34} color={colors.textSecondary} />}
+          icon={<Ionicons name="close-circle-outline" size={34} color={iconMuted} />}
           title={t('No pudimos aprobar tu solicitud')}
           text={`${mine?.review_note ? mine.review_note + '\n\n' : ''}${t('Podrás volver a pedirla el {date}.', { date: retryAt!.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}`}
         />

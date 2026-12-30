@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, FormNotice, Header, Screen, SettingsRow, SettingsSection, ZButton, ZText } from '@/components';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
 import { moderationService } from '@/services/moderationService';
@@ -71,7 +71,7 @@ export default function SettingsScreen() {
             @{profile?.username}
           </ZText>
         </View>
-        <Ionicons name="chevron-forward" size={22} color={colors.textSecondary} />
+        <Ionicons name="chevron-forward" size={22} color={iconMuted} />
       </Pressable>
 
       <SettingsSection>

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { Post } from '@/types';
-import { colors, radius, spacing, onMedia } from '@/theme';
+import { colors, radius, spacing, onMedia, iconMuted } from '@/theme';
 import { formatCount } from '@/utils/format';
 import { ZText } from './ZText';
 
@@ -27,7 +27,7 @@ export function PostGrid({ posts, onPressPost, onLongPressPost }: Props) {
         return (
           <Pressable key={p.id} onPress={() => onPressPost?.(p)} onLongPress={() => onLongPressPost?.(p)} style={[styles.cell, { width: size, height: size * 1.15 }]}>
             {p.media_type === 'video' && !uri ? (
-              <Ionicons name="videocam" size={30} color={colors.textSecondary} style={styles.center} />
+              <Ionicons name="videocam" size={30} color={iconMuted} style={styles.center} />
             ) : p.media_type !== 'text' && uri ? (
               <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
             ) : (

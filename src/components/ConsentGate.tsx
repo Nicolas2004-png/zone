@@ -10,7 +10,7 @@ import { ZoneLogo } from './ZoneLogo';
 import { ZText } from './ZText';
 import { LAST_UPDATE, PRIVACY, TERMS, type LegalSection } from '@/legal/content';
 import { useT } from '@/i18n/useT';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, iconFaint } from '@/theme';
 
 type Doc = 'terms' | 'privacy';
 
@@ -73,11 +73,11 @@ export function ConsentGate({ onAccept }: { onAccept: () => void }) {
 
       <Pressable style={styles.link} onPress={() => setReading('terms')} accessibilityRole="button">
         <ZText variant="bodyStrong">{t('Condiciones de uso')}</ZText>
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        <Ionicons name="chevron-forward" size={18} color={iconFaint} />
       </Pressable>
       <Pressable style={styles.link} onPress={() => setReading('privacy')} accessibilityRole="button">
         <ZText variant="bodyStrong">{t('Política de privacidad y tratamiento de datos')}</ZText>
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        <Ionicons name="chevron-forward" size={18} color={iconFaint} />
       </Pressable>
 
       <Checkbox
