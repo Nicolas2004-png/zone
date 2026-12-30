@@ -62,6 +62,7 @@ export default function PostScreen() {
         if (cancelled) return;
         if (!p) return setState('missing');
         setPost(p);
+        if (p.user_id !== userId) void postService.recordViews([p.id]);
         const [l, s] = await Promise.all([
           postService.getLikedIds([id], userId),
           postService.getSavedIds([id], userId),
@@ -152,6 +153,7 @@ export default function PostScreen() {
     if (!post) return;
     if (post.user_id === userId) {
       ZAlert.alert(t('Tu publicación'), undefined, [
+        { text: t('Estadísticas'), onPress: () => router.push(`/post-stats/${post.id}`) },
         { text: t('Editar'), onPress: () => router.push(`/edit-post/${post.id}`) },
         {
           text: t('Eliminar'),

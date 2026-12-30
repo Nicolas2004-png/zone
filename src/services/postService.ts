@@ -378,6 +378,21 @@ export const postService = {
     return hydrate(rows);
   },
 
+  // ----- Estadísticas -----
+  /** Avisa que estas publicaciones se vieron (el servidor ignora las propias y repetidas). */
+  async recordViews(ids: string[]): Promise<void> {
+    if (!isSupabaseConfigured || ids.length === 0) return;
+    await supabase.rpc('record_post_views', { p_ids: ids.slice(0, 30) });
+  },
+
+  /** Cifras de una publicación tuya. */
+  async stats(postId: string): Promise<{ views: number; likes: number; comments: number; saves: number; created_at: string } | null> {
+    if (!isSupabaseConfigured) return null;
+    const { data, error } = await supabase.rpc('post_stats', { p_post: postId });
+    const r = (data as { views: number | string; likes: number | string; comments: number | string; saves: number | string; created_at: string }[] | null)?.[0];
+    return error || !r ? null : { views: Number(r.views), likes: Number(r.likes), comments: Number(r.comments), saves: Number(r.saves), created_at: r.created_at };
+  },
+
   // ----- Colecciones de guardados -----
   async listCollections(userId: string): Promise<Collection[]> {
     if (!isSupabaseConfigured) return [];

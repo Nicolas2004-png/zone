@@ -95,6 +95,7 @@ function RootNavigator() {
         <Stack.Screen name="challenge/[id]" />
         <Stack.Screen name="hashtag/[tag]" />
         <Stack.Screen name="badges/[username]" />
+        <Stack.Screen name="post-stats/[id]" />
         <Stack.Screen name="edit-post/[id]" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
         <Stack.Screen name="moments/new" options={{ animation: reduce ? 'none' : 'slide_from_bottom' }} />
         <Stack.Screen name="moments/[userId]" options={{ animation: reduce ? 'none' : 'fade' }} />

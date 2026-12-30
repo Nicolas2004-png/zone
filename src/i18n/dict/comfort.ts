@@ -244,6 +244,11 @@ export const en: Record<string, string> = {
   'En estas horas no te llegan avisos al celular. Los verás al abrir la app.': 'During these hours you get no phone alerts. You will see them when you open the app.',
   'Desde': 'From',
   'Hasta': 'Until',
+  'Estadísticas': 'Statistics',
+  'Personas que la vieron': 'People who saw it',
+  'Solo la persona que publicó puede ver las estadísticas.': 'Only the person who posted can see the statistics.',
+  'Publicada': 'Posted',
+  'Las vistas cuentan personas distintas y son anónimas: no se muestra quién vio tu publicación.': 'Views count different people and are anonymous: who saw your post is never shown.',
 };
 
 export const pt: Record<string, string> = {
@@ -491,4 +496,9 @@ export const pt: Record<string, string> = {
   'En estas horas no te llegan avisos al celular. Los verás al abrir la app.': 'Nesses horários você não recebe avisos no celular. Você os verá ao abrir o app.',
   'Desde': 'Das',
   'Hasta': 'Até',
+  'Estadísticas': 'Estatísticas',
+  'Personas que la vieron': 'Pessoas que viram',
+  'Solo la persona que publicó puede ver las estadísticas.': 'Somente quem publicou pode ver as estatísticas.',
+  'Publicada': 'Publicada',
+  'Las vistas cuentan personas distintas y son anónimas: no se muestra quién vio tu publicación.': 'As visualizações contam pessoas diferentes e são anônimas: não mostramos quem viu sua publicação.',
 };

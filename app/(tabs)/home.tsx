@@ -8,6 +8,7 @@ import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton
 import { useAuth } from '@/context/AuthContext';
 import { useFeed } from '@/hooks/useFeed';
 import { useMoments } from '@/hooks/useMoments';
+import { usePostViews } from '@/hooks/usePostViews';
 import { sharePost } from '@/utils/shareZone';
 import { useInbox } from '@/hooks/useInbox';
 import { challengeService } from '@/services/challengeService';
@@ -39,6 +40,7 @@ export default function HomeScreen() {
   const inbox = useInbox(user?.id);
   const unreadMessages = inbox.conversations.reduce((n, c) => n + (c.muted ? 0 : c.unread_count), 0);
   const moments = useMoments(user?.id);
+  const views = usePostViews(user?.id);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   // Al volver a esta pestaña (p. ej. tras publicar) se actualiza el feed sin mostrar la rueda.
@@ -62,6 +64,7 @@ export default function HomeScreen() {
       return;
     }
     ZAlert.alert(t('Tu publicación'), undefined, [
+      { text: t('Estadísticas'), onPress: () => router.push(`/post-stats/${post.id}`) },
       { text: t('Editar'), onPress: () => router.push(`/edit-post/${post.id}`) },
       {
         text: t('Eliminar'),
@@ -100,6 +103,8 @@ export default function HomeScreen() {
 
       <FlatList
         data={feed.posts}
+        onViewableItemsChanged={views.onViewableItemsChanged}
+        viewabilityConfig={views.viewabilityConfig}
         keyExtractor={(p) => p.id}
         renderItem={({ item }) => (
           <PostCard
