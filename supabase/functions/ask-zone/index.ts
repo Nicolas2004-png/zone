@@ -1,10 +1,15 @@
 // Función del servidor del asistente de ZONE (Supabase Edge Function).
-// La app NUNCA habla con la IA directamente: llama aquí, y aquí se usa la clave secreta GROQ_API_KEY.
-// Pasos: 1) comprueba quién es la persona, 2) descuenta su cupo diario, 3) consulta a Groq, 4) devuelve el texto.
+// La app NUNCA habla con la IA directamente: llama aquí, y aquí se usa la clave secreta AI_API_KEY.
+// Pasos: 1) comprueba quién es la persona, 2) descuenta su cupo diario, 3) consulta a la IA, 4) devuelve el texto.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const DAILY_LIMIT = 15;
-const MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
+// Funciona con cualquier proveedor "compatible con OpenAI" (Cerebras, Groq, OpenRouter...). Se elige con secretos:
+//   AI_API_KEY  (obligatorio; también vale el antiguo GROQ_API_KEY)
+//   AI_BASE_URL (por ejemplo https://api.cerebras.ai/v1)
+//   AI_MODEL    (por ejemplo gpt-oss-120b)
+const BASE_URL = (Deno.env.get('AI_BASE_URL') ?? 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+const MODEL = Deno.env.get('AI_MODEL') ?? Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -35,7 +40,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
 
-  const key = Deno.env.get('GROQ_API_KEY');
+  const key = Deno.env.get('AI_API_KEY') ?? Deno.env.get('GROQ_API_KEY');
   if (!key) return json({ error: 'not_configured' }, 503);
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -64,14 +69,14 @@ Deno.serve(async (req) => {
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 25000);
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const res = await fetch(`${BASE_URL}/chat/completions`, {
       method: 'POST',
       signal: ctl.signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.6,
-        max_tokens: mode === 'chat' ? 600 : 700,
+        max_tokens: 1500, // margen para modelos que "piensan" antes de responder
         messages: [{ role: 'system', content: SYSTEMS[mode] }, ...history],
       }),
     });
