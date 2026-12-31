@@ -1,6 +1,8 @@
 // Explorar: buscar personas y publicaciones, filtrar por tipo y temas de interés.
 // Busca personas por @usuario o nombre, y publicaciones por texto. Sin búsqueda: personas sugeridas y lo más popular.
 import { useEffect, useState } from 'react';
+import { Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Chip, EmptyState, PostGrid, Screen, SearchBar, UserRow, ZText } from '@/components';
@@ -8,8 +10,9 @@ import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
 import { profileService, type PersonResult } from '@/services/profileService';
 import type { Post } from '@/types';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, iconMuted } from '@/theme';
 import { TOPICS } from '@/constants/topics';
+import { pushRecent, recentSearches } from '@/utils/recentSearches';
 import { useT } from '@/i18n/useT';
 
 type Filter = 'all' | 'people' | 'photos' | 'videos' | 'popular';
@@ -35,9 +38,16 @@ export default function ExploreScreen() {
   const [error, setError] = useState(false);
   const [tags, setTags] = useState<{ tag: string; posts_count: number }[]>([]);
 
-  const term = query.trim() || topic || '';
-  const showPeople = filter === 'all' || filter === 'people';
-  const showPosts = filter !== 'people';
+  const [recent, setRecent] = useState<string[]>(() => recentSearches.get());
+  const [foundTags, setFoundTags] = useState<{ tag: string; posts_count: number }[]>([]);
+
+  // "@ana" busca solo personas; "#viaje" busca solo temas y sus publicaciones.
+  const raw = query.trim();
+  const mode: 'people' | 'tags' | 'all' = raw.startsWith('@') ? 'people' : raw.startsWith('#') ? 'tags' : 'all';
+  const clean = raw.replace(/^[@#]+/, '').trim();
+  const term = clean || topic || '';
+  const showPeople = mode !== 'tags' && (filter === 'all' || filter === 'people' || mode === 'people');
+  const showPosts = mode !== 'people' && filter !== 'people';
 
   useEffect(() => {
     void postService.trendingHashtags().then(setTags);
@@ -60,7 +70,9 @@ export default function ExploreScreen() {
             : Promise.resolve([]),
           showPosts ? postService.explore({ term, type }) : Promise.resolve([]),
         ]);
+        const tg = raw.length > 0 && mode !== 'people' ? await postService.searchHashtags(clean, 6) : [];
         if (cancelled) return;
+        setFoundTags(tg);
         setPeople(p);
         setPosts(g);
         setError(false);
@@ -74,7 +86,15 @@ export default function ExploreScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [term, filter, userId, showPeople, showPosts]);
+  }, [term, filter, userId, showPeople, showPosts, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const remember = () => {
+    const next = pushRecent(recent, raw);
+    if (next !== recent) {
+      setRecent(next);
+      recentSearches.save(next);
+    }
+  };
 
   return (
     <Screen padded={false}>
@@ -82,7 +102,13 @@ export default function ExploreScreen() {
         <ZText variant="title" style={styles.title}>
           {t('Explorar')}
         </ZText>
-        <SearchBar placeholder={t('Buscar personas o publicaciones...')} value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+        <SearchBar
+          placeholder={t('Buscar personas, #temas o publicaciones...')}
+          value={query}
+          onChangeText={setQuery}
+          onClear={() => setQuery('')}
+          onSubmitEditing={remember}
+        />
       </View>
 
       <ScrollView
@@ -97,6 +123,53 @@ export default function ExploreScreen() {
       </ScrollView>
 
       <ScrollView showsVerticalScrollIndicator={false}>
+        {!raw && recent.length > 0 && (
+          <>
+            <View style={styles.recentHead}>
+              <ZText variant="heading">{t('Búsquedas recientes')}</ZText>
+              <Pressable
+                onPress={() => {
+                  setRecent([]);
+                  recentSearches.save([]);
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+              >
+                <ZText variant="caption" color="accent">
+                  {t('Borrar')}
+                </ZText>
+              </Pressable>
+            </View>
+            {recent.map((r) => (
+              <Pressable key={r} style={styles.recentRow} onPress={() => setQuery(r)} accessibilityRole="button">
+                <Ionicons name="time-outline" size={20} color={iconMuted} />
+                <ZText style={styles.recentText} numberOfLines={1}>
+                  {r}
+                </ZText>
+              </Pressable>
+            ))}
+          </>
+        )}
+        {foundTags.length > 0 && !!raw && (
+          <>
+            <ZText variant="heading" style={styles.section}>
+              {t('Temas')}
+            </ZText>
+            <View style={styles.topics}>
+              {foundTags.map((x) => (
+                <View key={x.tag} style={styles.topicItem}>
+                  <Chip
+                    label={`#${x.tag} · ${x.posts_count}`}
+                    onPress={() => {
+                      remember();
+                      router.push(`/hashtag/${encodeURIComponent(x.tag)}`);
+                    }}
+                  />
+                </View>
+              ))}
+            </View>
+          </>
+        )}
         {tags.length > 0 && !term && (
           <>
             <ZText variant="heading" style={styles.section}>
@@ -111,11 +184,13 @@ export default function ExploreScreen() {
             </View>
           </>
         )}
-        <ZText variant="heading" style={styles.section}>
-          {t('Temas')}
-        </ZText>
+        {!raw && (
+          <ZText variant="heading" style={styles.section}>
+            {t('Temas')}
+          </ZText>
+        )}
         <View style={styles.topics}>
-          {TOPICS.map((tp) => (
+          {!raw && TOPICS.map((tp) => (
             <View key={tp} style={styles.topicItem}>
               <Chip label={t(tp)} selected={topic === tp} onPress={() => setTopic(topic === tp ? null : tp)} />
             </View>
@@ -134,7 +209,14 @@ export default function ExploreScreen() {
                   {term ? t('Personas') : t('Personas sugeridas')}
                 </ZText>
                 {people.map((p) => (
-                  <UserRow key={p.id} user={p} onPress={() => router.push(`/user/${p.username}`)} />
+                  <UserRow
+                    key={p.id}
+                    user={p}
+                    onPress={() => {
+                      remember();
+                      router.push(`/user/${p.username}`);
+                    }}
+                  />
                 ))}
               </>
             )}
@@ -146,7 +228,7 @@ export default function ExploreScreen() {
                 <PostGrid posts={posts} onPressPost={(p) => router.push(`/post/${p.id}`)} />
               </>
             )}
-            {people.length === 0 && posts.length === 0 && (
+            {people.length === 0 && posts.length === 0 && foundTags.length === 0 && (
               term ? (
                 <EmptyState icon="search-outline" title={t('Sin resultados')} message={t('No encontramos nada para "{term}".', { term })} />
               ) : (
@@ -172,5 +254,8 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: spacing.lg, marginTop: spacing.sm, marginBottom: spacing.md },
   topics: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg },
   topicItem: { marginBottom: spacing.sm },
+  recentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg, marginTop: spacing.sm, marginBottom: spacing.sm },
+  recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  recentText: { flex: 1 },
   loader: { marginVertical: spacing.xxl },
 });

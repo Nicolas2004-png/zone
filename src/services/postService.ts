@@ -118,7 +118,7 @@ export const postService = {
       .limit(opts.limit ?? 30);
     if (opts.type) q = q.eq('media_type', opts.type);
     const term = opts.term?.replace(/[%,()*\\:"]/g, ' ').trim();
-    if (term) q = q.ilike('description', `%${term}%`);
+    if (term) q = q.or(`description.ilike.%${term}%,location.ilike.%${term}%`);
     const { data, error } = await q;
     if (error || !data) return [];
     return hydrate(data as PostRow[]);
@@ -168,6 +168,13 @@ export const postService = {
   async votePoll(postId: string, optionId: string): Promise<ActionResult> {
     const { error } = await supabase.rpc('vote_poll', { p_post: postId, p_option: optionId });
     return error ? fail(error) : { ok: true };
+  },
+
+  /** Hashtags que empiezan con lo que se escribe. */
+  async searchHashtags(term: string, limit = 6): Promise<{ tag: string; posts_count: number }[]> {
+    if (!isSupabaseConfigured || !term.trim()) return [];
+    const { data, error } = await supabase.rpc('search_hashtags', { p_q: term, p_limit: limit });
+    return error || !data ? [] : (data as { tag: string; posts_count: number }[]).map((r) => ({ ...r, posts_count: Number(r.posts_count) }));
   },
 
   /** Etiquetas de moda de la semana. */

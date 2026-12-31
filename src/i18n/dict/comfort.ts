@@ -249,6 +249,9 @@ export const en: Record<string, string> = {
   'Solo la persona que publicó puede ver las estadísticas.': 'Only the person who posted can see the statistics.',
   'Publicada': 'Posted',
   'Las vistas cuentan personas distintas y son anónimas: no se muestra quién vio tu publicación.': 'Views count different people and are anonymous: who saw your post is never shown.',
+  'Buscar personas, #temas o publicaciones...': 'Search people, #topics or posts...',
+  'Búsquedas recientes': 'Recent searches',
+  'Borrar': 'Clear',
 };
 
 export const pt: Record<string, string> = {
@@ -501,4 +504,7 @@ export const pt: Record<string, string> = {
   'Solo la persona que publicó puede ver las estadísticas.': 'Somente quem publicou pode ver as estatísticas.',
   'Publicada': 'Publicada',
   'Las vistas cuentan personas distintas y son anónimas: no se muestra quién vio tu publicación.': 'As visualizações contam pessoas diferentes e são anônimas: não mostramos quem viu sua publicação.',
+  'Buscar personas, #temas o publicaciones...': 'Buscar pessoas, #temas ou publicações...',
+  'Búsquedas recientes': 'Buscas recentes',
+  'Borrar': 'Limpar',
 };
