@@ -2,7 +2,7 @@
 // ⚠️ Antes de abrir ZONE al público conviene que una persona con conocimientos legales los revise.
 export type LegalSection = { title: string; body: string };
 
-export const LAST_UPDATE = '16 de diciembre de 2026';
+export const LAST_UPDATE = '30 de diciembre de 2026';
 
 export const TERMS: LegalSection[] = [
   { title: '1. Qué es ZONE', body: 'ZONE es una red social para compartir fotos, videos y textos, seguir a otras personas y escribirles mensajes. Al crear una cuenta aceptas estas condiciones.' },
@@ -23,5 +23,6 @@ export const PRIVACY: LegalSection[] = [
   { title: '5. Dónde se guardan', body: 'Tus datos se guardan en Supabase, un servicio de bases de datos en la nube. Las comunicaciones van cifradas y el acceso está protegido con reglas de seguridad por usuario. No vendemos tus datos ni mostramos publicidad.' },
   { title: '6. Permisos del teléfono', body: 'ZONE pide acceso a tus fotos y videos para publicar, y al micrófono para grabar notas de voz. Solo se usan cuando tú lo eliges.' },
   { title: '7. Tus derechos', body: 'Puedes ver y editar tus datos en tu perfil, descargar tu información pidiéndola al correo de soporte y eliminar tu cuenta y todos tus datos desde Configuración.' },
-  { title: '8. Menores y cambios', body: 'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.' },
+  { title: '8. Asistente con inteligencia artificial', body: 'Si usas el asistente de ZONE o la ayuda para escribir, el texto que escribes allí se envía a un proveedor externo de inteligencia artificial (Groq) solo para generar la respuesta. No envíes datos privados. Tu cuenta tiene un límite diario de consultas. Las respuestas pueden contener errores. No enviamos tus mensajes privados ni tus publicaciones a la inteligencia artificial.' },
+  { title: '9. Menores y cambios', body: 'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.' },
 ];

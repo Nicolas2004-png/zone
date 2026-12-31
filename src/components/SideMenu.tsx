@@ -16,6 +16,7 @@ type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: string 
 
 const ITEMS: Item[] = [
   { icon: 'compass-outline', label: 'Explorar', href: '/explore' },
+  { icon: 'sparkles-outline', label: 'Asistente ZONE', href: '/assistant' },
   { icon: 'notifications-outline', label: 'Notificaciones', href: '/notifications' },
   { icon: 'settings-outline', label: 'Configuración', href: '/settings' },
   { icon: 'help-circle-outline', label: 'Ayuda y soporte', href: '/settings/help' },

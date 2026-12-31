@@ -35,6 +35,10 @@ export const en: Record<string, string> = {
   '8. Menores y cambios': '8. Minors and changes',
   'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.': 'ZONE is not intended for children under 13. If we change this policy, we\'ll let you know in the app. For any questions, write to the support email on the Help screen.',
   'Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.': 'This is an initial version of this text. It may change as ZONE grows; we will tell you about important changes.',
+  '30 de diciembre de 2026': 'December 30, 2026',
+  '8. Asistente con inteligencia artificial': '8. Artificial intelligence assistant',
+  '9. Menores y cambios': '9. Minors and changes',
+  'Si usas el asistente de ZONE o la ayuda para escribir, el texto que escribes allí se envía a un proveedor externo de inteligencia artificial (Groq) solo para generar la respuesta. No envíes datos privados. Tu cuenta tiene un límite diario de consultas. Las respuestas pueden contener errores. No enviamos tus mensajes privados ni tus publicaciones a la inteligencia artificial.': 'If you use the ZONE assistant or the writing help, the text you type there is sent to an external artificial intelligence provider (Groq) only to generate the answer. Do not send private data. Your account has a daily limit of requests. Answers may contain mistakes. We do not send your private messages or your posts to the artificial intelligence.',
 };
 export const pt: Record<string, string> = {
   'Última actualización: {date}': 'Última atualização: {date}',
@@ -72,4 +76,8 @@ export const pt: Record<string, string> = {
   '8. Menores y cambios': '8. Menores e alterações',
   'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.': 'O ZONE não é destinado a menores de 13 anos. Se alterarmos esta política, avisaremos no app. Para qualquer dúvida, escreva para o e-mail de suporte da tela de Ajuda.',
   'Esta es una versión inicial de este texto. Puede cambiar a medida que ZONE crece; te avisaremos de los cambios importantes.': 'Esta é uma versão inicial deste texto. Pode mudar à medida que o ZONE cresce; avisaremos sobre mudanças importantes.',
+  '30 de diciembre de 2026': '30 de dezembro de 2026',
+  '8. Asistente con inteligencia artificial': '8. Assistente com inteligência artificial',
+  '9. Menores y cambios': '9. Menores e alterações',
+  'Si usas el asistente de ZONE o la ayuda para escribir, el texto que escribes allí se envía a un proveedor externo de inteligencia artificial (Groq) solo para generar la respuesta. No envíes datos privados. Tu cuenta tiene un límite diario de consultas. Las respuestas pueden contener errores. No enviamos tus mensajes privados ni tus publicaciones a la inteligencia artificial.': 'Se você usar o assistente do ZONE ou a ajuda para escrever, o texto que escrever ali é enviado a um provedor externo de inteligência artificial (Groq) somente para gerar a resposta. Não envie dados privados. Sua conta tem um limite diário de consultas. As respostas podem conter erros. Não enviamos suas mensagens privadas nem suas publicações à inteligência artificial.',
 };

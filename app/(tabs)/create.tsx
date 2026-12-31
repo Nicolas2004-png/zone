@@ -12,8 +12,10 @@ import { Avatar, FormNotice, MentionSuggestions, Screen, ZButton, ZText } from '
 import { applyMention } from '@/utils/mentions';
 import { useAuth } from '@/context/AuthContext';
 import { postService } from '@/services/postService';
+import { aiService } from '@/services/aiService';
+import { ZAlert } from '@/components/ZAlert';
 import type { PostVisibility } from '@/types';
-import { colors, fonts, radius, spacing, onMedia } from '@/theme';
+import { colors, fonts, radius, spacing, onMedia, iconMuted } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
 
@@ -33,6 +35,7 @@ export default function CreateScreen() {
   const [video, setVideo] = useState<VideoPick>();
   const [allowComments, setAllowComments] = useState(true);
   const [saveCopy, setSaveCopy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const [pollMode, setPollMode] = useState(false);
   const [pollOptions, setPollOptions] = useState(['', '']);
   const [pollDays, setPollDays] = useState<1 | 3 | 7>(3);
@@ -40,6 +43,22 @@ export default function CreateScreen() {
   const [editLocation, setEditLocation] = useState(false);
   const [chooseMedia, setChooseMedia] = useState(false);
   const { user, profile } = useAuth();
+
+  const askAi = async (mode: 'improve' | 'hashtags') => {
+    if (aiBusy || text.trim().length < 8) return;
+    setAiBusy(true);
+    const r = await aiService.ask(mode, [{ role: 'user', content: text.trim() }]);
+    setAiBusy(false);
+    if (!r.ok) return ZAlert.alert(t('Asistente ZONE'), r.error);
+    if (mode === 'hashtags') {
+      setText((cur) => `${cur.trimEnd()}\n\n${r.text}`.slice(0, MAX_LENGTH));
+      return;
+    }
+    ZAlert.alert(t('Texto mejorado'), r.text, [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Usar este texto'), onPress: () => setText(r.text.slice(0, MAX_LENGTH)) },
+    ]);
+  };
 
   const filledOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
   const canPublish = pollMode
@@ -146,6 +165,18 @@ export default function CreateScreen() {
           textAlignVertical="top"
         />
         <MentionSuggestions text={text} onPick={(u) => setText((cur) => applyMention(cur, u))} />
+        {text.trim().length >= 8 && !pollMode && (
+          <View style={styles.aiRow}>
+            <Pressable style={styles.aiBtn} onPress={() => void askAi('improve')} disabled={aiBusy} accessibilityRole="button">
+              <Ionicons name="sparkles-outline" size={16} color={iconMuted} />
+              <ZText variant="caption">{aiBusy ? t('Pensando...') : t('Mejorar texto')}</ZText>
+            </Pressable>
+            <Pressable style={styles.aiBtn} onPress={() => void askAi('hashtags')} disabled={aiBusy} accessibilityRole="button">
+              <Ionicons name="pricetag-outline" size={16} color={iconMuted} />
+              <ZText variant="caption">{t('Sugerir temas')}</ZText>
+            </Pressable>
+          </View>
+        )}
         <ZText variant="small" color="textMuted" style={styles.counter}>
           {text.length}/{MAX_LENGTH}
         </ZText>
@@ -339,6 +370,8 @@ const styles = StyleSheet.create({
   tileSmall: { flex: 1, height: 106 },
   tileLabel: { marginTop: spacing.sm },
   plus: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  aiRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  aiBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, height: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
   poll: { marginTop: spacing.lg, gap: spacing.sm },
   pollInput: {
     backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.divider,
