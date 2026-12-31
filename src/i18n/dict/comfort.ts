@@ -271,6 +271,7 @@ export const en: Record<string, string> = {
   'Mejorar texto': 'Improve text',
   'Sugerir temas': 'Suggest topics',
   'Ideas y ayuda para escribir con IA': 'Ideas and writing help with AI',
+  'código': 'code',
 };
 
 export const pt: Record<string, string> = {
@@ -545,4 +546,5 @@ export const pt: Record<string, string> = {
   'Mejorar texto': 'Melhorar texto',
   'Sugerir temas': 'Sugerir temas',
   'Ideas y ayuda para escribir con IA': 'Ideias e ajuda para escrever com IA',
+  'código': 'código',
 };

@@ -16,16 +16,22 @@ export const aiService = {
 
     // La respuesta de error del servidor trae un código en el cuerpo.
     let code = (data as { error?: string } | null)?.error;
+    let status: number | undefined;
     try {
       const ctx = (error as { context?: Response } | null)?.context;
-      if (!code && ctx) code = ((await ctx.json()) as { error?: string }).error;
+      if (ctx) {
+        const body = (await ctx.json()) as { error?: string; status?: number };
+        code = code ?? body.error;
+        status = body.status;
+      }
     } catch {
       // sin cuerpo legible
     }
     if (code === 'limit') return { ok: false, error: tr('Llegaste al límite de consultas de hoy. Vuelve mañana.') };
     if (code === 'not_configured') return { ok: false, error: tr('El asistente todavía no está activado.') };
     if (code === 'busy') return { ok: false, error: tr('El asistente está muy ocupado. Inténtalo en un momento.') };
-    return { ok: false, error: tr('El asistente no pudo responder. Inténtalo de nuevo.') };
+    const hint = status !== undefined ? ` (${tr('código')} ${status})` : '';
+    return { ok: false, error: tr('El asistente no pudo responder. Inténtalo de nuevo.') + hint };
   },
 
   /** Consultas que te quedan hoy. */

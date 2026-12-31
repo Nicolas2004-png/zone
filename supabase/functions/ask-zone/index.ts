@@ -83,7 +83,9 @@ Deno.serve(async (req) => {
     clearTimeout(timer);
     if (!res.ok) {
       await refund();
-      return json({ error: res.status === 429 ? 'busy' : 'provider' }, 502);
+      const detail = (await res.text().catch(() => '')).slice(0, 300);
+      console.error('proveedor de IA respondió', res.status, detail);
+      return json({ error: res.status === 429 ? 'busy' : 'provider', status: res.status, detail }, 502);
     }
     const data = await res.json();
     const text = String(data?.choices?.[0]?.message?.content ?? '').trim();
@@ -92,8 +94,9 @@ Deno.serve(async (req) => {
       return json({ error: 'empty' }, 502);
     }
     return json({ text, remaining: left });
-  } catch {
+  } catch (e) {
     await refund();
-    return json({ error: 'provider' }, 502);
+    console.error('fallo al llamar al proveedor de IA', e);
+    return json({ error: 'provider', status: 0, detail: String(e).slice(0, 200) }, 502);
   }
 });
