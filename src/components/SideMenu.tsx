@@ -16,12 +16,46 @@ type Item = { icon: keyof typeof Ionicons.glyphMap; label: string; href: string 
 
 const ITEMS: Item[] = [
   { icon: 'compass-outline', label: 'Explorar', href: '/explore' },
-  { icon: 'sparkles-outline', label: 'Asistente ZONE', href: '/assistant' },
   { icon: 'notifications-outline', label: 'Notificaciones', href: '/notifications' },
   { icon: 'settings-outline', label: 'Configuración', href: '/settings' },
   { icon: 'help-circle-outline', label: 'Ayuda y soporte', href: '/settings/help' },
   { icon: 'information-circle-outline', label: 'Acerca de ZONE', href: '/settings/about' },
 ];
+
+/** Tarjeta destacada del asistente: la estrella late suavemente y el borde "respira" (se quieta con "reducir movimiento"). */
+function AssistantCard({ onPress, still }: { onPress: () => void; still: boolean }) {
+  const t = useT();
+  const p = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(p, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(p, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [still, p]);
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.ai}>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.aiGlow, { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.7] }) }]}
+      />
+      <Animated.View style={[styles.aiIcon, { transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }] }]}>
+        <Ionicons name="sparkles" size={20} color={colors.onAccent} />
+      </Animated.View>
+      <View style={styles.aiText}>
+        <ZText variant="bodyStrong">{t('Asistente ZONE')}</ZText>
+        <ZText variant="caption" color="textSecondary">
+          {t('Ideas y ayuda para escribir con IA')}
+        </ZText>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+    </Pressable>
+  );
+}
 
 const WIDTH = Math.min(310, Dimensions.get('window').width * 0.82);
 
@@ -79,6 +113,8 @@ export function SideMenu({ visible, onClose }: { visible: boolean; onClose: () =
             </View>
           </Pressable>
 
+          <AssistantCard onPress={() => go('/assistant')} still={settings.reduce_motion} />
+
           <View style={styles.list}>
             {ITEMS.map((i) => (
               <Pressable key={i.href} style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.surface }]} onPress={() => go(i.href)} accessibilityRole="button">
@@ -111,7 +147,21 @@ const styles = StyleSheet.create({
   },
   me: { flexDirection: 'row', alignItems: 'center', paddingBottom: spacing.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
   meText: { marginLeft: spacing.md, flex: 1 },
-  list: { flex: 1, marginTop: spacing.lg },
+  ai: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  aiGlow: { position: 'absolute', top: -3, left: -3, right: -3, bottom: -3, borderRadius: radius.lg + 3, borderWidth: 3, borderColor: colors.accent },
+  aiIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  aiText: { flex: 1 },
+  list: { flex: 1, marginTop: spacing.md },
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: spacing.md, borderRadius: radius.md },
   itemText: { marginLeft: spacing.lg, fontFamily: fonts.medium },
   version: { textAlign: 'center', letterSpacing: 2 },
