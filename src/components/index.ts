@@ -49,3 +49,4 @@ export * from './PollView';
 export * from './SavedCollections';
 export * from './MentionSuggestions';
 export * from './ImageViewer';
+export * from './KeyboardSafeView';

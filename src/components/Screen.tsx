@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme';
+import { KeyboardSafeView } from './KeyboardSafeView';
 
 type Props = {
   children: ReactNode;
@@ -33,9 +34,9 @@ export function Screen({ children, scroll, keyboard, padded = true, edges = ['to
   return (
     <SafeAreaView style={styles.root} edges={edges}>
       {keyboard ? (
-        <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <KeyboardSafeView style={styles.flex}>
           {body}
-        </KeyboardAvoidingView>
+        </KeyboardSafeView>
       ) : (
         body
       )}

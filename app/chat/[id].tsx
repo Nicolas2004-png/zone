@@ -1,6 +1,6 @@
 // Conversación (directa o de grupo): mensajes en tiempo real, "leído", "escribiendo…" y borrar mensajes propios.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -16,6 +16,7 @@ import type { Message, MessageStatus } from '@/types';
 import { colors, spacing } from '@/theme';
 import { formatDayLabel, formatPresence, liveOnline } from '@/utils/format';
 import { ZAlert } from '@/components/ZAlert';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 type Row = { kind: 'message'; message: Message } | { kind: 'day'; key: string; label: string };
 
@@ -387,7 +388,7 @@ export default function ChatScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {header}
-      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      <KeyboardSafeView style={styles.flex}>
         {rows.length === 0 ? (
           // Sin mensajes: se muestra fuera de la lista (la lista está invertida y voltearía el texto)
           <View style={styles.emptyWrap}>
@@ -451,7 +452,7 @@ export default function ChatScreen() {
             <ZButton title={t('Volver')} variant="outline" onPress={() => router.back()} />
           </View>
         )}
-      </KeyboardAvoidingView>
+      </KeyboardSafeView>
       {viewer && viewer.kind === 'image' && <ImageViewer visible uri={viewer.uri} onClose={() => setViewer(null)} />}
       {viewer && viewer.kind !== 'image' && <MediaViewer visible kind={viewer.kind} uri={viewer.uri} onClose={() => setViewer(null)} />}
     </SafeAreaView>

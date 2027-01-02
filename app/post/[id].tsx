@@ -1,6 +1,6 @@
 // Publicación completa con sus comentarios.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ import { postEvents } from '@/utils/postEvents';
 import { sharePost } from '@/utils/shareZone';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 type CommentItem = Comment & { author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'photo_url' | 'is_verified'> };
 
@@ -211,7 +212,7 @@ export default function PostScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <Header title={t('Publicación')} />
-      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      <KeyboardSafeView style={styles.flex}>
         <FlatList
           data={comments}
           keyExtractor={(c) => c.id}
@@ -280,7 +281,7 @@ export default function PostScreen() {
           </View>
           </>
         )}
-      </KeyboardAvoidingView>
+      </KeyboardSafeView>
     </SafeAreaView>
   );
 }

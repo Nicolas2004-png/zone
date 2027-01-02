@@ -1,7 +1,7 @@
 // Visor de Momentos Únicos: pantalla completa, barras de progreso, toque para avanzar o retroceder,
 // reacciones rápidas y respuesta por mensaje. Quien lo publicó ve quién lo vio.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, FlatList, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -17,6 +17,7 @@ import { profileService } from '@/services/profileService';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing, onMedia } from '@/theme';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 type AuthorInfo = { username: string; display_name: string; photo_url: string | null };
 
@@ -176,7 +177,7 @@ export default function MomentViewerScreen() {
   const name = author?.display_name || author?.username || '';
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior="padding">
+    <KeyboardSafeView style={styles.root}>
       {/* Contenido */}
       <View style={StyleSheet.absoluteFill}>
         {current.kind === 'text' ? (
@@ -312,7 +313,7 @@ export default function MomentViewerScreen() {
           />
         </View>
       </Modal>
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   );
 }
 

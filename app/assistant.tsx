@@ -1,12 +1,13 @@
 // Asistente de ZONE (IA gratuita): un chat sencillo para ideas, textos y dudas. La conversación no se guarda.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Header, Screen, ZText } from '@/components';
 import { aiService, type AiMessage } from '@/services/aiService';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { scaleText } from '@/theme/textScale';
+import { KeyboardSafeView } from '@/components/KeyboardSafeView';
 
 const IDEAS = ['Dame ideas para publicar hoy', 'Ayúdame a escribir mi biografía', 'Escribe una frase para una foto de atardecer'];
 
@@ -46,7 +47,7 @@ export default function AssistantScreen() {
   return (
     <Screen padded={false}>
       <Header title={t('Asistente ZONE')} />
-      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      <KeyboardSafeView style={styles.flex}>
         <FlatList
           ref={list}
           data={messages}
@@ -122,7 +123,7 @@ export default function AssistantScreen() {
             <Ionicons name="arrow-up" size={20} color={colors.onAccent} />
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafeView>
     </Screen>
   );
 }

@@ -1,6 +1,6 @@
 // Fila de colecciones dentro de "Guardados": Todos, tus carpetas y "+ Nueva".
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Collection } from '@/types';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -8,6 +8,7 @@ import { useT } from '@/i18n/useT';
 import { Chip } from './Chip';
 import { ZButton } from './ZButton';
 import { ZText } from './ZText';
+import { KeyboardSafeView } from './KeyboardSafeView';
 
 type Props = {
   collections: Collection[];
@@ -56,7 +57,7 @@ export function SavedCollections({ collections, active, onSelect, onCreate, onLo
       </ScrollView>
 
       <Modal transparent visible={adding} animationType="fade" statusBarTranslucent onRequestClose={() => setAdding(false)}>
-        <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+        <KeyboardSafeView style={styles.backdrop}>
           <View style={styles.card}>
             <ZText variant="heading" center>
               {t('Nueva colección')}
@@ -83,7 +84,7 @@ export function SavedCollections({ collections, active, onSelect, onCreate, onLo
             <ZButton title={t('Crear')} onPress={save} loading={busy} disabled={!name.trim()} />
             <ZButton title={t('Cancelar')} variant="ghost" onPress={() => setAdding(false)} />
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardSafeView>
       </Modal>
     </>
   );
