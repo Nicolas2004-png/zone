@@ -10,12 +10,17 @@ import { COMFORT_CATEGORIES } from '@/constants/comfort';
 import { challengeService, type AdminChallenge } from '@/services/challengeService';
 import { isActive } from '@/utils/challenge';
 import { REPORT_REASONS } from '@/services/reportService';
-import { moderationService, type AdminFeedback, type AdminReport, type AdminVerification } from '@/services/moderationService';
+import { moderationService, type AdminFeedback, type AdminUsage, type AdminReport, type AdminVerification } from '@/services/moderationService';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
 
-type Tab = 'reports' | 'verifications' | 'challenges' | 'feedback';
+type Tab = 'reports' | 'verifications' | 'challenges' | 'feedback' | 'usage';
+
+// Límites del plan gratuito de Supabase (pueden cambiar: revísalos en su panel).
+const DB_LIMIT = 500 * 1024 * 1024;
+const STORAGE_LIMIT = 1024 * 1024 * 1024;
+const mb = (b: number) => (b >= 1024 * 1024 * 1024 ? `${(b / 1024 / 1024 / 1024).toFixed(2)} GB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 const TYPE_LABEL: Record<string, string> = {
   post: 'Publicación', comment: 'Comentario', message: 'Mensaje', user: 'Usuario', conversation: 'Conversación',
 };
@@ -27,6 +32,7 @@ export default function ModerationScreen() {
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [verifs, setVerifs] = useState<AdminVerification[]>([]);
   const [notes, setNotes] = useState<AdminFeedback[]>([]);
+  const [usage, setUsage] = useState<AdminUsage>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
   const [challenges, setChallenges] = useState<AdminChallenge[]>([]);
@@ -41,6 +47,7 @@ export default function ModerationScreen() {
     setError(undefined);
     const [r, v, c, f] = await Promise.all([moderationService.reports(), moderationService.verifications(), challengeService.adminList(), moderationService.feedback()]);
     if (f.ok) setNotes(f.data);
+    void moderationService.usage().then((u) => u.ok && setUsage(u.data));
     if (c.ok) setChallenges(c.data);
     if (r.ok) setReports(r.data);
     else setError(r.error);
@@ -136,6 +143,7 @@ export default function ModerationScreen() {
           { key: 'verifications' as Tab, label: `${t('Verificaciones')} (${verifs.length})` },
           { key: 'feedback' as Tab, label: `${t('Comentarios')} (${notes.length})` },
           { key: 'challenges' as Tab, label: t('Retos') },
+          { key: 'usage' as Tab, label: t('Uso') },
         ]}
         active={tab}
         onChange={setTab}
@@ -186,6 +194,44 @@ export default function ModerationScreen() {
               </View>
             );
           }}
+        />
+      ) : tab === 'usage' ? (
+        <FlatList
+          data={usage ? [usage] : []}
+          keyExtractor={() => 'usage'}
+          contentContainerStyle={styles.list}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={colors.text} />}
+          ListEmptyComponent={<ActivityIndicator color={colors.text} style={styles.loader} />}
+          renderItem={({ item: u }) => (
+            <View style={styles.list}>
+              {[
+                { label: 'Base de datos', used: u.db_bytes, limit: DB_LIMIT },
+                { label: 'Fotos, videos y audios', used: u.storage_bytes, limit: STORAGE_LIMIT },
+              ].map((x) => {
+                const pct = Math.min(100, (x.used / x.limit) * 100);
+                const warn = pct >= 80;
+                return (
+                  <View key={x.label} style={styles.card}>
+                    <View style={styles.row}>
+                      <ZText variant="bodyStrong">{t(x.label)}</ZText>
+                      <ZText variant="caption" color={warn ? 'danger' : 'textSecondary'}>{mb(x.used)} / {mb(x.limit)}</ZText>
+                    </View>
+                    <View style={styles.usageTrack}>
+                      <View style={[styles.usageFill, { width: `${pct}%`, backgroundColor: warn ? colors.danger : colors.accent }]} />
+                    </View>
+                    {warn && <ZText variant="caption" color="danger" style={styles.gap}>{t('Te acercas al límite gratis de Supabase.')}</ZText>}
+                  </View>
+                );
+              })}
+              <View style={styles.card}>
+                <ZText color="textSecondary">{t('Personas')}: {u.users_count}</ZText>
+                <ZText color="textSecondary">{t('Publicaciones')}: {u.posts_count}</ZText>
+                <ZText color="textSecondary">{t('Mensajes')}: {u.messages_count}</ZText>
+                <ZText color="textSecondary">{t('Archivos')}: {u.storage_files}</ZText>
+              </View>
+              <ZText variant="caption" color="textMuted">{t('Los límites son los del plan gratuito y pueden cambiar. El tráfico de descarga (5 GB al mes) solo se ve en el panel de Supabase.')}</ZText>
+            </View>
+          )}
         />
       ) : tab === 'feedback' ? (
         <FlatList
@@ -289,6 +335,8 @@ export default function ModerationScreen() {
 }
 
 const styles = StyleSheet.create({
+  usageTrack: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceElevated, overflow: 'hidden', marginTop: spacing.sm },
+  usageFill: { height: 8, borderRadius: 4 },
   pad: { paddingHorizontal: spacing.lg },
   list: { padding: spacing.lg, gap: spacing.md },
   loader: { marginTop: spacing.xl },

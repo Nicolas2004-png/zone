@@ -56,6 +56,7 @@ function comfortFields(comfort?: ComfortInput) {
 function fail(error: { message?: string } | null): ActionResult {
   const raw = error?.message ?? '';
   if (/fetch|network/i.test(raw)) return { ok: false, error: tr('Sin conexión. Revisa tu internet e inténtalo de nuevo.') };
+  if (/zone_rate_limit/.test(raw)) return { ok: false, error: tr('Vas muy rápido. Espera un momento e inténtalo de nuevo.') };
   if (/zone_challenge_closed/.test(raw)) return { ok: false, error: tr('Este reto ya terminó.') };
   if (/zone_challenge_category/.test(raw)) return { ok: false, error: tr('Este reto pide otra categoría.') };
   if (/zone_poll_closed/.test(raw)) return { ok: false, error: tr('Esta encuesta ya terminó.') };
@@ -63,7 +64,7 @@ function fail(error: { message?: string } | null): ActionResult {
   if (/zone_poll_(options|duplicates)/.test(raw)) return { ok: false, error: tr('Escribe de 2 a 4 opciones distintas.') };
   if (/zone_poll_option_long/.test(raw)) return { ok: false, error: tr('Cada opción puede tener hasta 40 letras.') };
   if (/zone_collections_limit/.test(raw)) return { ok: false, error: tr('Ya tienes 20 colecciones, el máximo.') };
-  if (/duplicate key|unique/i.test(raw)) return { ok: false, error: tr('Ya tienes una colección con ese nombre.') };
+  if (/collections_user_name_idx/.test(raw)) return { ok: false, error: tr('Ya tienes una colección con ese nombre.') };
   if (/zone_poll_question/.test(raw)) return { ok: false, error: tr('Escribe la pregunta de la encuesta.') };
   if (/row-level security|permission denied/i.test(raw)) return { ok: false, error: tr('No tienes permiso para hacer esto.') };
   return { ok: false, error: tr('Ocurrió un error inesperado. Inténtalo de nuevo.') };

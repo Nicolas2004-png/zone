@@ -50,3 +50,4 @@ export * from './SavedCollections';
 export * from './MentionSuggestions';
 export * from './ImageViewer';
 export * from './KeyboardSafeView';
+export * from './SuggestedFollows';

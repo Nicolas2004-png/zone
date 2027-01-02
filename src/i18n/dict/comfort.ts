@@ -278,6 +278,16 @@ export const en: Record<string, string> = {
   'Sin comentarios nuevos': 'No new feedback',
   'Los mensajes de "Reportar un problema" aparecerán aquí.': 'Messages from "Report a problem" will appear here.',
   'Listo': 'Done',
+  'Personas para seguir': 'People to follow',
+  'Sigue a alguien para llenar tu inicio.': 'Follow someone to fill your home.',
+  'Vas muy rápido. Espera un momento e inténtalo de nuevo.': 'You are going too fast. Wait a moment and try again.',
+  'Vas demasiado rápido. Espera un momento e inténtalo de nuevo.': 'You are going too fast. Wait a moment and try again.',
+  'Uso': 'Usage',
+  'Base de datos': 'Database',
+  'Fotos, videos y audios': 'Photos, videos and audio',
+  'Te acercas al límite gratis de Supabase.': 'You are close to the free Supabase limit.',
+  'Archivos': 'Files',
+  'Los límites son los del plan gratuito y pueden cambiar. El tráfico de descarga (5 GB al mes) solo se ve en el panel de Supabase.': 'The limits are those of the free plan and may change. Download traffic (5 GB per month) is only visible in the Supabase dashboard.',
 };
 
 export const pt: Record<string, string> = {
@@ -559,4 +569,14 @@ export const pt: Record<string, string> = {
   'Sin comentarios nuevos': 'Sem comentários novos',
   'Los mensajes de "Reportar un problema" aparecerán aquí.': 'As mensagens de "Informar um problema" aparecerão aqui.',
   'Listo': 'Pronto',
+  'Personas para seguir': 'Pessoas para seguir',
+  'Sigue a alguien para llenar tu inicio.': 'Siga alguém para encher seu início.',
+  'Vas muy rápido. Espera un momento e inténtalo de nuevo.': 'Você está indo rápido demais. Aguarde um momento e tente novamente.',
+  'Vas demasiado rápido. Espera un momento e inténtalo de nuevo.': 'Você está indo rápido demais. Aguarde um momento e tente novamente.',
+  'Uso': 'Uso',
+  'Base de datos': 'Banco de dados',
+  'Fotos, videos y audios': 'Fotos, vídeos e áudios',
+  'Te acercas al límite gratis de Supabase.': 'Você está perto do limite gratuito do Supabase.',
+  'Archivos': 'Arquivos',
+  'Los límites son los del plan gratuito y pueden cambiar. El tráfico de descarga (5 GB al mes) solo se ve en el panel de Supabase.': 'Os limites são os do plano gratuito e podem mudar. O tráfego de download (5 GB por mês) só aparece no painel do Supabase.',
 };

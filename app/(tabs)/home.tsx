@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, ZButton, ZoneLogo, ZText } from '@/components';
+import { Avatar, ChallengeBanner, EmptyState, MomentsRow, FormNotice, IconButton, PostCard, Screen, SegmentedTabs, SideMenu, SuggestedFollows, ZButton, ZoneLogo, ZText } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useFeed } from '@/hooks/useFeed';
 import { useMoments } from '@/hooks/useMoments';
@@ -126,6 +126,7 @@ export default function HomeScreen() {
           <View>
             <MomentsRow mine={moments.mine} others={moments.others} myPhoto={profile?.photo_url} myId={user?.id} />
             {challenge && <ChallengeBanner challenge={challenge} />}
+            {!!user && !!profile && <SuggestedFollows myId={user.id} followingCount={profile.following_count} />}
             <Pressable style={styles.composer} onPress={() => router.push('/create')} accessibilityRole="button">
               <Avatar uri={profile?.photo_url} size={36} />
               <ZText color="textSecondary" style={styles.composerText}>

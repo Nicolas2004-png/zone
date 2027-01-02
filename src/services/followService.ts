@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   zone_not_found: 'Este usuario ya no está disponible.',
   zone_blocked: 'No puedes interactuar con este usuario.',
   zone_no_request: 'Esta solicitud ya no existe.',
+  zone_rate_limit: 'Vas muy rápido. Espera un momento e inténtalo de nuevo.',
 };
 
 function message(error: { message?: string } | null): string {

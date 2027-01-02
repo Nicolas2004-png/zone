@@ -36,6 +36,7 @@ const ERRORS: Record<string, string> = {
   zone_group_not_connected: 'Solo puedes añadir a personas que sigues o que te siguen.',
   zone_group_too_large: 'Un grupo admite como máximo 50 personas.',
   zone_forbidden: 'No tienes permiso para hacer esto.',
+  zone_rate_limit: 'Vas muy rápido. Espera un momento e inténtalo de nuevo.',
   zone_target_is_admin: 'Primero quítale el rol de administrador.',
   zone_use_leave: 'Para irte del grupo usa «Salir del grupo».',
   zone_invalid_media: 'El archivo no es válido.',
