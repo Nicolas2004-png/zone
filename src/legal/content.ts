@@ -6,7 +6,7 @@ export const LAST_UPDATE = '30 de diciembre de 2026';
 
 export const TERMS: LegalSection[] = [
   { title: '1. Qué es ZONE', body: 'ZONE es una red social para compartir fotos, videos y textos, seguir a otras personas y escribirles mensajes. Al crear una cuenta aceptas estas condiciones.' },
-  { title: '2. Tu cuenta', body: 'Debes tener al menos 13 años (o la edad mínima que exija tu país). Eres responsable de la contraseña de tu cuenta y de lo que ocurra con ella. Da datos verdaderos y no te hagas pasar por otra persona.' },
+  { title: '2. Tu cuenta', body: 'Debes tener al menos 17 años (o la edad mínima que exija tu país). Eres responsable de la contraseña de tu cuenta y de lo que ocurra con ella. Da datos verdaderos y no te hagas pasar por otra persona.' },
   { title: '3. Tu contenido', body: 'Lo que publicas es tuyo. Nos das permiso para mostrarlo dentro de ZONE según la privacidad que elijas (público o solo seguidores). Solo publica contenido que tengas derecho a compartir.' },
   { title: '4. Normas de convivencia', body: 'No se permite el acoso, el discurso de odio, la violencia, el contenido sexual explícito, las estafas, el spam ni la suplantación de identidad. No publiques datos privados de otras personas sin su permiso.' },
   { title: '5. Reportes y bloqueos', body: 'Puedes reportar publicaciones, personas y conversaciones, y bloquear a quien te moleste. Podemos retirar contenido o suspender cuentas que incumplan estas normas.' },
@@ -24,5 +24,5 @@ export const PRIVACY: LegalSection[] = [
   { title: '6. Permisos del teléfono', body: 'ZONE pide acceso a tus fotos y videos para publicar, y al micrófono para grabar notas de voz. Solo se usan cuando tú lo eliges.' },
   { title: '7. Tus derechos', body: 'Puedes ver y editar tus datos en tu perfil, descargar tu información pidiéndola al correo de soporte y eliminar tu cuenta y todos tus datos desde Configuración.' },
   { title: '8. Asistente con inteligencia artificial', body: 'Si usas el asistente de ZONE o la ayuda para escribir, el texto que escribes allí se envía a un proveedor externo de inteligencia artificial solo para generar la respuesta. No envíes datos privados. Tu cuenta tiene un límite diario de consultas. Las respuestas pueden contener errores. No enviamos tus mensajes privados ni tus publicaciones a la inteligencia artificial.' },
-  { title: '9. Menores y cambios', body: 'ZONE no está dirigida a menores de 13 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.' },
+  { title: '9. Menores y cambios', body: 'ZONE no está dirigida a menores de 17 años. Si cambiamos esta política, te avisaremos en la app. Para cualquier duda, escribe al correo de soporte de la pantalla de Ayuda.' },
 ];

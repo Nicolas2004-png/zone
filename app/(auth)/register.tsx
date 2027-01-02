@@ -153,7 +153,7 @@ export default function RegisterScreen() {
         }}
         error={!!errors.terms}
       >
-        {t('Tengo 13 años o más y acepto las')}{' '}
+        {t('Tengo 17 años o más y acepto las')}{' '}
         <ZText variant="caption" color="accent" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/terms')}>
           {t('Condiciones de uso')}
         </ZText>{' '}
