@@ -1,7 +1,10 @@
-// Reportar un problema de la app. FASE 11: se guarda en la tabla reports para revisión.
+// Reportar un problema o enviar un comentario: llega a la bandeja "Comentarios" del panel de moderación.
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Chip, FormNotice, Header, Screen, ZButton, ZText } from '@/components';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { sendFeedback } from '@/services/reportService';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useT } from '@/i18n/useT';
 import { scaleText } from '@/theme/textScale';
@@ -15,12 +18,20 @@ export default function ReportProblemScreen() {
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
-  const send = () => {
+  const send = async () => {
     if (!category) return setError(t('Elige una categoría'));
     if (text.trim().length < 10) return setError(t('Describe el problema (mínimo 10 caracteres)'));
     setError(undefined);
-    setNotice(t('El envío de reportes se activa en la Fase 11.'));
+    setBusy(true);
+    const r = await sendFeedback(category, text.trim(), Constants.expoConfig?.version ?? '');
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    setNotice(t('¡Gracias! Recibimos tu mensaje y lo revisaremos.'));
+    setText('');
+    setCategory(undefined);
+    setTimeout(() => router.back(), 1600);
   };
 
   return (
@@ -61,7 +72,7 @@ export default function ReportProblemScreen() {
 
       {!!error && <FormNotice tone="error" message={error} />}
       {!!notice && <FormNotice message={notice} />}
-      <ZButton title={t('Enviar reporte')} onPress={send} style={styles.button} />
+      <ZButton title={t('Enviar reporte')} onPress={() => void send()} loading={busy} style={styles.button} />
     </Screen>
   );
 }

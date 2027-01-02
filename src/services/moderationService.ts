@@ -21,6 +21,17 @@ export type AdminReport = {
   still_exists: boolean;
 };
 
+export type AdminFeedback = {
+  id: string;
+  user_id: string;
+  username: string;
+  display_name: string;
+  category: string;
+  message: string;
+  app_version: string | null;
+  created_at: string;
+};
+
 export type AdminVerification = {
   id: string;
   user_id: string;
@@ -66,6 +77,17 @@ export const moderationService = {
 
   async resolve(id: string, action: 'dismiss' | 'remove', note?: string): Promise<Result<null>> {
     const { error } = await supabase.rpc('admin_resolve_report', { p_id: id, p_action: action, p_note: note ?? null });
+    return error ? fail(error) : { ok: true, data: null };
+  },
+
+  async feedback(): Promise<Result<AdminFeedback[]>> {
+    if (!isSupabaseConfigured) return fail(null);
+    const { data, error } = await supabase.rpc('admin_feedback');
+    return error ? fail(error) : { ok: true, data: (data ?? []) as AdminFeedback[] };
+  },
+
+  async resolveFeedback(id: string): Promise<Result<null>> {
+    const { error } = await supabase.rpc('admin_resolve_feedback', { p_id: id });
     return error ? fail(error) : { ok: true, data: null };
   },
 

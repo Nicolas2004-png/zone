@@ -272,6 +272,12 @@ export const en: Record<string, string> = {
   'Sugerir temas': 'Suggest topics',
   'Ideas y ayuda para escribir con IA': 'Ideas and writing help with AI',
   'código': 'code',
+  'Ya enviaste 5 mensajes hoy. Inténtalo mañana.': 'You already sent 5 messages today. Try again tomorrow.',
+  'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.': 'Could not send. Check your connection and try again.',
+  '¡Gracias! Recibimos tu mensaje y lo revisaremos.': 'Thanks! We got your message and will review it.',
+  'Sin comentarios nuevos': 'No new feedback',
+  'Los mensajes de "Reportar un problema" aparecerán aquí.': 'Messages from "Report a problem" will appear here.',
+  'Listo': 'Done',
 };
 
 export const pt: Record<string, string> = {
@@ -547,4 +553,10 @@ export const pt: Record<string, string> = {
   'Sugerir temas': 'Sugerir temas',
   'Ideas y ayuda para escribir con IA': 'Ideias e ajuda para escrever com IA',
   'código': 'código',
+  'Ya enviaste 5 mensajes hoy. Inténtalo mañana.': 'Você já enviou 5 mensagens hoje. Tente amanhã.',
+  'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.': 'Não foi possível enviar. Verifique sua conexão e tente novamente.',
+  '¡Gracias! Recibimos tu mensaje y lo revisaremos.': 'Obrigado! Recebemos sua mensagem e vamos analisá-la.',
+  'Sin comentarios nuevos': 'Sem comentários novos',
+  'Los mensajes de "Reportar un problema" aparecerán aquí.': 'As mensagens de "Informar um problema" aparecerão aqui.',
+  'Listo': 'Pronto',
 };

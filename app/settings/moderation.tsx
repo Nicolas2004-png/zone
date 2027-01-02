@@ -10,12 +10,12 @@ import { COMFORT_CATEGORIES } from '@/constants/comfort';
 import { challengeService, type AdminChallenge } from '@/services/challengeService';
 import { isActive } from '@/utils/challenge';
 import { REPORT_REASONS } from '@/services/reportService';
-import { moderationService, type AdminReport, type AdminVerification } from '@/services/moderationService';
+import { moderationService, type AdminFeedback, type AdminReport, type AdminVerification } from '@/services/moderationService';
 import { timeAgo } from '@/utils/format';
 import { useT } from '@/i18n/useT';
 import { colors, fonts, radius, spacing } from '@/theme';
 
-type Tab = 'reports' | 'verifications' | 'challenges';
+type Tab = 'reports' | 'verifications' | 'challenges' | 'feedback';
 const TYPE_LABEL: Record<string, string> = {
   post: 'Publicación', comment: 'Comentario', message: 'Mensaje', user: 'Usuario', conversation: 'Conversación',
 };
@@ -26,6 +26,7 @@ export default function ModerationScreen() {
   const [tab, setTab] = useState<Tab>('reports');
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [verifs, setVerifs] = useState<AdminVerification[]>([]);
+  const [notes, setNotes] = useState<AdminFeedback[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
   const [challenges, setChallenges] = useState<AdminChallenge[]>([]);
@@ -38,7 +39,8 @@ export default function ModerationScreen() {
 
   const load = useCallback(async () => {
     setError(undefined);
-    const [r, v, c] = await Promise.all([moderationService.reports(), moderationService.verifications(), challengeService.adminList()]);
+    const [r, v, c, f] = await Promise.all([moderationService.reports(), moderationService.verifications(), challengeService.adminList(), moderationService.feedback()]);
+    if (f.ok) setNotes(f.data);
     if (c.ok) setChallenges(c.data);
     if (r.ok) setReports(r.data);
     else setError(r.error);
@@ -132,6 +134,7 @@ export default function ModerationScreen() {
         tabs={[
           { key: 'reports' as Tab, label: `${t('Reportes')} (${reports.length})` },
           { key: 'verifications' as Tab, label: `${t('Verificaciones')} (${verifs.length})` },
+          { key: 'feedback' as Tab, label: `${t('Comentarios')} (${notes.length})` },
           { key: 'challenges' as Tab, label: t('Retos') },
         ]}
         active={tab}
@@ -183,6 +186,38 @@ export default function ModerationScreen() {
               </View>
             );
           }}
+        />
+      ) : tab === 'feedback' ? (
+        <FlatList
+          data={notes}
+          keyExtractor={(n) => n.id}
+          contentContainerStyle={styles.list}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={colors.text} />}
+          ListEmptyComponent={loading ? <ActivityIndicator color={colors.text} style={styles.loader} /> : <EmptyState icon="chatbox-ellipses-outline" title={t('Sin comentarios nuevos')} message={t('Los mensajes de "Reportar un problema" aparecerán aquí.')} />}
+          renderItem={({ item: n }) => (
+            <View style={styles.card}>
+              <View style={styles.row}>
+                <ZText variant="bodyStrong">{t(n.category)}</ZText>
+                <ZText variant="caption" color="textMuted">{timeAgo(n.created_at)}</ZText>
+              </View>
+              <ZText variant="caption" color="accent" style={styles.reason}>
+                @{n.username}{n.app_version ? ` · v${n.app_version}` : ''}
+              </ZText>
+              <ZText color="textSecondary" style={styles.gap}>{n.message}</ZText>
+              <View style={styles.actions}>
+                <ZButton title={t('Ver perfil')} variant="outline" small onPress={() => router.push(`/user/${n.username}`)} />
+                <ZButton
+                  title={t('Listo')}
+                  small
+                  onPress={async () => {
+                    const r = await moderationService.resolveFeedback(n.id);
+                    if (r.ok) setNotes((cur) => cur.filter((x) => x.id !== n.id));
+                    else setError(r.error);
+                  }}
+                />
+              </View>
+            </View>
+          )}
         />
       ) : tab === 'reports' ? (
         <FlatList

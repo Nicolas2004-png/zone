@@ -40,3 +40,14 @@ export const reportService = {
     return { ok: false, error: tr('No se pudo enviar el reporte. Inténtalo de nuevo.') };
   },
 };
+
+/** Envía un comentario o problema de la app al equipo de ZONE (máximo 5 al día). */
+export async function sendFeedback(category: string, message: string, version: string): Promise<ReportResult> {
+  if (!isSupabaseConfigured) return { ok: false, error: tr('ZONE no está conectada a Supabase.') };
+  const { error } = await supabase.rpc('send_feedback', { p_category: category, p_message: message, p_version: version });
+  if (!error) return { ok: true };
+  if (/zone_feedback_limit/.test(error.message)) return { ok: false, error: tr('Ya enviaste 5 mensajes hoy. Inténtalo mañana.') };
+  if (/zone_feedback_short/.test(error.message)) return { ok: false, error: tr('Describe el problema (mínimo 10 caracteres)') };
+  return { ok: false, error: tr('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.') };
+}
+
